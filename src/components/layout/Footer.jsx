@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Clock } from 'lucide-react';
 import { useContactSettings } from '../../hooks/useContactSettings';
 import { useSocialSettings } from '../../hooks/useSocialSettings';
+import logoMain from "../../assets/logo-main.png";
 
 const SocialIcon = ({ platform }) => {
   const common = "h-6 w-6";
@@ -88,7 +89,7 @@ const Footer = () => {
           <div>
             <div className="flex items-center mb-4">
               <img 
-                src="/uploads/logo-main.png" 
+                src={logoMain} 
                 alt="Surgical Mart Nepal" 
                 className="h-10 w-auto object-contain brightness-0 invert mr-3"
               />
