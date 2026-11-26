@@ -11,15 +11,15 @@
  */
 
 export const META_PIXEL_CONFIG = {
-  // Your actual Meta Pixel ID
-  PIXEL_ID: '774780844933696',
+  // Set VITE_META_PIXEL_ID in .env.production (empty = tracking off)
+  PIXEL_ID: import.meta.env.VITE_META_PIXEL_ID || '',
   
   // Default currency for your store
   DEFAULT_CURRENCY: 'NPR',
   
   // Enable/disable tracking in different environments
   ENABLED: {
-    development: true, // Set to true if you want tracking in development
+    development: false, // Set to true if you want tracking in development
     production: true,   // Always true for production
   },
   
@@ -50,7 +50,7 @@ export const META_PIXEL_CONFIG = {
  */
 export const isPixelEnabled = () => {
   const env = import.meta.env.MODE || 'development';
-  return META_PIXEL_CONFIG.ENABLED[env] && META_PIXEL_CONFIG.PIXEL_ID !== '774780844933696';
+  return Boolean(META_PIXEL_CONFIG.ENABLED[env] && META_PIXEL_CONFIG.PIXEL_ID);
 };
 
 /**
