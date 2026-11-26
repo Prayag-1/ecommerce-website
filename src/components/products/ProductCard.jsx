@@ -5,11 +5,16 @@ import { useCart } from "../../contexts/CartContext";
 import { useAuth } from "../../contexts/AuthContext";
 import { toast } from "react-hot-toast";
 
-const ProductCard = ({ product }) => {
-  // Add null check for product
-  if (!product || !product._id) {
+// The null check lives in this wrapper so the hooks in ProductCardContent
+// always run in the same order (React rules of hooks)
+const ProductCard = (props) => {
+  if (!props.product || !props.product._id) {
     return null;
   }
+  return <ProductCardContent {...props} />;
+};
+
+const ProductCardContent = ({ product }) => {
 
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);

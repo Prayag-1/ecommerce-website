@@ -127,7 +127,7 @@ const ProductsPage = () => {
   const fetchDraftProducts = async () => {
     try {
       setDraftsLoading(true);
-      const response = await api.get('/products/admin/drafts/list');
+      const response = await api.get('/products/drafts/list');
       
       // Process draft products - ensure data consistency
       const draftsWithValidData = (response.data.data || []).map(draft => {

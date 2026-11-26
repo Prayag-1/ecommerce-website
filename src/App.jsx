@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { queryClient } from './lib/queryClient';
@@ -79,6 +79,11 @@ const VendorLoginPage = lazy(() => import('./pages/vendor/LoginPage'));
 const VendorDashboard = lazy(() => import('./pages/vendor/DashboardPage'));
 const VendorReportsPage = lazy(() => import('./pages/vendor/ReportsPage'));
 const VendorSettingsPage = lazy(() => import('./pages/vendor/SettingsPage'));
+// Vendors view a product on its edit page (the admin view page uses the admin API)
+const VendorProductRedirect = () => {
+  const { id } = useParams();
+  return <Navigate to={`/vendor/products/edit/${id}`} replace />;
+};
 const VendorForgotPasswordPage = lazy(() => import('./pages/vendor/ForgotPasswordPage'));
 const VendorResetPasswordPage = lazy(() => import('./pages/vendor/ResetPasswordPage'));
 import VendorRoute from './components/auth/VendorRoute';
@@ -292,12 +297,12 @@ function App() {
                           <Route path="products" element={<VendorProductsPage />} />
                           <Route path="products/create" element={<VendorCreateProductPage />} />
                           <Route path="products/edit/:id" element={<VendorEditVendorProductPage />} />
-                          <Route path="products/:id" element={<ViewProductPage />} />
+                          <Route path="products/:id" element={<VendorProductRedirect />} />
                           <Route path="orders" element={<VendorOrdersPage />} />
                           <Route path="orders/:id" element={<VendorOrderDetailPage />} />
                           <Route path="inventory" element={<InventoryPage />} />
                           <Route path="reports" element={<VendorReportsPage />} />
-                          <Route path="profile" element={<div>Profile</div>} />
+                          <Route path="profile" element={<Navigate to="/vendor/settings" replace />} />
                           <Route path="settings" element={<VendorSettingsPage />} />
                         </Route>
                       </Routes>

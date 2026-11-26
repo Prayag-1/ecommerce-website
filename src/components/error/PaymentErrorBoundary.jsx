@@ -109,7 +109,7 @@ Please assist me with completing my order.
               </p>
 
               {/* Error Details (Development only) */}
-              {process.env.NODE_ENV === 'development' && this.state.error && (
+              {import.meta.env.DEV && this.state.error && (
                 <div className="mb-6 p-3 bg-gray-100 rounded-md text-left">
                   <p className="text-xs font-medium text-gray-900 mb-1">Error Details:</p>
                   <p className="text-xs text-gray-600 break-all">

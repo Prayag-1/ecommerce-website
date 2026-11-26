@@ -22,11 +22,16 @@ import {
   Zap
 } from 'lucide-react';
 
-const ProductCard = ({ product, className }) => {
-  // Add null check for product
-  if (!product || !product._id) {
+// The null check lives in this wrapper so the hooks in ProductCardContent
+// always run in the same order (React rules of hooks)
+const ProductCard = (props) => {
+  if (!props.product || !props.product._id) {
     return null;
   }
+  return <ProductCardContent {...props} />;
+};
+
+const ProductCardContent = ({ product, className }) => {
 
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);

@@ -49,7 +49,7 @@ export const META_PIXEL_CONFIG = {
  * Check if Meta Pixel should be enabled in the current environment
  */
 export const isPixelEnabled = () => {
-  const env = process.env.NODE_ENV || 'development';
+  const env = import.meta.env.MODE || 'development';
   return META_PIXEL_CONFIG.ENABLED[env] && META_PIXEL_CONFIG.PIXEL_ID !== '774780844933696';
 };
 

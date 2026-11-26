@@ -164,7 +164,7 @@ export const trackSubscriptionInterest = (planType, planPrice) => {
 // Example: Error Tracking (for UX optimization)
 export const trackUserError = (errorType, errorMessage, pageLocation) => {
   // Only track in production and don't send sensitive data
-  if (process.env.NODE_ENV === 'production') {
+  if (import.meta.env.PROD) {
     trackCustomEvent('User_Error', {
       error_type: errorType, // 'form_validation', 'api_error', 'page_load', etc.
       error_category: pageLocation, // 'checkout', 'product_page', 'cart', etc.

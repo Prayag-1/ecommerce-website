@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { useLoading } from '../../contexts/LoadingContext';
 
-const CustomerRow = ({ customer, isSelected, onSelect }) => {
+const CustomerRow = ({ customer, isSelected, onSelect, handleStatusChange, handleBlock }) => {
   return (
     <tr className="hover:bg-admin-slate-50 dark:hover:bg-admin-slate-700/50 transition-colors duration-200">
       <td className="px-6 py-4 whitespace-nowrap">
@@ -399,6 +399,8 @@ const CustomersPage = () => {
                       setSelectedCustomers(prev => prev.filter(customerId => customerId !== id));
                     }
                   }}
+                  handleStatusChange={handleStatusChange}
+                  handleBlock={handleBlock}
                 />
               ))}
             </tbody>
