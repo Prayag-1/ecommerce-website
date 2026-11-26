@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const sharp = require('sharp');
 const Media = require('../models/media.model');
+const { hasValidSignature } = require('../utils/fileSignature');
 
 // Define resize presets
 const RESIZE_PRESETS = {
@@ -29,7 +30,6 @@ const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     try {
       const uploadDir = ensureUploadDirectory();
-      console.log('Upload directory:', uploadDir);
       cb(null, uploadDir);
     } catch (error) {
       console.error('Error ensuring upload directory:', error);
@@ -37,28 +37,38 @@ const storage = multer.diskStorage({
     }
   },
   filename: (req, file, cb) => {
-    // Sanitize filename to prevent path traversal
-    const sanitizedFilename = path.basename(file.originalname).replace(/[^a-zA-Z0-9.-]/g, '_');
+    // Keep only a safe base name; the extension always comes from the allow-list
+    const ext = path.extname(file.originalname).toLowerCase();
+    const base = path.basename(file.originalname, path.extname(file.originalname))
+      .replace(/[^a-zA-Z0-9-]/g, '_')
+      .slice(0, 80) || 'file';
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const filename = `${uniqueSuffix}-${sanitizedFilename}`;
-    console.log('Generated filename:', filename); // Debug log
-    cb(null, filename);
+    cb(null, `${uniqueSuffix}-${base}${ext}`);
   }
 });
 
-// File filter
-const fileFilter = (req, file, cb) => {
-  // Accept images, videos, and documents
-  const allowedTypes = [
-    'image/jpeg', 'image/png', 'image/gif', 'image/webp',
-    'video/mp4', 'video/mpeg', 'video/quicktime',
-    'application/pdf', 'application/msword',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/vnd.ms-excel',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-  ];
+// Allowed extensions and the MIME types each may be sent with
+const ALLOWED_FILES = {
+  '.jpg': ['image/jpeg'],
+  '.jpeg': ['image/jpeg'],
+  '.png': ['image/png'],
+  '.gif': ['image/gif'],
+  '.webp': ['image/webp'],
+  '.mp4': ['video/mp4'],
+  '.mpeg': ['video/mpeg'],
+  '.mov': ['video/quicktime'],
+  '.pdf': ['application/pdf'],
+  '.doc': ['application/msword'],
+  '.docx': ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+  '.xls': ['application/vnd.ms-excel'],
+  '.xlsx': ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+};
 
-  if (allowedTypes.includes(file.mimetype)) {
+// File filter: both the extension and the declared MIME type must be allowed
+const fileFilter = (req, file, cb) => {
+  const ext = path.extname(file.originalname).toLowerCase();
+  const allowedMimes = ALLOWED_FILES[ext];
+  if (allowedMimes && allowedMimes.includes(file.mimetype)) {
     cb(null, true);
   } else {
     cb(new Error('Invalid file type'), false);
@@ -106,6 +116,16 @@ const uploadMedia = async (req, res) => {
       return res.status(400).json({
         success: false,
         error: 'Invalid resize option'
+      });
+    }
+
+    // Reject the whole batch if any file's contents don't match its extension
+    const badFile = req.files.find(file => !hasValidSignature(file.path));
+    if (badFile) {
+      req.files.forEach(file => fs.existsSync(file.path) && fs.unlinkSync(file.path));
+      return res.status(400).json({
+        success: false,
+        error: `File contents do not match its type: ${path.basename(badFile.originalname)}`
       });
     }
 
@@ -194,7 +214,6 @@ const deleteMedia = async (req, res) => {
 
     // Delete file from storage using absolute path
     const filePath = path.join(__dirname, '../../public', media.url);
-    console.log('Deleting file:', filePath); // Debug log
     
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);

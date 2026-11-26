@@ -78,7 +78,7 @@ const InventoryPage = () => {
   const handleToggleStatus = async (productId) => {
     try {
       setUpdatingId(productId);
-      const res = await vendorApi.patch(`/products/${productId}/toggle-status`);
+      const res = await vendorApi.patch(`/products/vendor/${productId}/toggle-status`);
       if (res.data?.success) {
         toast.success('Status updated');
         setProducts((prev) => prev.map((p) => (p._id === productId ? res.data.data : p)));

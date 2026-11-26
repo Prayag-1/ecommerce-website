@@ -9,6 +9,14 @@ const ErrorHandler = (err, req, res, next) => {
         });
     }
 
+    // Upload errors: rejected file type (from a fileFilter) or multer limits
+    if (err.name === 'MulterError' || /^(Invalid file type|Only .* allowed)/.test(err.message || '')) {
+        return res.status(400).json({
+            success: false,
+            error: err.code === 'LIMIT_FILE_SIZE' ? 'File is too large' : err.message
+        });
+    }
+
     // Mongoose validation error
     if (err.name === 'ValidationError') {
         const message = Object.values(err.errors).map(val => val.message);

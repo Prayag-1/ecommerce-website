@@ -131,7 +131,7 @@ const EditVendorProductPage = () => {
         categories: form.categories,
         status: form.status,
       };
-      const res = await vendorApi.put(`/products/${id}`, payload);
+      const res = await vendorApi.put(`/products/vendor/${id}`, payload);
       if (res.data?.success) {
         toast.success('Product updated');
         navigate('/vendor/products');

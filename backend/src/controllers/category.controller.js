@@ -1,3 +1,4 @@
+const { escapeRegex } = require('../utils/searchUtils');
 const Category = require('../models/category.model');
 const Product = require('../models/product.model');
 const ApiError = require('../utils/ApiError');
@@ -95,7 +96,7 @@ exports.createCategory = catchAsync(async (req, res) => {
 
   // Check if category with same name already exists
   const existingCategory = await Category.findOne({ 
-    name: { $regex: new RegExp(`^${name}$`, 'i') }
+    name: { $regex: new RegExp(`^${escapeRegex(name)}$`, 'i') }
   });
   
   if (existingCategory) {
@@ -172,7 +173,7 @@ exports.updateCategory = catchAsync(async (req, res) => {
   // If changing name, check for duplicates
   if (name && name !== category.name) {
     const existingCategory = await Category.findOne({ 
-      name: { $regex: new RegExp(`^${name}$`, 'i') },
+      name: { $regex: new RegExp(`^${escapeRegex(name)}$`, 'i') },
       _id: { $ne: id }
     });
     

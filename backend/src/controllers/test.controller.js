@@ -63,7 +63,7 @@ exports.testOrderConfirmationEmail = async (req, res) => {
       orderNumber: mockOrder.orderNumber
     });
   } catch (error) {
-    console.error('Test email error:', error);
+    console.error('Test email error:', error.message);
     res.status(500).json({ 
       success: false, 
       message: 'Failed to send test email',

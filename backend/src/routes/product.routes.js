@@ -30,5 +30,7 @@ router.get('/vendor/list', protectVendor, authorizeVendor('vendor', 'admin'), pr
 router.get('/vendor/:id', protectVendor, authorizeVendor('vendor', 'admin'), productController.getProductAdmin);
 router.post('/vendor', protectVendor, authorizeVendor('vendor', 'admin'), productController.createProduct);
 router.patch('/vendor/:id/inventory', protectVendor, authorizeVendor('vendor', 'admin'), productController.updateInventoryVendor);
+router.put('/vendor/:id', protectVendor, authorizeVendor('vendor', 'admin'), productController.updateProduct);
+router.patch('/vendor/:id/toggle-status', protectVendor, authorizeVendor('vendor', 'admin'), productController.toggleStatus);
 
 module.exports = router;

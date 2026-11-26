@@ -68,8 +68,6 @@ const validateVendorData = (data) => {
 // Create new vendor (admin only)
 exports.createVendor = async (req, res) => {
   try {
-    console.log('Creating vendor with data:', req.body);
-
     // Validate input data
     const validationErrors = validateVendorData(req.body);
     if (validationErrors.length > 0) {
@@ -166,9 +164,9 @@ exports.createVendor = async (req, res) => {
           </div>
         `
       });
-      console.log('Welcome email sent successfully to:', vendor.email);
+      console.log('Welcome email sent to new vendor', vendor._id.toString());
     } catch (emailError) {
-      console.error('Failed to send welcome email:', emailError);
+      console.error('Failed to send welcome email:', emailError.message);
       // Don't fail the entire operation if email fails
     }
 
@@ -265,9 +263,10 @@ exports.login = async (req, res) => {
       });
     }
 
-    // Check if vendor login is allowed (only for regular vendor login, not admin login)
-    if (!req.user?.role === 'admin' && !vendor.isLoginAllowed) {
-      return res.status(401).json({
+    // Only active vendors with login allowed may sign in. Admins use
+    // /api/vendors/admin-login instead, which does not go through here.
+    if (!vendor.isLoginAllowed || vendor.status !== 'active') {
+      return res.status(403).json({
         success: false,
         error: 'Your login access has been disabled. Please contact support.'
       });
@@ -314,11 +313,22 @@ exports.getProfile = async (req, res) => {
 };
 
 // Update vendor profile
+// Fields a vendor may change on their own profile. Status, approval, VAT
+// number and password are changed only by admins or via change-password.
+const VENDOR_EDITABLE_FIELDS = ['name', 'primaryPhone', 'secondaryPhone', 'city', 'address'];
+
 exports.updateProfile = async (req, res) => {
   try {
+    const updates = {};
+    for (const field of VENDOR_EDITABLE_FIELDS) {
+      if (req.body[field] !== undefined) {
+        updates[field] = typeof req.body[field] === 'string' ? req.body[field].trim() : req.body[field];
+      }
+    }
+
     const vendor = await Vendor.findByIdAndUpdate(
       req.user.id,
-      req.body,
+      updates,
       { new: true, runValidators: true }
     );
 
@@ -674,8 +684,9 @@ exports.adminLoginAsVendor = async (req, res) => {
       });
     }
     
-    // Generate token for vendor
-    const token = vendor.getSignedJwtToken();
+    // Generate token for vendor, marked as an admin session so it still
+    // works for vendors who are suspended or have login disabled
+    const token = vendor.getSignedJwtToken({ impersonatedBy: req.user._id.toString() });
     
     // Log this action for audit purposes
     await AuditLog.create({

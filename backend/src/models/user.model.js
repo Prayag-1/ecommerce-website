@@ -17,7 +17,8 @@ const userSchema = new mongoose.Schema({
     trim: true,
     lowercase: true,
     match: [
-      /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
+      // Accepts any domain ending (.com, .store, .online, .com.np, ...)
+      /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/,
       'Please add a valid email'
     ]
   },
@@ -119,7 +120,7 @@ userSchema.methods.getSignedJwtToken = function() {
   return jwt.sign(
     { id: this._id },
     process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRE }
+    { expiresIn: process.env.JWT_EXPIRE || '7d' }
   );
 };
 

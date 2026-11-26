@@ -1,9 +1,29 @@
+const { escapeRegex } = require('../utils/searchUtils');
 // filepath: /home/maaz/Web Work/mbnepal/backend/src/controllers/product.controller.js
 const Product = require('../models/product.model');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const catchAsync = require('../utils/catchAsync');
 const mongoose = require('mongoose');
+
+// True when the product belongs to this vendor. Works whether or not
+// product.vendor has been populated. Products with no vendor (admin-owned)
+// never belong to a vendor.
+const isOwnProduct = (product, user) => {
+  const owner = product && product.vendor && (product.vendor._id || product.vendor);
+  return !!owner && owner.toString() === user._id.toString();
+};
+
+// Fields only admins (or the system) may set. Vendors' values are dropped.
+const VENDOR_FORBIDDEN_FIELDS = [
+  'slug', 'approvalStatus', 'approvedBy', 'approvedAt', 'approvalNotes', 'vendor',
+  'rating', 'reviewCount', 'ratingDistribution', 'createdBy', 'isDraft',
+  'discountType', 'discountValue'
+];
+const stripVendorFields = (body) => {
+  VENDOR_FORBIDDEN_FIELDS.forEach(field => delete body[field]);
+  return body;
+};
 
 // @desc    Create a new product
 // @route   POST /api/products
@@ -20,6 +40,7 @@ exports.createProduct = catchAsync(async (req, res) => {
   }
   
   if (isVendorCreator) {
+    stripVendorFields(req.body);
     req.body.approvalStatus = 'pending';
     // Store vendor-submitted prices separately as proposal
     if (typeof req.body.regularPrice !== 'undefined') {
@@ -124,9 +145,9 @@ exports.getProductsPublic = catchAsync(async (req, res) => {
   // Add search functionality
   if (search) {
     query.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { description: { $regex: search, $options: 'i' } },
-      { searchTags: { $regex: search, $options: 'i' } }
+      { name: { $regex: escapeRegex(search), $options: 'i' } },
+      { description: { $regex: escapeRegex(search), $options: 'i' } },
+      { searchTags: { $regex: escapeRegex(search), $options: 'i' } }
     ];
   }
 
@@ -349,10 +370,10 @@ exports.getProductsAdmin = catchAsync(async (req, res) => {
   // Add search functionality
   if (search) {
     query.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { description: { $regex: search, $options: 'i' } },
-      { searchTags: { $regex: search, $options: 'i' } },
-      { sku: { $regex: search, $options: 'i' } }
+      { name: { $regex: escapeRegex(search), $options: 'i' } },
+      { description: { $regex: escapeRegex(search), $options: 'i' } },
+      { searchTags: { $regex: escapeRegex(search), $options: 'i' } },
+      { sku: { $regex: escapeRegex(search), $options: 'i' } }
     ];
   }
 
@@ -416,8 +437,7 @@ exports.getProductAdmin = catchAsync(async (req, res) => {
 
   // Vendors can only access their own products
   if (req.user.role === 'vendor' && 
-      product.vendor && 
-      product.vendor.toString() !== req.user._id.toString()) {
+      !isOwnProduct(product, req.user)) {
     throw new ApiError(403, 'You do not have permission to access this product');
   }
 
@@ -503,10 +523,10 @@ exports.getProducts = catchAsync(async (req, res) => {
   // Add search functionality
   if (search) {
     query.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { description: { $regex: search, $options: 'i' } },
-      { searchTags: { $regex: search, $options: 'i' } },
-      { sku: { $regex: search, $options: 'i' } }
+      { name: { $regex: escapeRegex(search), $options: 'i' } },
+      { description: { $regex: escapeRegex(search), $options: 'i' } },
+      { searchTags: { $regex: escapeRegex(search), $options: 'i' } },
+      { sku: { $regex: escapeRegex(search), $options: 'i' } }
     ];
   }
 
@@ -577,9 +597,7 @@ exports.getProduct = catchAsync(async (req, res) => {
   }
 
   // If product is owned by vendor, only that vendor or admins can see it in draft mode
-  if (product.vendor && product.isDraft && 
-      req.user && req.user.role === 'vendor' && 
-      product.vendor.toString() !== req.user._id.toString()) {
+  if (product.isDraft && req.user && req.user.role === 'vendor' && !isOwnProduct(product, req.user)) {
     throw new ApiError(404, 'Product not found');
   }
 
@@ -610,9 +628,7 @@ exports.getProductBySlug = catchAsync(async (req, res) => {
   }
 
   // If product is owned by vendor, only that vendor or admins can see it in draft mode
-  if (product.vendor && product.isDraft && 
-      req.user && req.user.role === 'vendor' && 
-      product.vendor.toString() !== req.user._id.toString()) {
+  if (product.isDraft && req.user && req.user.role === 'vendor' && !isOwnProduct(product, req.user)) {
     throw new ApiError(404, 'Product not found');
   }
 
@@ -638,8 +654,7 @@ exports.updateProduct = catchAsync(async (req, res) => {
 
   // Check ownership if vendor is updating
   if (req.user.role === 'vendor' && 
-      product.vendor && 
-      product.vendor.toString() !== req.user._id.toString()) {
+      !isOwnProduct(product, req.user)) {
     throw new ApiError(403, 'You do not have permission to update this product');
   }
 
@@ -651,11 +666,16 @@ exports.updateProduct = catchAsync(async (req, res) => {
 
   // Update fields
   const updateDoc = { ...req.body, isDraft };
-  // If a vendor updates, keep approval as pending and don't auto-approve
+  // If a vendor updates, keep approval as pending and don't auto-approve.
+  // Vendor prices are only proposals; the selling price stays the admin's.
   if (req.user.role === 'vendor') {
+    stripVendorFields(updateDoc);
+    updateDoc.isDraft = isDraft;
     updateDoc.approvalStatus = 'pending';
     if (typeof req.body.regularPrice !== 'undefined') updateDoc.vendorRegularPrice = req.body.regularPrice;
     if (typeof req.body.specialOfferPrice !== 'undefined') updateDoc.vendorSpecialOfferPrice = req.body.specialOfferPrice;
+    delete updateDoc.regularPrice;
+    delete updateDoc.specialOfferPrice;
   }
 
   // If admin approves via update (approvalStatus === 'approved'), set audit and allow setting selling prices
@@ -696,8 +716,7 @@ exports.deleteProduct = catchAsync(async (req, res) => {
 
   // Check ownership if vendor is deleting
   if (req.user.role === 'vendor' && 
-      product.vendor && 
-      product.vendor.toString() !== req.user._id.toString()) {
+      !isOwnProduct(product, req.user)) {
     throw new ApiError(403, 'You do not have permission to delete this product');
   }
 
@@ -720,8 +739,7 @@ exports.toggleStatus = catchAsync(async (req, res) => {
 
   // Check ownership if vendor is updating
   if (req.user.role === 'vendor' && 
-      product.vendor && 
-      product.vendor.toString() !== req.user._id.toString()) {
+      !isOwnProduct(product, req.user)) {
     throw new ApiError(403, 'You do not have permission to update this product');
   }
 
@@ -793,7 +811,7 @@ exports.updateInventoryVendor = catchAsync(async (req, res) => {
   }
 
   // Vendors can only update their own product inventory
-  if (req.user.role === 'vendor' && product.vendor && product.vendor.toString() !== req.user._id.toString()) {
+  if (req.user.role === 'vendor' && !isOwnProduct(product, req.user)) {
     throw new ApiError(403, 'You do not have permission to update this product');
   }
 
@@ -860,8 +878,7 @@ exports.publishDraft = catchAsync(async (req, res) => {
 
   // Check ownership if vendor is publishing
   if (req.user.role === 'vendor' && 
-      product.vendor && 
-      product.vendor.toString() !== req.user._id.toString()) {
+      !isOwnProduct(product, req.user)) {
     throw new ApiError(403, 'You do not have permission to publish this product');
   }
 

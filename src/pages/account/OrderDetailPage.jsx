@@ -9,6 +9,7 @@ import ErrorDisplay from "../../components/error/ErrorDisplay";
 import { ErrorFallback } from "../../components/ui/SuspenseComponents";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import { toast } from "react-hot-toast";
+import { getImageUrl } from "../../lib/utils";
 
 // Skeleton component for order detail loading
 const OrderDetailSkeleton = () => {
@@ -322,13 +323,13 @@ const OrderDetailContent = () => {
               <div className="mt-3">
                 <p className="text-sm font-medium mb-2">Payment Screenshot:</p>
                 <a
-                  href={currentOrder.paymentScreenshot}
+                  href={getImageUrl(currentOrder.paymentScreenshot)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block w-40 h-40 border border-gray-200 rounded-md overflow-hidden"
                 >
                   <img
-                    src={currentOrder.paymentScreenshot}
+                    src={getImageUrl(currentOrder.paymentScreenshot)}
                     alt="Payment Screenshot"
                     className="w-full h-full object-cover"
                   />

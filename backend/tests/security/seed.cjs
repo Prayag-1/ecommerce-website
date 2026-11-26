@@ -1,0 +1,22 @@
+const R=process.argv[2]; const mongoose=require(R+'/node_modules/mongoose');
+const User=require(R+'/src/models/user.model'),Vendor=require(R+'/src/models/vendor.model'),Brand=require(R+'/src/models/brand.model'),Category=require(R+'/src/models/category.model'),Product=require(R+'/src/models/product.model'),FlashDeal=require(R+'/src/models/flashDeal.model');
+(async()=>{await mongoose.connect('mongodb://127.0.0.1:27099/smaudit'); await mongoose.connection.db.dropDatabase();
+const PW='AuditPass123!';
+const admin=await User.create({name:'Audit Admin',email:'admin@example.com',password:PW,role:'admin',status:'active',isEmailVerified:true});
+const a=await User.create({name:'User A',email:'a@example.com',password:PW,status:'active',isEmailVerified:true,phone:'9800000001'});
+const b=await User.create({name:'User B',email:'b@example.com',password:PW,status:'active',isEmailVerified:true});
+// double-hash test: save without touching password
+const t=await User.create({name:'Hash Test',email:'hash@example.com',password:PW});
+const t2=await User.findById(t._id); t2.city='X'; await t2.save(); await new Promise(r=>setTimeout(r,500));
+const t3=await User.findById(t._id).select('+password'); console.log('hash-test after 1 unrelated save, password still matches:',await t3.matchPassword(PW));
+t3.city='Y'; await t3.save(); await new Promise(r=>setTimeout(r,500));
+const t4=await User.findById(t._id).select('+password'); console.log('hash-test after save on doc loaded with +password, matches:',await t4.matchPassword(PW));
+const v1=await Vendor.create({name:'Vendor One',email:'v1@example.com',password:PW,primaryPhone:'9800000011',city:'K',companyRegistrationCertificate:'x',vatNumber:'123456789',status:'active',isLoginAllowed:true,createdBy:admin._id});
+const v2=await Vendor.create({name:'Vendor Two (login disabled)',email:'v2@example.com',password:PW,primaryPhone:'9800000012',city:'K',companyRegistrationCertificate:'x',vatNumber:'987654321',status:'suspended',isLoginAllowed:false,createdBy:admin._id});
+const br=await Brand.create({name:'Audit Brand'}); const cat=await Category.create({name:'Audit Category'});
+const p1=await Product.create({name:'Admin Product',description:'d',brand:br._id,categories:[cat._id],regularPrice:1000,specialOfferPrice:800,stock:5,status:'active',approvalStatus:'approved'});
+const p2=await Product.create({name:'Vendor One Product',description:'d',brand:br._id,categories:[cat._id],regularPrice:500,stock:10,status:'active',approvalStatus:'approved',vendor:v1._id});
+const fd1=await FlashDeal.create({productName:'Unlinked Flash',brand:'B',productImage:'/x.jpg',discountPercentage:50,originalPrice:2000,flashPrice:1000,endDate:new Date(Date.now()+864e5),stock:10,createdBy:admin._id});
+const fd2=await FlashDeal.create({productId:p1._id,productName:'Linked Flash',brand:'B',productImage:'/x.jpg',discountPercentage:90,originalPrice:1000,flashPrice:100,endDate:new Date(Date.now()+864e5),stock:10,createdBy:admin._id});
+console.log(JSON.stringify({admin:admin.id,a:a.id,b:b.id,v1:v1.id,v2:v2.id,brand:br.id,cat:cat.id,p1:p1.id,p1slug:p1.slug,p2:p2.id,fd1:fd1.id,fd2:fd2.id}));
+await mongoose.disconnect();})().catch(e=>{console.error(e);process.exit(1)});

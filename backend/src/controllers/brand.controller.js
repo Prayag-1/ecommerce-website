@@ -1,3 +1,4 @@
+const { escapeRegex } = require('../utils/searchUtils');
 const Brand = require('../models/brand.model');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
@@ -10,7 +11,7 @@ exports.createBrand = catchAsync(async (req, res) => {
   const { name, description, picture, tags, metaTitle, metaDescription, keywords, featured, status } = req.body;
 
   // Enforce unique name (case-insensitive)
-  const existing = await Brand.findOne({ name: { $regex: new RegExp(`^${name}$`, 'i') } });
+  const existing = await Brand.findOne({ name: { $regex: new RegExp(`^${escapeRegex(name)}$`, 'i') } });
   if (existing) {
     throw new ApiError(409, 'Brand with this name already exists');
   }
@@ -60,9 +61,9 @@ exports.getBrands = catchAsync(async (req, res) => {
   // Add search functionality
   if (search) {
     query.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { description: { $regex: search, $options: 'i' } },
-      { tags: { $in: [new RegExp(search, 'i')] } }
+      { name: { $regex: escapeRegex(search), $options: 'i' } },
+      { description: { $regex: escapeRegex(search), $options: 'i' } },
+      { tags: { $in: [new RegExp(escapeRegex(search), 'i')] } }
     ];
   }
 
@@ -200,9 +201,9 @@ exports.getBrandsPublic = catchAsync(async (req, res) => {
   // Add search functionality
   if (search) {
     query.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { description: { $regex: search, $options: 'i' } },
-      { tags: { $in: [new RegExp(search, 'i')] } }
+      { name: { $regex: escapeRegex(search), $options: 'i' } },
+      { description: { $regex: escapeRegex(search), $options: 'i' } },
+      { tags: { $in: [new RegExp(escapeRegex(search), 'i')] } }
     ];
   }
 
@@ -277,9 +278,9 @@ exports.getBrandsAdmin = catchAsync(async (req, res) => {
   // Add search functionality
   if (search) {
     query.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { description: { $regex: search, $options: 'i' } },
-      { tags: { $in: [new RegExp(search, 'i')] } }
+      { name: { $regex: escapeRegex(search), $options: 'i' } },
+      { description: { $regex: escapeRegex(search), $options: 'i' } },
+      { tags: { $in: [new RegExp(escapeRegex(search), 'i')] } }
     ];
   }
 

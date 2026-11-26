@@ -1,4 +1,10 @@
 /**
+ * Escape user input so it is matched literally inside a regular expression
+ * (prevents errors on "[" and catastrophic patterns such as "(a+)+$")
+ */
+const escapeRegex = (value) => String(value ?? '').slice(0, 200).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
  * Utility functions for fuzzy search and better search algorithms
  */
 
@@ -181,6 +187,7 @@ const createScoredSearchConditions = (searchQuery, fields) => {
 };
 
 module.exports = {
+    escapeRegex,
     createFuzzySearchPattern,
     createScoredSearchConditions
 };

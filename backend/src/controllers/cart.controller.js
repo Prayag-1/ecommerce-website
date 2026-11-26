@@ -6,6 +6,12 @@ const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 
+// Parse a requested quantity: a whole number from 1 to 1000, else null
+const toQuantity = (value) => {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 && n <= 1000 ? n : null;
+};
+
 // @desc    Get user's cart
 // @route   GET /api/cart
 // @access  Private
@@ -22,46 +28,19 @@ exports.getUserCart = asyncHandler(async (req, res) => {
     cart = await Cart.create({ user: userId, items: [] });
   }
 
-  // Ensure flash deals without products stay in cart with fallback display data
+  // Keep only items whose product still exists and is active. Items without
+  // a product (deleted products, flash deals with no linked product) cannot
+  // be checked out, so they are removed.
   const cartObj = cart.toObject();
-  const originalItemCount = cartObj.items.length;
+  const isValid = (item) => item.product && item.product._id && item.product.status === 'active';
+  const validIds = new Set(cartObj.items.filter(isValid).map(item => item._id.toString()));
 
-  cartObj.items = cartObj.items
-    .map(item => {
-      const attrs = item.attributes || {};
-      const isFlashDeal = attrs.isFlashDeal === true || attrs.isFlashDeal === 'true';
-
-      // If product populated and active, keep as is
-      if (item.product && item.product._id && item.product.status === 'active') {
-        return item;
-      }
-
-      // If flash deal without a product, build a fallback product payload
-      if (isFlashDeal) {
-        return {
-          ...item,
-          product: item.product && item.product._id ? item.product : {
-            _id: attrs.flashDealId || item.product,
-            name: attrs.productName || 'Flash Deal',
-            slug: (attrs.productName || 'flash-deal').toLowerCase().replace(/\s+/g, '-'),
-            images: attrs.image ? [attrs.image] : [],
-            regularPrice: Number(attrs.originalPrice) || 0,
-            specialOfferPrice: Number(attrs.price) || Number(attrs.flashPrice) || 0,
-            status: 'active'
-          }
-        };
-      }
-
-      // Non-flash items with missing/invalid product are dropped
-      return null;
-    })
-    .filter(Boolean);
-
-  // If items were filtered out, persist cleaned cart ids only (skip overwriting attributes)
-  if (cartObj.items.length !== originalItemCount) {
-    cart.items = cart.items.filter((_, idx) => idx < cartObj.items.length);
+  if (validIds.size !== cartObj.items.length) {
+    const removed = cartObj.items.length - validIds.size;
+    cartObj.items = cartObj.items.filter(item => validIds.has(item._id.toString()));
+    cart.items = cart.items.filter(item => validIds.has(item._id.toString()));
     await cart.save();
-    console.log(`Cleaned ${originalItemCount - cartObj.items.length} invalid items from cart for user ${userId}`);
+    console.log(`Removed ${removed} unavailable item(s) from a cart`);
   }
 
   res.status(200).json(
@@ -73,8 +52,13 @@ exports.getUserCart = asyncHandler(async (req, res) => {
 // @route   POST /api/cart
 // @access  Private
 exports.addToCart = asyncHandler(async (req, res) => {
-  const { productId, quantity = 1, attributes = {} } = req.body;
+  const { productId, attributes = {} } = req.body;
+  const quantity = toQuantity(req.body.quantity ?? 1);
   const userId = req.user._id;
+
+  if (!quantity) {
+    throw new ApiError(400, 'Quantity must be a whole number between 1 and 1000');
+  }
 
   // Validate product exists
   const product = await Product.findById(productId);
@@ -146,12 +130,12 @@ exports.addToCart = asyncHandler(async (req, res) => {
 // @access  Private
 exports.updateCartItem = asyncHandler(async (req, res) => {
   const { itemId } = req.params;
-  const { quantity } = req.body;
+  const quantity = toQuantity(req.body.quantity);
   const userId = req.user._id;
 
   // Validate quantity
-  if (!quantity || quantity < 1) {
-    throw new ApiError(400, 'Quantity must be at least 1');
+  if (!quantity) {
+    throw new ApiError(400, 'Quantity must be a whole number between 1 and 1000');
   }
 
   let cart = await Cart.findOne({ user: userId });
@@ -383,8 +367,13 @@ exports.cleanupCart = asyncHandler(async (req, res) => {
 // @route   POST /api/cart/flash-deal/add
 // @access  Private
 exports.addFlashDealToCart = asyncHandler(async (req, res) => {
-  const { flashDealId, quantity = 1 } = req.body;
+  const { flashDealId } = req.body;
+  const quantity = toQuantity(req.body.quantity ?? 1);
   const userId = req.user._id;
+
+  if (!quantity) {
+    throw new ApiError(400, 'Quantity must be a whole number between 1 and 1000');
+  }
 
   // Validate flash deal exists
   const flashDeal = await FlashDeal.findById(flashDealId);
@@ -397,14 +386,19 @@ exports.addFlashDealToCart = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'Flash deal is not available');
   }
 
-  const hasLinkedProduct = Boolean(flashDeal.productId);
-  let product = null;
+  const now = new Date();
+  if ((flashDeal.startDate && flashDeal.startDate > now) || (flashDeal.endDate && flashDeal.endDate < now)) {
+    throw new ApiError(400, 'Flash deal is not available');
+  }
 
-  if (hasLinkedProduct) {
-    product = await Product.findById(flashDeal.productId);
-    if (!product || product.status !== 'active') {
-      throw new ApiError(400, 'Linked product is not available');
-    }
+  // Orders are made of products, so a deal must be linked to one to be bought
+  const hasLinkedProduct = Boolean(flashDeal.productId);
+  if (!hasLinkedProduct) {
+    throw new ApiError(400, 'This flash deal is not linked to a product and cannot be ordered online');
+  }
+  const product = await Product.findById(flashDeal.productId);
+  if (!product || product.status !== 'active') {
+    throw new ApiError(400, 'Linked product is not available');
   }
 
   // Stock check using flash deal stock if provided, else product stock

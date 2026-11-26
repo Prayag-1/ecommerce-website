@@ -935,10 +935,10 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
 
     try {
       const response = await brevoApi.post('/smtp/email', emailData);
-      console.log(`Order notification email sent to vendor ${vendor.name} (${vendor.email}) successfully:`, response.data);
+      console.log(`Order notification email sent to vendor ${vendor._id}`);
       return response.data;
     } catch (error) {
-      console.error(`Error sending order notification email to vendor ${vendor.name} (${vendor.email}):`, error.response?.data || error.message);
+      console.error(`Error sending order notification email to vendor ${vendor._id}:`, error.response?.data || error.message);
       throw error;
     }
   }

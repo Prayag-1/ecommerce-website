@@ -26,9 +26,9 @@ exports.getHomepageSettings = async (req, res) => {
           newsletterTitle: 'Subscribe for Health Updates',
           newsletterSubtitle: 'Get the latest health tips, product updates and special offers directly to your inbox',
         },
-        heroSlides: [
-          { image: '', link: '', order: 0 }
-        ],
+        // No slides until the admin adds one (a slide needs an image, and an
+        // empty placeholder made this request fail on a fresh install)
+        heroSlides: [],
         selectedProducts: {
           featured: [],
           newArrivals: []

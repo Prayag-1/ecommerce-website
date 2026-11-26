@@ -5,39 +5,24 @@ const { protectVendor, authorizeVendor } = require('../middleware/vendorAuth.mid
 const orderController = require('../controllers/order.controller');
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
 
-// Ensure upload directory exists and has correct permissions
-const ensureUploadDirectory = () => {
-  const uploadDir = path.join('/var/www/surgicalmartnepal/public/uploads/payments');
-  if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true, mode: 0o755 });
-  } else {
-    // Ensure correct permissions on existing directory
-    fs.chmodSync(uploadDir, 0o755);
-  }
-  return uploadDir;
-};
+const { ensurePaymentUploadDir } = require('../config/paymentUploads');
 
-// Set up multer for payment screenshot uploads
+// Payment screenshots are stored privately (see config/paymentUploads.js)
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     try {
-      const uploadDir = ensureUploadDirectory();
-      console.log('Payment upload directory:', uploadDir);
-      cb(null, uploadDir);
+      cb(null, ensurePaymentUploadDir());
     } catch (error) {
       console.error('Error ensuring payment upload directory:', error);
       cb(error);
     }
   },
   filename: (req, file, cb) => {
-    // Sanitize filename to prevent path traversal
-    const sanitizedFilename = path.basename(file.originalname).replace(/[^a-zA-Z0-9.-]/g, '_');
+    // Random name; only the (already validated) extension is kept
+    const ext = path.extname(file.originalname).toLowerCase();
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const filename = `${uniqueSuffix}-${sanitizedFilename}`;
-    console.log('Generated payment filename:', filename); // Debug log
-    cb(null, filename);
+    cb(null, `${uniqueSuffix}${ext}`);
   }
 });
 
@@ -45,9 +30,8 @@ const upload = multer({
   storage,
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter: (req, file, cb) => {
-    const filetypes = /jpeg|jpg|png/;
-    const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = filetypes.test(file.mimetype);
+    const extname = ['.jpg', '.jpeg', '.png'].includes(path.extname(file.originalname).toLowerCase());
+    const mimetype = ['image/jpeg', 'image/png'].includes(file.mimetype);
     
     if (mimetype && extname) {
       return cb(null, true);
@@ -67,6 +51,8 @@ router.get('/vendor/:id', protectVendor, authorizeVendor('vendor'), orderControl
 
 // Customer routes with id params
 router.get('/:id', protect, orderController.getOrderById);
+// Payment proof image: authorised by the signed link in the order response
+router.get('/:id/payment-screenshot', orderController.getPaymentScreenshot);
 router.patch('/:id/cancel', protect, orderController.cancelOrder);
 
 // Admin routes

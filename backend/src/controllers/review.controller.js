@@ -1,7 +1,7 @@
 const Review = require('../models/review.model');
 const Product = require('../models/product.model');
 const mongoose = require('mongoose');
-const { ApiError } = require('../utils/ApiError');
+const ApiError = require('../utils/ApiError');
 
 /**
  * Create a new review

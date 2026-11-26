@@ -34,6 +34,7 @@ backend/.env.*
 # User uploads (runtime data – DO NOT TRACK)
 public/uploads/
 backend/public/uploads/
+backend/private/
 
 # Local / backup folders (not part of repo)
 backend/surgicalmartnepal/

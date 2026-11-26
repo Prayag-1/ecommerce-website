@@ -1,3 +1,4 @@
+const { escapeRegex } = require('../utils/searchUtils');
 const Attribute = require('../models/attribute.model');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
@@ -44,8 +45,8 @@ exports.getAttributes = catchAsync(async (req, res) => {
   if (search) {
     query = {
       $or: [
-        { name: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } }
+        { name: { $regex: escapeRegex(search), $options: 'i' } },
+        { description: { $regex: escapeRegex(search), $options: 'i' } }
       ]
     };
   }

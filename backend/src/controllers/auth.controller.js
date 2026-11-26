@@ -93,6 +93,13 @@ const login = async (req, res) => {
       });
     }
 
+    if (user.status === 'blocked') {
+      return res.status(403).json({
+        success: false,
+        error: 'Your account has been blocked. Please contact support.'
+      });
+    }
+
     // Send token to client
     sendTokenResponse(user, 200, res);
   } catch (error) {
@@ -109,7 +116,6 @@ const verifyEmail = async (req, res) => {
   try {
     const { email, otp } = req.body;
     
-    console.log(`Verifying email for ${email} with OTP ${otp}`);
 
     // Check if user is already verified
     const existingUser = await User.findOne({ email });
@@ -121,7 +127,6 @@ const verifyEmail = async (req, res) => {
     }
     
     if (existingUser.isEmailVerified) {
-      console.log(`User ${email} is already verified, returning error`);
       return res.status(400).json({
         success: false,
         error: 'Email already verified'
@@ -134,7 +139,6 @@ const verifyEmail = async (req, res) => {
       .update(otp)
       .digest('hex');
       
-    console.log(`Looking for user with email ${email} and matching OTP hash`);
 
     // Find user with matching OTP
     const user = await User.findOne({
@@ -147,11 +151,9 @@ const verifyEmail = async (req, res) => {
       // Find user by email to handle invalid OTP case
       const existingUser = await User.findOne({ email });
       if (existingUser && !existingUser.isEmailVerified) {
-        console.log('User found but OTP invalid or expired');
         
         // Only clear OTP if it has expired
         if (existingUser.emailVerificationOTPExpire < Date.now()) {
-          console.log('OTP has expired');
           existingUser.emailVerificationOTP = undefined;
           existingUser.emailVerificationOTPExpire = undefined;
           await existingUser.save();
@@ -163,7 +165,6 @@ const verifyEmail = async (req, res) => {
         }
         
         // If OTP hasn't expired but is incorrect
-        console.log('OTP is incorrect');
         return res.status(400).json({
           success: false,
           error: 'Incorrect verification code. Please try again.'
@@ -176,7 +177,6 @@ const verifyEmail = async (req, res) => {
       });
     }
 
-    console.log(`OTP valid for ${email}, marking as verified`);
     
     // Set email as verified and update status to active
     user.isEmailVerified = true;
@@ -185,7 +185,6 @@ const verifyEmail = async (req, res) => {
     user.emailVerificationOTPExpire = undefined;
     await user.save();
 
-    console.log(`User ${email} verified successfully, sending token response`);
 
     // Send token response for automatic login
     sendTokenResponse(user, 200, res);

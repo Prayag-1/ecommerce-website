@@ -21,12 +21,27 @@ const protect = async (req, res, next) => {
   try {
     // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Vendor tokens are signed with the same secret; never accept them here
+    if (decoded.type === 'vendor') {
+      return res.status(401).json({
+        success: false,
+        error: 'Not authorized to access this route'
+      });
+    }
     req.user = await User.findById(decoded.id);
 
     if (!req.user) {
       return res.status(401).json({
         success: false,
         error: 'User not found'
+      });
+    }
+
+    // Blocking a user takes effect immediately, even for existing tokens
+    if (req.user.status === 'blocked') {
+      return res.status(403).json({
+        success: false,
+        error: 'Your account has been blocked. Please contact support.'
       });
     }
 

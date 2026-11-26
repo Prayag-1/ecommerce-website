@@ -1,12 +1,17 @@
+const { escapeRegex } = require('../utils/searchUtils');
 const Order = require('../models/order.model');
 const Cart = require('../models/cart.model');
 const Product = require('../models/product.model');
+const FlashDeal = require('../models/flashDeal.model');
 const User = require('../models/user.model');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const catchAsync = require('../utils/catchAsync');
 const mongoose = require('mongoose');
 const path = require('path');
+const fs = require('fs');
+const { hasValidSignature } = require('../utils/fileSignature');
+const { paymentFilePath, withSignedPaymentProof, verifyPaymentProofSignature } = require('../config/paymentUploads');
 const { sendOrderNotificationToAdmins, sendOrderConfirmationToCustomer, sendOrderNotificationToVendors } = require('../services/email.service');
 
 // Helper function to calculate order totals
@@ -43,6 +48,12 @@ const deriveParentOrderStatus = (subOrders) => {
 // @access  Private
 exports.createOrder = catchAsync(async (req, res) => {
   const userId = req.user._id;
+
+  // Payment screenshot must really be a JPEG/PNG, not just named like one
+  if (req.file && !hasValidSignature(req.file.path)) {
+    fs.unlink(req.file.path, () => {});
+    throw new ApiError(400, 'Payment screenshot must be a JPG or PNG image');
+  }
   
   // Parse shippingDetails if it's a JSON string (from FormData)
   let shippingDetails;
@@ -78,51 +89,49 @@ exports.createOrder = catchAsync(async (req, res) => {
     throw new ApiError(400, 'Your cart is empty');
   }
   
-  // Transform cart items to order items & collect vendor IDs
+  // Items whose product no longer exists (deleted products, or flash deals
+  // with no linked product) cannot be ordered: drop them and ask to review
+  const missing = cart.items.filter(item => !item.product);
+  if (missing.length > 0) {
+    await Cart.updateOne({ user: userId }, { $pull: { items: { _id: { $in: missing.map(i => i._id) } } } });
+    throw new ApiError(400, 'Some items in your cart are no longer available and were removed. Please review your cart.');
+  }
+
+  // Load the flash deals referenced by cart items; their price is only
+  // honoured while the deal is live and still points at the same product
+  // Cart attributes are a Map of strings ("isFlashDeal" is stored as "true")
+  const attrsOf = (item) => item.attributes instanceof Map
+    ? Object.fromEntries(item.attributes)
+    : { ...(item.attributes || {}) };
+  const isFlashItem = (attrs) => attrs.isFlashDeal === true || attrs.isFlashDeal === 'true';
+  const flashDealIds = cart.items
+    .map(attrsOf)
+    .filter(attrs => isFlashItem(attrs) && mongoose.Types.ObjectId.isValid(attrs.flashDealId))
+    .map(attrs => attrs.flashDealId);
+  const flashDeals = flashDealIds.length
+    ? await FlashDeal.find({ _id: { $in: flashDealIds } })
+    : [];
+  const flashDealMap = new Map(flashDeals.map(d => [d._id.toString(), d]));
+  const now = new Date();
+
   const vendors = new Set();
-  
-  // Fetch the latest product data to ensure we have the most up-to-date information
-  const productIds = cart.items.map(item => item.product._id);
-  const latestProducts = await Product.find({ 
-    _id: { $in: productIds } 
-  }).select('_id name status stock');
-  
-  // Create a map for quick lookup
-  const productStatusMap = {};
-  latestProducts.forEach(product => {
-    productStatusMap[product._id.toString()] = {
-      status: product.status,
-      name: product.name,
-      stock: product.stock
-    };
-  });
-  
-  const orderItems = cart.items.map(item => {
+  const orderItems = [];
+  for (const item of cart.items) {
     const product = item.product;
-    const productId = product._id.toString();
-    const latestProductInfo = productStatusMap[productId];
-    
-    // Add debugging to see the product status
-    console.log(`Product ${product.name} (ID: ${product._id})`);
-    console.log(`Cart product status: ${product.status}`);
-    console.log(`Latest product status: ${latestProductInfo?.status}`);
-    
-    // Check if product is available (using the latest status from the database)
-    if (latestProductInfo && latestProductInfo.status !== 'active') {
-      console.log(`Product ${latestProductInfo.name} is not active. Status: ${latestProductInfo.status}`);
-      throw new ApiError(400, `${product.name} is no longer available`);
-    } else if (!latestProductInfo) {
-      // If product doesn't exist anymore in the database
+    const quantity = Number(item.quantity);
+    const attrs = attrsOf(item);
+
+    if (product.status !== 'active') {
       throw new ApiError(400, `${product.name} is no longer available`);
     }
-    
-    // Check if enough stock is available (using the latest stock from the database)
-    if (latestProductInfo && latestProductInfo.stock !== undefined && 
-        latestProductInfo.stock !== null && latestProductInfo.stock < item.quantity) {
-      throw new ApiError(400, `Only ${latestProductInfo.stock} units of ${product.name} are available`);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new ApiError(400, `Invalid quantity for ${product.name}`);
     }
-    
-    // Calculate the effective price of the product
+    if (product.stock !== undefined && product.stock !== null && product.stock < quantity) {
+      throw new ApiError(400, `Only ${product.stock} units of ${product.name} are available`);
+    }
+
+    // Normal selling price (special offer, else discount, else regular)
     let price = product.regularPrice;
     if (product.specialOfferPrice && product.specialOfferPrice < product.regularPrice) {
       price = product.specialOfferPrice;
@@ -133,25 +142,63 @@ exports.createOrder = catchAsync(async (req, res) => {
         price = product.regularPrice - product.discountValue;
       }
     }
-    
-    // Add vendor to the set if it exists
+
+    // Flash-deal price, checked against the deal itself (never the cart copy)
+    if (isFlashItem(attrs)) {
+      const deal = flashDealMap.get(String(attrs.flashDealId));
+      const live = deal && deal.isActive
+        && (!deal.startDate || deal.startDate <= now)
+        && (!deal.endDate || deal.endDate >= now)
+        && deal.productId && deal.productId.toString() === product._id.toString();
+      if (!live) {
+        // Turn it back into a normal cart item so the next attempt uses the normal price
+        await Cart.updateOne(
+          { user: userId, 'items._id': item._id },
+          { $set: { 'items.$.attributes': {} } }
+        );
+        throw new ApiError(400, `The flash deal for ${product.name} has ended. Your cart now shows the regular price; please review it.`);
+      }
+      price = deal.flashPrice;
+    }
+
     if (product.vendor) {
       vendors.add(product.vendor.toString());
     }
-    
-    return {
+
+    orderItems.push({
       product: product._id,
-      quantity: item.quantity,
-      price,
-      attributes: item.attributes || {}
-    };
-  });
-  
+      quantity,
+      price: Math.round(Math.max(price, 0) * 100) / 100,
+      attributes: attrs
+    });
+  }
+
+  // Reserve stock atomically: each decrement only succeeds if enough stock is
+  // left at that moment, so two simultaneous orders cannot oversell
+  const reserved = [];
+  const releaseReserved = () => Promise.all(reserved.map(r =>
+    Product.updateOne({ _id: r.product }, { $inc: { stock: r.quantity } })
+  ));
+  for (const item of orderItems) {
+    const product = cart.items.find(ci => ci.product._id.toString() === item.product.toString()).product;
+    if (product.stock === undefined || product.stock === null) continue; // stock not tracked
+    const updated = await Product.findOneAndUpdate(
+      { _id: item.product, stock: { $gte: item.quantity } },
+      { $inc: { stock: -item.quantity } },
+      { new: true }
+    );
+    if (!updated) {
+      await releaseReserved();
+      throw new ApiError(400, `Not enough stock left for ${product.name}`);
+    }
+    reserved.push({ product: item.product, quantity: item.quantity });
+  }
+
   // Calculate order totals
   const { subtotal, shipping, total } = calculateOrderTotals(orderItems);
   
   // Create paymentScreenshot field if we have req.file (for pay-now method)
-  const paymentScreenshot = req.file ? `/uploads/payments/${path.basename(req.file.path)}` : undefined;
+  const paymentScreenshot = req.file ? `payments/${path.basename(req.file.path)}` : undefined;
   
   // Set initial payment status based on payment method
   const paymentStatus = paymentMethod === 'pay-now' ? 'processing' : 'pending';
@@ -161,8 +208,10 @@ exports.createOrder = catchAsync(async (req, res) => {
   const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '');
   const orderNumber = `MB${dateStr}${randomId}`;
   
-  // Create the order
-  const order = await Order.create({
+  // Create the order (release the reserved stock if this fails)
+  let order;
+  try {
+  order = await Order.create({
     orderNumber,
     user: userId,
     items: orderItems,
@@ -175,6 +224,10 @@ exports.createOrder = catchAsync(async (req, res) => {
     paymentScreenshot,
     vendors: Array.from(vendors) // Convert Set to Array for MongoDB
   });
+  } catch (err) {
+    await releaseReserved();
+    throw err;
+  }
 
   // Sub-order system removed: keep parent-level order fields only (backward compatible: subOrders remains empty)
   
@@ -190,15 +243,7 @@ exports.createOrder = catchAsync(async (req, res) => {
     { $set: { items: [] } }
   );
   
-  // Update product stock levels
-  for (const item of cart.items) {
-    if (item.product.stock !== undefined && item.product.stock !== null) {
-      await Product.findByIdAndUpdate(
-        item.product._id,
-        { $inc: { stock: -item.quantity } }
-      );
-    }
-  }
+  // (Stock was already reserved above, before the order was created)
 
   // Send email notification to all admin users
   try {
@@ -210,7 +255,7 @@ exports.createOrder = catchAsync(async (req, res) => {
       
       // Send email notification to all admins
       await sendOrderNotificationToAdmins(order, adminEmails);
-      console.log(`Order notification sent to ${adminEmails.length} admin(s):`, adminEmails);
+      console.log(`Order notification sent to ${adminEmails.length} admin(s)`);
     } else {
       console.warn('No admin users found to send order notification');
     }
@@ -232,7 +277,7 @@ exports.createOrder = catchAsync(async (req, res) => {
         });
       
       await sendOrderConfirmationToCustomer(populatedOrder, customerEmail);
-      console.log(`Order confirmation email sent to customer: ${customerEmail}`);
+      console.log('Order confirmation email sent to customer');
     } else {
       console.warn('No customer email found to send order confirmation');
     }
@@ -273,7 +318,7 @@ exports.createOrder = catchAsync(async (req, res) => {
   res.status(201).json(
     new ApiResponse(
       201,
-      order,
+      withSignedPaymentProof(order),
       'Order placed successfully'
     )
   );
@@ -323,7 +368,7 @@ exports.testVendorEmail = catchAsync(async (req, res) => {
       )
     );
   } catch (error) {
-    console.error('Test vendor email failed:', error);
+    console.error('Test vendor email failed:', error.message);
     throw new ApiError(500, 'Failed to send vendor email: ' + error.message);
   }
 });
@@ -381,11 +426,66 @@ exports.getOrderById = catchAsync(async (req, res) => {
   res.status(200).json(
     new ApiResponse(
       200,
-      { order },
+      { order: withSignedPaymentProof(order) },
       'Order retrieved successfully'
     )
   );
 });
+
+// @desc    Payment screenshot image for an order
+// @route   GET /api/orders/:id/payment-screenshot?sig=...
+// @access  Holder of a signed link from an order response (owner or admin)
+exports.getPaymentScreenshot = catchAsync(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id) || !verifyPaymentProofSignature(req.params.id, req.query.sig)) {
+    throw new ApiError(403, 'This link has expired. Reload the order page.');
+  }
+  const order = await Order.findById(req.params.id).select('paymentScreenshot');
+  const filePath = order && paymentFilePath(order.paymentScreenshot);
+  if (!filePath || !fs.existsSync(filePath)) {
+    throw new ApiError(404, 'Payment screenshot not found');
+  }
+  res.set('Cache-Control', 'private, no-store');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.sendFile(filePath);
+});
+
+// What a vendor may see of an order: only their own items, no prices or
+// totals, no payment data, and no customer email or phone (see details.txt:
+// vendors receive orders "without pricing details").
+const idOf = (v) => (v && v._id ? v._id.toString() : v ? v.toString() : '');
+const toVendorOrderView = (obj, vendorId) => {
+  const subOrder = (obj.subOrders || []).find(so => idOf(so.vendor) === vendorId);
+  const subOrderProductIds = new Set((subOrder?.items || []).map(i => idOf(i.product)));
+  const isOwnItem = (item) => subOrderProductIds.size > 0
+    ? subOrderProductIds.has(idOf(item.product))
+    : idOf(item.product?.vendor) === vendorId;
+  const stripItem = ({ price, ...rest }) => rest;
+  const sd = obj.shippingDetails || {};
+
+  return {
+    _id: obj._id,
+    orderNumber: obj.orderNumber,
+    createdAt: obj.createdAt,
+    updatedAt: obj.updatedAt,
+    orderStatus: subOrder?.status || obj.orderStatus,
+    trackingNumber: subOrder?.trackingNumber || obj.trackingNumber,
+    estimatedDeliveryDate: subOrder?.estimatedDeliveryDate || obj.estimatedDeliveryDate,
+    paymentMethod: obj.paymentMethod,
+    items: (obj.items || []).filter(isOwnItem).map(stripItem),
+    subOrders: subOrder
+      ? [{ vendor: subOrder.vendor, status: subOrder.status, trackingNumber: subOrder.trackingNumber,
+           estimatedDeliveryDate: subOrder.estimatedDeliveryDate, items: (subOrder.items || []).map(stripItem) }]
+      : [],
+    vendors: [vendorId],
+    shippingDetails: {
+      fullName: sd.fullName,
+      address: sd.address,
+      city: sd.city,
+      province: sd.province,
+      orderNote: sd.orderNote
+    }
+  };
+};
 
 // @desc    Get vendor-scoped order by ID
 // @route   GET /api/orders/vendor/:id
@@ -396,7 +496,6 @@ exports.getVendorOrderById = catchAsync(async (req, res) => {
   }
   const vendorId = req.user._id.toString();
   const order = await Order.findById(req.params.id)
-    .populate('user', 'name email')
     .populate({ path: 'items.product', select: 'name slug images vendor' });
 
   if (!order) {
@@ -410,18 +509,7 @@ exports.getVendorOrderById = catchAsync(async (req, res) => {
     throw new ApiError(403, 'You do not have permission to view this order');
   }
 
-  // Overlay vendor sub-order fields
-  const obj = order.toObject();
-  if (Array.isArray(obj.subOrders) && obj.subOrders.length > 0) {
-    const so = obj.subOrders.find(s => (s.vendor?._id?.toString?.() || s.vendor?.toString?.() || s.vendor) === vendorId);
-    if (so) {
-      obj.orderStatus = so.status || obj.orderStatus;
-      obj.trackingNumber = so.trackingNumber || obj.trackingNumber;
-      obj.estimatedDeliveryDate = so.estimatedDeliveryDate || obj.estimatedDeliveryDate;
-    }
-  }
-
-  res.status(200).json(new ApiResponse(200, obj, 'Order retrieved successfully'));
+  res.status(200).json(new ApiResponse(200, toVendorOrderView(order.toObject(), vendorId), 'Order retrieved successfully'));
 });
 
 // @desc    Cancel an order
@@ -446,9 +534,13 @@ exports.cancelOrder = catchAsync(async (req, res) => {
     throw new ApiError(403, 'You do not have permission to cancel this order');
   }
   
-  // Check if order can be cancelled
+  // Check if order can be cancelled. Customers can only cancel before the
+  // order ships; admins can also cancel shipped orders (e.g. returns).
   if (['delivered', 'cancelled'].includes(order.orderStatus)) {
     throw new ApiError(400, `Order cannot be cancelled because it is ${order.orderStatus}`);
+  }
+  if (!isAdmin && !['pending', 'processing'].includes(order.orderStatus)) {
+    throw new ApiError(400, `Order cannot be cancelled because it is ${order.orderStatus}. Please contact support.`);
   }
   
   // Determine who cancelled the order
@@ -461,14 +553,13 @@ exports.cancelOrder = catchAsync(async (req, res) => {
   order.cancelledBy = cancelledBy;
   await order.save();
   
-  // Restore product stock levels for all items
+  // Restore product stock levels for all items (atomic; skips products
+  // that don't track stock)
   for (const item of order.items) {
-    const product = await Product.findById(item.product);
-    if (product) {
-      if (product.stock === null || product.stock === undefined) product.stock = 0;
-      product.stock += item.quantity;
-      await product.save();
-    }
+    await Product.updateOne(
+      { _id: item.product, stock: { $type: 'number' } },
+      { $inc: { stock: item.quantity } }
+    );
   }
   
   // Populate product details before sending response
@@ -569,7 +660,7 @@ exports.updatePaymentStatus = catchAsync(async (req, res) => {
   res.status(200).json(
     new ApiResponse(
       200,
-      order,
+      withSignedPaymentProof(order),
       'Payment status updated successfully'
     )
   );
@@ -614,7 +705,7 @@ exports.getAllOrders = catchAsync(async (req, res) => {
   
   // Search by order number
   if (search) {
-    filter.orderNumber = { $regex: search, $options: 'i' };
+    filter.orderNumber = { $regex: escapeRegex(search), $options: 'i' };
   }
   
   // Pagination
@@ -637,7 +728,7 @@ exports.getAllOrders = catchAsync(async (req, res) => {
     new ApiResponse(
       200,
       { 
-        orders,
+        orders: orders.map(withSignedPaymentProof),
         pagination: {
           total: totalOrders,
           page: pageNum,
@@ -693,24 +784,13 @@ exports.getVendorOrders = catchAsync(async (req, res) => {
   
   // Get orders
   const orders = await Order.find(filter)
-    .populate('user', 'name email')
+    .populate({ path: 'items.product', select: 'name slug images vendor' })
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limitNum);
   
-  // For sub-order based orders, project vendor-specific status
-  const vendorScopedOrders = orders.map(o => {
-    const obj = o.toObject();
-    if (Array.isArray(obj.subOrders) && obj.subOrders.length > 0) {
-      const so = obj.subOrders.find(s => s.vendor?.toString?.() === vendorId.toString() || s.vendor === vendorId.toString());
-      if (so) {
-        obj.orderStatus = so.status; // override for vendor view
-        obj.trackingNumber = so.trackingNumber || obj.trackingNumber;
-        obj.estimatedDeliveryDate = so.estimatedDeliveryDate || obj.estimatedDeliveryDate;
-      }
-    }
-    return obj;
-  });
+  // Vendor-scoped view: own items only, no prices or customer contact details
+  const vendorScopedOrders = orders.map(o => toVendorOrderView(o.toObject(), vendorId.toString()));
 
   // Get total count
   const totalOrders = await Order.countDocuments(filter);

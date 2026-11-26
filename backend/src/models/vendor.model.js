@@ -151,11 +151,11 @@ vendorSchema.methods.comparePassword = async function(candidatePassword) {
 };
 
 // Get signed JWT token
-vendorSchema.methods.getSignedJwtToken = function() {
+vendorSchema.methods.getSignedJwtToken = function(extraClaims = {}) {
   return jwt.sign(
-    { id: this._id, type: 'vendor' },
+    { ...extraClaims, id: this._id, type: 'vendor' },
     process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRE }
+    { expiresIn: process.env.JWT_EXPIRE || '7d' }
   );
 };
 

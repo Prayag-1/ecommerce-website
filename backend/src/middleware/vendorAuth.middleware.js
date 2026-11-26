@@ -21,6 +21,12 @@ const protectVendor = async (req, res, next) => {
   try {
     // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (decoded.type !== 'vendor') {
+      return res.status(401).json({
+        success: false,
+        error: 'Not authorized to access this route'
+      });
+    }
     req.user = await Vendor.findById(decoded.id);
 
     if (!req.user) {
@@ -29,6 +35,16 @@ const protectVendor = async (req, res, next) => {
         error: 'Vendor not found'
       });
     }
+
+    // Suspending a vendor or disabling their login takes effect immediately.
+    // Admin sessions opened through /admin-login are exempt.
+    if (!decoded.impersonatedBy && (!req.user.isLoginAllowed || req.user.status !== 'active')) {
+      return res.status(403).json({
+        success: false,
+        error: 'Your login access has been disabled. Please contact support.'
+      });
+    }
+    req.impersonatedBy = decoded.impersonatedBy || null;
 
     // Add role for consistency with other middleware
     req.user.role = 'vendor';

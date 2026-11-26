@@ -101,7 +101,8 @@ const productSchema = new mongoose.Schema({
   description: {
     type: String,
     trim: true,
-    required: [true, 'Description is required']
+    // Drafts may be saved without a description
+    required: [function() { return !(this && this.status === 'draft'); }, 'Description is required']
   },
   packagingDescription: {
     type: String,
@@ -125,7 +126,8 @@ const productSchema = new mongoose.Schema({
   // Pricing and Inventory
   regularPrice: {
     type: Number,
-    required: [true, 'Regular price is required']
+    // Drafts may be saved without a price
+    required: [function() { return !(this && this.status === 'draft'); }, 'Regular price is required']
   },
   specialOfferPrice: {
     type: Number
@@ -316,9 +318,10 @@ productSchema.index({ 'regularPrice': 1 });
 productSchema.index({ createdAt: -1 });
 productSchema.index({ rating: -1 }); // Index for rating-based sorting
 
-// Generate slug before saving
+// Generate the slug once, when the product is created. It must stay the same
+// afterwards: stock updates, edits and renames must not change public URLs.
 productSchema.pre('validate', function(next) {
-  if (this.name) {
+  if (this.name && (this.isNew || !this.slug)) {
     // Create a base slug
     let baseSlug = slugify(this.name, {
       lower: true,
@@ -331,19 +334,8 @@ productSchema.pre('validate', function(next) {
     this.slug = `${baseSlug}-${timestamp}`;
   }
   
-  // Set isDraft based on status
+  // Set isDraft based on status (required fields above are relaxed for drafts)
   this.isDraft = this.status === 'draft';
-  
-  // If this is a draft, bypass required field validations
-  if (this.isDraft) {
-    // Temporarily make required fields optional for drafts
-    this.schema.path('description').validators = this.schema.path('description').validators.filter(
-      v => v.type !== 'required'
-    );
-    this.schema.path('regularPrice').validators = this.schema.path('regularPrice').validators.filter(
-      v => v.type !== 'required'
-    );
-  }
 
   next();
 });

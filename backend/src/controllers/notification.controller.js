@@ -110,8 +110,18 @@ const createNotification = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Type, title, and message are required");
   }
 
+  // Customers may only notify the admin team (order placed, chat message),
+  // never a chosen user, and only with short text
+  const isAdmin = req.user.role === 'admin';
+  if (!isAdmin && recipientId) {
+    throw new ApiError(403, "Only admins can send notifications to a specific user");
+  }
+  if (String(title).length > 120 || String(message).length > 500) {
+    throw new ApiError(400, "Title or message is too long");
+  }
+
   let recipients = [];
-  
+
   if (recipientId) {
     // If specific recipient is provided, verify they exist
     const recipient = await User.findById(recipientId);
