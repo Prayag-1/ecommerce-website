@@ -10,6 +10,7 @@ import VendorLayout from './components/layout/VendorLayout';
 const HomePage = lazy(() => import('./pages/HomePage'));
 const FlashDealsPage = lazy(() => import('./pages/FlashDealsPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
+const SetupPage = lazy(() => import('./pages/SetupPage'));
 const SignupPage = lazy(() => import('./pages/SignupPage'));
 const EmailVerificationPage = lazy(() => import('./pages/EmailVerificationPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
@@ -133,6 +134,7 @@ function App() {
                             {/* Public Routes */}
                             <Route path="/" element={<HomePage />} />
                             <Route path="/login" element={<LoginPage />} />
+                            <Route path="/setup" element={<SetupPage />} />
                             <Route path="/signup" element={<SignupPage />} />
                             <Route path="/verify-email" element={<EmailVerificationPage />} />
                             <Route path="/forgot-password" element={<ForgotPasswordPage />} />

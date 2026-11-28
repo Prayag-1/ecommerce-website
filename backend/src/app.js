@@ -53,6 +53,7 @@ const authLimiter = rateLimit({
 });
 app.use([
   '/api/auth/login',
+  '/api/setup/admin',
   '/api/auth/register',
   '/api/auth/verify-email',
   '/api/auth/resend-verification',
@@ -78,6 +79,7 @@ app.use('/uploads', express.static(path.join(__dirname, '../public/uploads'), {
 }));
 
 // Mount routers
+app.use('/api/setup', require('./routes/setup.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/users', require('./routes/users.routes'));
 app.use('/api/media', require('./routes/media.routes'));

@@ -6,6 +6,10 @@ import * as AspectRatio from "@radix-ui/react-aspect-ratio";
 import { cn } from "../../lib/utils";
 
 const BrandsSection = ({ brands, isLoading }) => {
+  // Nothing to show yet (e.g. a new store): leave the section out instead of
+  // an "available at the moment" message
+  if (!isLoading && (!Array.isArray(brands) || brands.length === 0)) return null;
+
   // Function to render a brand item with improved mobile-first design
   const renderBrandItem = (brand) => (
     <div className="group block w-full">

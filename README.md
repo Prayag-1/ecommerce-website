@@ -19,7 +19,7 @@ npm install
 npm run dev                 # http://localhost:5173, proxies /api to port 5000
 ```
 
-Create the first admin with `node backend/scripts/createAdmin.js`.
+On a new store, open `/setup` in the browser to create the first admin. It asks for the setup code that the backend prints in its log when it starts, or the `SETUP_TOKEN` value in `backend/.env`. The page closes once an admin exists. `node backend/scripts/createAdmin.js` still works from the command line.
 
 ## Rebranding
 

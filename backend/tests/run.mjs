@@ -49,7 +49,8 @@ const env = {
   TEST_API_URL: apiUrl,
   JWT_SECRET: 'test-secret-not-for-production',
   CORS_ORIGINS: 'http://localhost:5173',
-  AUTH_RATE_LIMIT: '25',
+  AUTH_RATE_LIMIT: '40',
+  SETUP_TOKEN: 'TEST-SETUP-CODE',
   PAYMENT_UPLOAD_DIR: path.join(tmp, 'payments'),
   BREVO_API_KEY: 'test',
   HTTPS_PROXY: 'http://127.0.0.1:9',
@@ -114,6 +115,9 @@ try {
 
   console.log('\n=== Dashboard checks ===');
   failed = (await run(['tests/security/verify-dashboard.mjs', seedA, backendDir])).code !== 0 || failed;
+
+  console.log('\n=== First-run setup checks ===');
+  failed = (await run(['tests/security/verify-setup.mjs', seedA, backendDir])).code !== 0 || failed;
 
   const seedB = await seed('seed-b.out');
   console.log('\n=== Security checks (phase 1) ===');

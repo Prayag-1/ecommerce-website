@@ -6,6 +6,10 @@ import * as AspectRatio from "@radix-ui/react-aspect-ratio";
 import { cn } from "../../lib/utils";
 
 const FeaturedCategoriesSection = ({ categories, isLoading }) => {
+  // Nothing to show yet (e.g. a new store): leave the section out instead of
+  // an "available at the moment" message
+  if (!isLoading && (!Array.isArray(categories) || categories.length === 0)) return null;
+
   // Function to render a category item with compact, image-focused design like brands
   const renderCategoryItem = (category) => (
     <div className="group block w-full">

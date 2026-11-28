@@ -1,6 +1,34 @@
 const Settings = require('../models/settings.model');
 const Category = require('../models/category.model');
 const Brand = require('../models/brand.model');
+const brand = require('../config/brand');
+
+// Defaults used until an admin saves each settings page, so a fresh install
+// works without 404s. Contact details come from store.config.json.
+const DEFAULT_HOMEPAGE_DATA = {
+  featuredProductsTitle: 'Featured Medical Devices',
+  featuredProductsSubtitle: 'Top-rated medical equipment and supplies',
+  newArrivalsTitle: 'New Medical Supplies',
+  newArrivalsSubtitle: 'Latest additions to our medical inventory',
+  showNewsletter: true,
+  showTestimonials: true,
+  showBrands: true,
+  newsletterTitle: 'Subscribe for Health Updates',
+  newsletterSubtitle: 'Get the latest health tips, product updates and special offers directly to your inbox'
+};
+const defaultContactData = () => {
+  const c = brand.contact || {};
+  const address = c.address && typeof c.address === 'object' ? c.address : {};
+  return {
+    email: c.email || '',
+    phone: c.phone || '',
+    streetAddress: address.street || '',
+    city: address.city || '',
+    province: address.province || '',
+    weekdaysHours: '9:00 AM - 5:00 PM',
+    weekendsHours: 'Closed'
+  };
+};
 
 // @desc    Get homepage settings
 // @route   GET /api/admin/settings/homepage
@@ -15,17 +43,7 @@ exports.getHomepageSettings = async (req, res) => {
       // Create default homepage settings
       settings = await Settings.create({
         key: 'homepage',
-        data: {
-          featuredProductsTitle: 'Featured Medical Devices',
-          featuredProductsSubtitle: 'Top-rated medical equipment and supplies',
-          newArrivalsTitle: 'New Medical Supplies',
-          newArrivalsSubtitle: 'Latest additions to our medical inventory',
-          showNewsletter: true,
-          showTestimonials: true,
-          showBrands: true,
-          newsletterTitle: 'Subscribe for Health Updates',
-          newsletterSubtitle: 'Get the latest health tips, product updates and special offers directly to your inbox',
-        },
+        data: { ...DEFAULT_HOMEPAGE_DATA },
         // No slides until the admin adds one (a slide needs an image, and an
         // empty placeholder made this request fail on a fresh install)
         heroSlides: [],
@@ -187,9 +205,15 @@ exports.getPublicHomepageSettings = async (req, res) => {
       .populate('featuredCategories', 'name slug image');
     
     if (!settings) {
-      return res.status(404).json({
-        success: false,
-        error: 'Homepage settings not found'
+      // Nothing saved yet: send the defaults
+      return res.status(200).json({
+        success: true,
+        settings: { ...DEFAULT_HOMEPAGE_DATA },
+        heroSlides: [],
+        featuredCategories: [],
+        selectedProducts: { featured: [], newArrivals: [] },
+        categorySections: [],
+        brandSections: []
       });
     }
     
@@ -441,15 +465,7 @@ exports.getContactSettings = async (req, res) => {
       // Create default contact settings
       settings = await Settings.create({
         key: 'contact',
-        data: {
-          email: '',
-          phone: '',
-          streetAddress: '',
-          city: '',
-          province: '',
-          weekdaysHours: '9:00 AM - 5:00 PM',
-          weekendsHours: 'Closed'
-        },
+        data: defaultContactData(),
         updatedBy: req.user._id
       });
     }
@@ -475,10 +491,8 @@ exports.getPublicSocialSettings = async (req, res) => {
     const settings = await Settings.findOne({ key: 'social' });
     
     if (!settings) {
-      return res.status(404).json({
-        success: false,
-        error: 'Social settings not found'
-      });
+      // No social links saved yet
+      return res.status(200).json({ success: true, data: {} });
     }
     
     res.status(200).json({
@@ -562,10 +576,8 @@ exports.getPublicContactSettings = async (req, res) => {
     const settings = await Settings.findOne({ key: 'contact' });
     
     if (!settings) {
-      return res.status(404).json({
-        success: false,
-        error: 'Contact settings not found'
-      });
+      // Nothing saved yet: contact details from store.config.json
+      return res.status(200).json({ success: true, data: defaultContactData() });
     }
     
     res.status(200).json({

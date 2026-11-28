@@ -4,8 +4,8 @@ require('dotenv').config();
 const connectDB = require('./config/db');
 const app = require('./app');
 
-// Connect to database
-connectDB();
+// Connect to database, then print the first-run setup code if there is no admin yet
+connectDB().then(() => require('./controllers/setup.controller').announceSetupIfNeeded());
 
 const PORT = process.env.PORT || 5000;
 const MAX_PORT_ATTEMPTS = 10;
