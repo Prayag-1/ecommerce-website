@@ -1,6 +1,8 @@
 import axios from 'axios';
+import { API_BASE_URL } from '../config/api';
+import { rejectHtmlResponse } from './rejectHtmlResponse';
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = API_BASE_URL;
 
 const api = axios.create({
     baseURL: API_URL,
@@ -28,6 +30,9 @@ api.interceptors.request.use(
         return Promise.reject(error);
     }
 );
+
+// Fail clearly when a request reaches the website instead of the API
+api.interceptors.response.use(rejectHtmlResponse);
 
 // Add a response interceptor for retry logic on network errors
 api.interceptors.response.use(undefined, (err) => {
@@ -91,7 +96,11 @@ export const getCurrentUser = async () => {
         const response = await api.get('/auth/me');
         return response.data;
     } catch (error) {
-        throw error.response.data;
+        // Keep the HTTP status so callers can tell "login rejected" (401/403)
+        // from "server unreachable" (no response)
+        const failure = { ...(error.response?.data || { error: error.message }) };
+        failure.status = error.response?.status;
+        throw failure;
     }
 };
 

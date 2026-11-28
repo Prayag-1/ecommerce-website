@@ -103,6 +103,7 @@ import { NotificationProvider } from './contexts/NotificationContext'; // Import
 import CartCleanupNotification from './components/cart/CartCleanupNotification'; // Import cart cleanup notification
 import { ChatWidget } from './components/ui'; // Import ChatWidget
 import { PageLoader } from './components/layout/SuspenseOutlet';
+import RouteErrorBoundary from './components/error/RouteErrorBoundary';
 import { useMetaPixelPageTracking } from './hooks/useMetaPixel'; // Import Meta Pixel hook
 
 // Meta Pixel Page Tracker Component
@@ -124,6 +125,7 @@ function App() {
                   <CartProvider>
                     <LoadingProvider>
                       <SearchProvider>
+                        <RouteErrorBoundary>
                         <Suspense fallback={<PageLoader />}>
                         <Routes>
                           {/* Main Website Routes */}
@@ -307,6 +309,7 @@ function App() {
                         </Route>
                       </Routes>
                       </Suspense>
+                      </RouteErrorBoundary>
                     </SearchProvider>
                   </LoadingProvider>
                 </CartProvider>

@@ -1,4 +1,5 @@
 import { toast } from 'react-hot-toast';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * Enhanced payment service with robust error handling and retry logic
@@ -259,8 +260,7 @@ class PaymentService {
           setTimeout(() => reject(new Error('Request timeout')), this.networkTimeout);
         });
         
-        const apiBase = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
-        const requestPromise = fetch(`${apiBase}/orders`, {
+        const requestPromise = fetch(`${API_BASE_URL}/orders`, {
           method: 'POST',
           body: formData,
           headers: {
@@ -406,7 +406,7 @@ class PaymentService {
    */
   async checkPaymentStatus(orderId) {
     try {
-      const response = await fetch(`/api/orders/${orderId}/payment-status`, {
+      const response = await fetch(`${API_BASE_URL}/orders/${orderId}/payment-status`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         }

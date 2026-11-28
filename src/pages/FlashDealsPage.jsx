@@ -32,7 +32,8 @@ const FlashDealsPage = () => {
     );
   }
 
-  const totalPages = dealsData ? Math.ceil(dealsData.total / limit) : 1;
+  const deals = Array.isArray(dealsData?.data) ? dealsData.data : [];
+  const totalPages = dealsData?.total ? Math.ceil(dealsData.total / limit) : 1;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -109,10 +110,10 @@ const FlashDealsPage = () => {
               <div key={i} className="bg-white rounded-lg shadow animate-pulse h-80" />
             ))}
           </div>
-        ) : dealsData && dealsData.data.length > 0 ? (
+        ) : deals.length > 0 ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              {dealsData.data.map((deal) => (
+              {deals.map((deal) => (
                 <FlashDealCard
                   key={deal._id}
                   deal={deal}

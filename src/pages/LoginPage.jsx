@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import brand from '../config/brand';
+import { API_BASE_URL } from '../config/api';
 
 const LoginPage = () => {
   // Scroll to top when component mounts
@@ -48,7 +49,7 @@ const LoginPage = () => {
 
   const handleResendVerification = async () => {
     try {
-      await fetch(`${import.meta.env.VITE_API_URL}/api/auth/resend-verification`, {
+      await fetch(`${API_BASE_URL}/auth/resend-verification`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

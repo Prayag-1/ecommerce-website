@@ -7,11 +7,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Dialog from '@radix-ui/react-dialog';
 import { MdEdit, MdDelete, MdAdd, MdClose } from 'react-icons/md';
 import { currencySymbol } from '../../config/brand';
+import { API_BASE_URL } from '../../config/api';
 
 const AdminFlashDealsPage = () => {
   const apiBaseUrl = useMemo(() => {
-    const raw = import.meta.env.VITE_API_URL || '';
-    if (!raw) return '';
+    const raw = API_BASE_URL;
+    if (!/^https?:\/\//.test(raw)) return '';
     try {
       const url = new URL(raw);
       // Strip trailing /api if present so we can hit /uploads on the same origin

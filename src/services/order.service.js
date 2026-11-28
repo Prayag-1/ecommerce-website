@@ -81,9 +81,11 @@ export const getUserOrders = async () => {
  */
 export const getOrderById = async (orderId) => {
   try {
-    // Try vendor-scoped endpoint first (if vendor token present)
-    const vendorToken = localStorage.getItem('vendorToken');
-    const response = vendorToken
+    // Vendor pages get the vendor-scoped view; customer and admin pages the
+    // full order. (A leftover vendorToken, e.g. after an admin used "login as
+    // vendor", must not switch admin pages to the vendor view.)
+    const onVendorPages = typeof window !== 'undefined' && window.location.pathname.startsWith('/vendor');
+    const response = onVendorPages && localStorage.getItem('vendorToken')
       ? await vendorApi.get(`/orders/vendor/${orderId}`)
       : await api.get(`/orders/${orderId}`);
     const payload = response.data?.data;

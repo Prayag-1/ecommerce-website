@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import vendorApi from '../../services/vendorApi';
 import SearchableDropdown from '../../components/ui/SearchableDropdown';
+import { API_BASE_URL } from '../../config/api';
 
 const CreateProductPage = () => {
   const navigate = useNavigate();
@@ -236,7 +237,7 @@ const CreateProductPage = () => {
     const vendorToken = localStorage.getItem('vendorToken');
     const userToken = localStorage.getItem('token');
     const bearer = vendorToken || userToken || '';
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/media/vendor/upload`, {
+    const res = await fetch(`${API_BASE_URL}/media/vendor/upload`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${bearer}` },
       body: fd
@@ -724,7 +725,7 @@ function NewBrandModal({ open, onClose, onCreate, error, setError, creating, bra
     const vendorToken = localStorage.getItem('vendorToken');
     const userToken = localStorage.getItem('token');
     const bearer = vendorToken || userToken || '';
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/media/vendor/upload`, {
+    const res = await fetch(`${API_BASE_URL}/media/vendor/upload`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${bearer}` },
       body: fd
@@ -985,7 +986,7 @@ function NewCategoryModal({ open, onClose, onCreate, parentOptions, error, setEr
                       const vendorToken = localStorage.getItem('vendorToken');
                       const userToken = localStorage.getItem('token');
                       const bearer = vendorToken || userToken || '';
-                      const res = await fetch(`${import.meta.env.VITE_API_URL}/media/vendor/upload`, {
+                      const res = await fetch(`${API_BASE_URL}/media/vendor/upload`, {
                         method: 'POST',
                         headers: {
                           Authorization: `Bearer ${bearer}`

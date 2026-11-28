@@ -27,7 +27,8 @@ export const useSocialSettings = () => {
           setSocialSettings((prev) => ({ ...prev, ...response.data.data }));
         }
       } catch (err) {
-        console.error('Error fetching social settings:', err);
+        // 404 = no social links saved yet
+        if (err?.response?.status !== 404) console.error('Error fetching social settings:', err);
         setError(err);
       } finally {
         setLoading(false);

@@ -19,8 +19,14 @@ export const AuthProvider = ({ children }) => {
                 .then(response => {
                     setCurrentUser(response.data);
                 })
-                .catch(() => {
-                    localStorage.removeItem('token');
+                .catch((error) => {
+                    // Only forget the login when the server rejects it
+                    // (expired, invalid or blocked). A network error or a
+                    // server outage must not log the user out.
+                    const status = error?.status ?? error?.response?.status;
+                    if (status === 401 || status === 403) {
+                        localStorage.removeItem('token');
+                    }
                 })
                 .finally(() => {
                     setLoading(false);

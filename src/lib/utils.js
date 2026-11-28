@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { API_ORIGIN } from '../config/api';
 
 /**
  * Utility function to merge Tailwind CSS classes with clsx and tailwind-merge
@@ -28,20 +29,8 @@ export function getImageUrl(imagePath) {
     return imagePath;
   }
   
-  // Remove leading slash if present and construct the full URL
+  // Relative paths are served by the API's host (or this site when the API
+  // is on the same site)
   const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
-  const apiUrl = import.meta.env.VITE_API_URL;
-  
-  // For production, construct the full URL
-  if (apiUrl.startsWith('http')) {
-    // Handle the API URL - remove /api suffix if present
-    let baseUrl = apiUrl;
-    if (baseUrl.endsWith('/api')) {
-      baseUrl = baseUrl.slice(0, -4);
-    }
-    return `${baseUrl}/${cleanPath}`;
-  } else {
-    // Development: relative path
-    return `/${cleanPath}`;
-  }
+  return `${API_ORIGIN}/${cleanPath}`;
 }

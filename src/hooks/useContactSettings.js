@@ -24,7 +24,8 @@ export const useContactSettings = () => {
           setContactSettings(response.data.data);
         }
       } catch (error) {
-        console.error('Error fetching contact settings:', error);
+        // 404 = no contact settings saved yet: keep the defaults quietly
+        if (error?.response?.status !== 404) console.error('Error fetching contact settings:', error);
         // Keep default values if API fails
         setError(error);
       } finally {

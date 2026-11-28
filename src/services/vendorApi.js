@@ -1,6 +1,8 @@
 import axios from 'axios';
+import { API_BASE_URL } from '../config/api';
+import { rejectHtmlResponse } from './rejectHtmlResponse';
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = API_BASE_URL;
 
 const vendorApi = axios.create({
     baseURL: API_URL,
@@ -29,6 +31,9 @@ vendorApi.interceptors.request.use(
 );
 
 // Add a response interceptor for retry logic on network errors
+// Fail clearly when a request reaches the website instead of the API
+vendorApi.interceptors.response.use(rejectHtmlResponse);
+
 vendorApi.interceptors.response.use(undefined, (err) => {
     const { config, message } = err;
     if (!config || !config.retry) return Promise.reject(err);
