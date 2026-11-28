@@ -72,6 +72,16 @@ export const tax = {
   isValidVendorId: (value) => !config.tax?.vendorIdPattern || new RegExp(config.tax.vendorIdPattern).test(String(value || ''))
 };
 
+// Manual QR payments ("pay now"): only offered when enabled for this store
+const payNowConfig = config.payments?.payNow || {};
+export const payNow = {
+  enabled: payNowConfig.enabled === true && !!brandImage(payNowConfig.qrImage),
+  provider: payNowConfig.provider || 'QR',
+  qrImage: brandImage(payNowConfig.qrImage),
+  referenceLabel: payNowConfig.referenceLabel || 'Transaction ID',
+  referenceHint: payNowConfig.referenceHint || ''
+};
+
 export const currencySymbol = config.locale.currencySymbol || config.locale.currency;
 export const currencyCode = config.locale.currency;
 export const flatShipping = Number(config.orders?.flatShipping ?? 0);

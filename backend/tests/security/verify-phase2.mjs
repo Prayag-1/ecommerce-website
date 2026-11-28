@@ -139,13 +139,13 @@ check('#27 only one of two simultaneous orders gets the last unit', [x1.s, x2.s]
 await clearCart();
 await rq('POST', '/api/cart', A, { productId: ids.p2, quantity: 1 });
 const fd = new FormData();
-fd.append('shippingDetails', JSON.stringify(ship)); fd.append('paymentMethod', 'pay-now');
+fd.append('shippingDetails', JSON.stringify(ship)); fd.append('paymentMethod', 'pay-now'); fd.append('paymentReference', 'TXN-FAKE-0001');
 fd.append('paymentScreenshot', new Blob(['<script>alert(1)</script>'], { type: 'image/png' }), 'proof.png');
 r = await rq('POST', '/api/orders', A, fd);
 check('#22 fake image rejected as payment proof', r.s === 400, `status ${r.s}`);
 const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: '#00ff00' } }).png().toBuffer();
 const fd2 = new FormData();
-fd2.append('shippingDetails', JSON.stringify(ship)); fd2.append('paymentMethod', 'pay-now');
+fd2.append('shippingDetails', JSON.stringify(ship)); fd2.append('paymentMethod', 'pay-now'); fd2.append('paymentReference', 'TXN-PHASE2-0001');
 fd2.append('paymentScreenshot', new Blob([png], { type: 'image/png' }), 'proof.png');
 r = await rq('POST', '/api/orders', A, fd2);
 const po = r.j.data;

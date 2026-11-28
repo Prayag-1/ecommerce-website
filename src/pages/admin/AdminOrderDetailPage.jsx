@@ -5,7 +5,7 @@ import { useOrder } from '../../hooks/useOrder';
 import AdminErrorDisplay from '../../components/error/AdminErrorDisplay';
 import { toast } from 'react-hot-toast';
 import { getImageUrl } from '../../lib/utils';
-import { currencySymbol } from '../../config/brand';
+import { currencySymbol, payNow } from '../../config/brand';
 
 // Skeleton loader component for order detail page
 const OrderDetailSkeleton = () => {
@@ -264,6 +264,7 @@ const AdminOrderDetailPage = () => {
   const [trackingNumber, setTrackingNumber] = useState('');
   const [estimatedDeliveryDate, setEstimatedDeliveryDate] = useState('');
   const [newPaymentStatus, setNewPaymentStatus] = useState('');
+  const [paymentNote, setPaymentNote] = useState('');
   const invoiceRef = useRef();
   
   useEffect(() => {
@@ -317,6 +318,7 @@ const AdminOrderDetailPage = () => {
   const getPaymentStatusBadgeColor = (status) => {
     const statusMap = {
       pending: 'bg-admin-light-300 text-admin-ucla-900',
+      processing: 'bg-yellow-200 text-yellow-900 dark:bg-yellow-900/30 dark:text-yellow-300',
       paid: 'bg-green-200 text-green-800 dark:bg-green-900/30 dark:text-green-300',
       failed: 'bg-red-200 text-red-800 dark:bg-red-900/30 dark:text-red-300',
       refunded: 'bg-admin-cerulean-300 text-admin-ucla-900'
@@ -365,9 +367,11 @@ const AdminOrderDetailPage = () => {
   
   const handleUpdatePaymentStatus = async () => {
     try {
-      await updateOrderPaymentStatus(id, newPaymentStatus);
+      // The hook shows the success or error message; keep the dialog open on failure
+      const updated = await updateOrderPaymentStatus(id, newPaymentStatus, paymentNote.trim());
+      if (!updated) return;
       setPaymentDialogOpen(false);
-      toast.success('Payment status updated successfully');
+      setPaymentNote('');
     } catch (error) {
       toast.error('Failed to update payment status: ' + (error.message || 'Unknown error'));
     }
@@ -704,6 +708,44 @@ const AdminOrderDetailPage = () => {
                   </div>
                 </div>
                 
+                {currentOrder.paymentMethod === 'pay-now' && (
+                  <div className="pt-3 border-t border-admin-slate-200 dark:border-admin-slate-600 space-y-2 text-sm">
+                    <p className="font-medium text-admin-slate-700 dark:text-admin-slate-300">Check before marking as paid</p>
+                    <div className="flex justify-between">
+                      <span className="text-admin-slate-600 dark:text-admin-slate-400">Expected amount:</span>
+                      <span className="font-semibold text-admin-slate-900 dark:text-admin-slate-100">{currencySymbol} {Number(currentOrder.total || 0).toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-admin-slate-600 dark:text-admin-slate-400">{payNow.referenceLabel}:</span>
+                      <span className="font-mono text-admin-slate-900 dark:text-admin-slate-100">{currentOrder.paymentReference || 'Not given'}</span>
+                    </div>
+                    <p className="text-xs text-admin-slate-500 dark:text-admin-slate-400">
+                      Find this {payNow.referenceLabel.toLowerCase()} in your {payNow.provider} merchant account and confirm the amount before marking the payment as paid. A screenshot alone can be edited.
+                    </p>
+                    {currentOrder.paymentVerifiedAt && (
+                      <p className="text-xs text-green-700 dark:text-green-400">
+                        Verified by {currentOrder.paymentVerifiedBy?.name || 'an admin'} on {new Date(currentOrder.paymentVerifiedAt).toLocaleString()}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {Array.isArray(currentOrder.paymentHistory) && currentOrder.paymentHistory.length > 0 && (
+                  <div className="pt-3 border-t border-admin-slate-200 dark:border-admin-slate-600">
+                    <p className="text-sm font-medium text-admin-slate-600 dark:text-admin-slate-400 mb-2">Payment history</p>
+                    <ul className="space-y-1 text-xs text-admin-slate-600 dark:text-admin-slate-400">
+                      {currentOrder.paymentHistory.map((entry, index) => (
+                        <li key={entry._id || index}>
+                          <span className="font-medium text-admin-slate-800 dark:text-admin-slate-200">{entry.from ? `${entry.from} → ${entry.status}` : entry.status}</span>
+                          {' · '}{entry.at ? new Date(entry.at).toLocaleString() : ''}
+                          {' · '}{entry.by?.name || entry.byRole || ''}
+                          {entry.note ? <span className="block pl-2 italic">{entry.note}</span> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {currentOrder.paymentScreenshot && (
                   <div className="pt-3 border-t border-admin-slate-200 dark:border-admin-slate-600">
                     <p className="text-sm font-medium text-admin-slate-600 dark:text-admin-slate-400 mb-2">Payment Screenshot:</p>
@@ -938,10 +980,28 @@ const AdminOrderDetailPage = () => {
             className="w-full border border-admin-slate-300 dark:border-admin-slate-600 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-admin-ucla-500 focus:border-transparent dark:bg-admin-slate-700 dark:text-admin-slate-200"
           >
             <option value="pending">Pending</option>
-            <option value="paid">Paid</option>
-            <option value="failed">Failed</option>
+            <option value="processing">Awaiting verification</option>
+            <option value="paid">Paid (verified)</option>
+            <option value="failed">Failed / rejected</option>
             <option value="refunded">Refunded</option>
           </select>
+          {currentOrder?.paymentMethod === 'pay-now' && newPaymentStatus === 'paid' && (
+            <p className="mt-2 text-xs text-admin-slate-600 dark:text-admin-slate-400">
+              Only mark as paid after you have found {payNow.referenceLabel.toLowerCase()} <span className="font-mono">{currentOrder?.paymentReference || '(none given)'}</span> for {currencySymbol} {Number(currentOrder?.total || 0).toLocaleString()} in your {payNow.provider} account.
+            </p>
+          )}
+          <label htmlFor="paymentNote" className="block text-sm font-medium text-admin-slate-900 dark:text-admin-slate-200 mt-4 mb-1">
+            Note {['failed', 'refunded'].includes(newPaymentStatus) || currentOrder?.paymentStatus === 'paid' ? '(required)' : '(optional)'}
+          </label>
+          <textarea
+            id="paymentNote"
+            value={paymentNote}
+            onChange={(e) => setPaymentNote(e.target.value)}
+            maxLength={500}
+            rows={3}
+            placeholder="e.g. Amount checked in merchant account, or reason for rejecting"
+            className="w-full border border-admin-slate-300 dark:border-admin-slate-600 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-admin-ucla-500 focus:border-transparent dark:bg-admin-slate-700 dark:text-admin-slate-200"
+          />
         </div>
       </AdminDialog>
     </>

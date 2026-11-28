@@ -42,6 +42,21 @@ Edit it, replace the images in `src/assets/brand/`, and rebuild both apps. The b
 
 Still store-specific: the About page and other marketing copy (only the store name is filled in), the Fonepay QR image on the pay-now step, and the homepage hero images. See [docs/THEMEABILITY.md](docs/THEMEABILITY.md).
 
+## Payments
+
+Customers can pay later (cash on delivery) or, if the store accepts it, "pay now". Pay now means scanning the store's QR code, paying in their banking app, then uploading a screenshot and entering the transaction ID. An admin confirms each payment by hand.
+
+- **Turning it on or off:** set `payments.payNow.enabled` in `store.config.json` and put the merchant QR image in `src/assets/brand/` (file name in `payments.payNow.qrImage`). With it off, the option is hidden and the API refuses pay-now orders.
+- **Checks at checkout:**
+  - A screenshot and a transaction ID are both required.
+  - The same screenshot or transaction ID can't be used for a second order, unless the first was cancelled.
+  - Hidden photo data (location, device) is removed from the screenshot.
+  - A checkout that is retried after a network error never creates two orders.
+- **Checks when an admin verifies:**
+  - The order page shows the expected amount and the transaction ID. Find that ID in the merchant account before marking the order paid, because a screenshot can be edited.
+  - Rejecting, refunding or undoing a confirmed payment needs a note.
+  - Every change records who made it and when.
+
 ## File storage
 
 Uploads (media library, flash-deal images, payment screenshots) are stored on the server's disk by default. To use cloud storage (AWS S3, Cloudflare R2, DigitalOcean Spaces or MinIO), set `STORAGE_DRIVER=s3` and the `S3_*` settings in `backend/.env` (see `backend/.env.example`). Make only the bucket's `public/` prefix publicly readable.

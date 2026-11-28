@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import StepperComponent from '../components/ui/StepperComponent';
 import CartReviewStep from '../components/checkout/CartReviewStep';
@@ -60,9 +60,12 @@ const CheckoutPage = () => {
     payment: null
   });
   const [processingProgress, setProcessingProgress] = useState(0);
+  // Set once an order is placed, so emptying the cart doesn't bounce to /cart
+  const orderPlacedRef = useRef(false);
 
   // Redirect to cart if no items or not initialized
   useEffect(() => {
+    if (orderPlacedRef.current) return;
     if (isInitialized && !cartLoading && items.length === 0) {
       toast.error('Your cart is empty. Please add items before checkout.');
       navigate('/cart');
@@ -179,6 +182,7 @@ const CheckoutPage = () => {
         setProcessingProgress(100);
         
         if (result && result.success) {
+          orderPlacedRef.current = true;
           // Clear the cart after successful order
           await clearCart();
           
@@ -201,8 +205,8 @@ const CheckoutPage = () => {
         const errorMessage = error.message || 'Failed to create order. Please try again.';
         toast.error(errorMessage);
         
-        // If it's a validation error, don't show generic message
-        if (!error.message?.includes('Validation') && !error.message?.includes('File validation')) {
+        // Only suggest checking the connection when the server could not be reached
+        if (error.isNetwork) {
           toast.error('Please check your internet connection and try again.');
         }
       }

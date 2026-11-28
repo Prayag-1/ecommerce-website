@@ -6,6 +6,13 @@ const FlashDeal = require('../models/flashDeal.model');
 const User = require('../models/user.model');
 const ApiError = require('../utils/ApiError');
 const brand = require('../config/brand');
+const crypto = require('crypto');
+const sharp = require('sharp');
+
+const PAYMENT_STATUSES = ['pending', 'processing', 'paid', 'failed', 'refunded'];
+// Transaction IDs: letters, digits and - _ / . #, 4-64 characters
+const PAYMENT_REFERENCE_PATTERN = /^[A-Z0-9][A-Z0-9\-_/.#]{3,63}$/;
+const normalizeReference = (value) => String(value || '').toUpperCase().replace(/\s+/g, '');
 const ApiResponse = require('../utils/ApiResponse');
 const catchAsync = require('../utils/catchAsync');
 const mongoose = require('mongoose');
@@ -51,6 +58,20 @@ const deriveParentOrderStatus = (subOrders) => {
 exports.createOrder = catchAsync(async (req, res) => {
   const userId = req.user._id;
 
+  // A retried checkout sends the same Idempotency-Key and gets the order it
+  // already created instead of a second one
+  const clientRequestId = String(req.get('Idempotency-Key') || req.body.clientRequestId || '').trim() || undefined;
+  if (clientRequestId && !/^[A-Za-z0-9_-]{8,100}$/.test(clientRequestId)) {
+    throw new ApiError(400, 'Invalid Idempotency-Key');
+  }
+  const existingOrder = async () => clientRequestId
+    ? Order.findOne({ user: userId, clientRequestId }).populate({ path: 'items.product', select: 'name slug images' })
+    : null;
+  const replay = await existingOrder();
+  if (replay) {
+    return res.status(200).json(new ApiResponse(200, withSignedPaymentProof(replay), 'Order already placed'));
+  }
+
   // Payment screenshot must really be a JPEG/PNG, not just named like one
   if (req.file && !bufferMatchesName(req.file.buffer, req.file.originalname)) {
     throw new ApiError(400, 'Payment screenshot must be a JPG or PNG image');
@@ -71,6 +92,51 @@ exports.createOrder = catchAsync(async (req, res) => {
     throw new ApiError(400, 'Invalid shipping details format');
   }
   
+  if (!shippingDetails || typeof shippingDetails !== 'object') {
+    throw new ApiError(400, 'Shipping details are required');
+  }
+
+  if (!['pay-later', 'pay-now'].includes(paymentMethod)) {
+    throw new ApiError(400, 'Please choose a payment method');
+  }
+
+  // Pay now = customer paid by QR and sends proof: a screenshot plus the
+  // transaction ID from their banking app. Both are checked for reuse.
+  let paymentReference;
+  let proofHash;
+  let proofBody;
+  let proofType;
+  if (paymentMethod === 'pay-now') {
+    if (!brand.payNow.enabled) {
+      throw new ApiError(400, 'Online payment is not available. Please choose pay later.');
+    }
+    if (!req.file) {
+      throw new ApiError(400, 'Please upload a screenshot of your payment');
+    }
+    paymentReference = normalizeReference(req.body.paymentReference);
+    if (!PAYMENT_REFERENCE_PATTERN.test(paymentReference)) {
+      throw new ApiError(400, `Please enter the ${brand.payNow.referenceLabel} from your payment (4-64 letters or numbers)`);
+    }
+    proofHash = crypto.createHash('sha256').update(req.file.buffer).digest('hex');
+    // Re-encode the image: removes metadata (location, device) and anything
+    // else hidden in the file
+    try {
+      const isPng = path.extname(req.file.originalname).toLowerCase() === '.png';
+      const image = sharp(req.file.buffer, { failOn: 'error' }).rotate();
+      proofBody = isPng ? await image.png().toBuffer() : await image.jpeg({ quality: 90 }).toBuffer();
+      proofType = isPng ? 'image/png' : 'image/jpeg';
+    } catch {
+      throw new ApiError(400, 'Payment screenshot must be a JPG or PNG image');
+    }
+    const reused = await Order.findOne({
+      orderStatus: { $ne: 'cancelled' },
+      $or: [{ paymentProofHash: proofHash }, { paymentReference }]
+    }).select('_id');
+    if (reused) {
+      throw new ApiError(409, 'This payment has already been used for another order. If you think this is a mistake, please contact support.');
+    }
+  }
+
   // Validate required shipping fields
   const requiredFields = ['fullName', 'email', 'phone', 'address', 'city', 'province'];
   const missingFields = requiredFields.filter(field => !shippingDetails[field]);
@@ -201,12 +267,12 @@ exports.createOrder = catchAsync(async (req, res) => {
   // Create paymentScreenshot field if we have req.file (for pay-now method)
   // Payment proofs are personal data: stored privately, shown via signed links
   let paymentScreenshot;
-  if (req.file) {
+  if (proofBody) {
     try {
       const saved = await storage.save({
         key: storage.uniqueName(req.file.originalname, 'payments/'),
-        body: req.file.buffer,
-        contentType: req.file.mimetype,
+        body: proofBody,
+        contentType: proofType,
         visibility: 'private'
       });
       paymentScreenshot = saved.key;
@@ -238,12 +304,28 @@ exports.createOrder = catchAsync(async (req, res) => {
     paymentMethod,
     paymentStatus,
     paymentScreenshot,
+    paymentReference,
+    paymentProofHash: proofHash,
+    paymentHistory: [{
+      status: paymentStatus,
+      note: paymentMethod === 'pay-now' ? 'Payment proof submitted by customer' : 'Pay later',
+      by: userId,
+      byRole: 'customer'
+    }],
+    clientRequestId,
     vendors: Array.from(vendors) // Convert Set to Array for MongoDB
   });
   } catch (err) {
     await releaseReserved();
     if (paymentScreenshot) {
       await storage.remove({ key: paymentScreenshot, visibility: 'private' }).catch(() => {});
+    }
+    // Two copies of the same checkout arrived at once: return the one that won
+    if (err.code === 11000 && clientRequestId) {
+      const winner = await existingOrder();
+      if (winner) {
+        return res.status(200).json(new ApiResponse(200, withSignedPaymentProof(winner), 'Order already placed'));
+      }
     }
     throw err;
   }
@@ -429,7 +511,9 @@ exports.getOrderById = catchAsync(async (req, res) => {
     })
     .populate({ path: 'subOrders.items.product', select: 'name slug images' })
     .populate({ path: 'subOrders.vendor', select: 'name email' })
-    .populate('user', 'name email');
+    .populate('user', 'name email')
+    .populate('paymentVerifiedBy', 'name')
+    .populate('paymentHistory.by', 'name role');
   
   if (!order) {
     throw new ApiError(404, 'Order not found');
@@ -664,14 +748,33 @@ exports.updatePaymentStatus = catchAsync(async (req, res) => {
   
   const orderId = req.params.id;
   const { paymentStatus } = req.body;
-  
+  const note = typeof req.body.note === 'string' ? req.body.note.trim().slice(0, 500) : '';
+
+  if (!PAYMENT_STATUSES.includes(paymentStatus)) {
+    throw new ApiError(400, `Payment status must be one of: ${PAYMENT_STATUSES.join(', ')}`);
+  }
+
   const order = await Order.findById(orderId);
-  
+
   if (!order) {
     throw new ApiError(404, 'Order not found');
   }
-  
+
+  const previous = order.paymentStatus;
+  if (previous === paymentStatus) {
+    throw new ApiError(400, `Payment is already ${paymentStatus}`);
+  }
+  // Rejections, refunds and undoing a confirmed payment need a reason on record
+  if (!note && (['failed', 'refunded'].includes(paymentStatus) || previous === 'paid')) {
+    throw new ApiError(400, 'Please add a note explaining this change');
+  }
+
   order.paymentStatus = paymentStatus;
+  if (paymentStatus === 'paid') {
+    order.paymentVerifiedBy = req.user._id;
+    order.paymentVerifiedAt = new Date();
+  }
+  order.paymentHistory.push({ status: paymentStatus, from: previous, note, by: req.user._id, byRole: 'admin' });
   await order.save();
   
   // Populate product details before sending response
@@ -680,7 +783,9 @@ exports.updatePaymentStatus = catchAsync(async (req, res) => {
     select: 'name slug images regularPrice specialOfferPrice'
   });
   await order.populate('user', 'name email');
-  
+  await order.populate('paymentVerifiedBy', 'name');
+  await order.populate('paymentHistory.by', 'name role');
+
   res.status(200).json(
     new ApiResponse(
       200,

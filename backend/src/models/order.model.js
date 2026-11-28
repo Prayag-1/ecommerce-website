@@ -158,6 +158,41 @@ const OrderSchema = new mongoose.Schema(
     paymentScreenshot: {
       type: String
     },
+    // Transaction ID the customer copied from their banking app (pay-now),
+    // stored upper-case without spaces so the same payment can't be reused
+    paymentReference: {
+      type: String,
+      trim: true,
+      index: true
+    },
+    // SHA-256 of the uploaded screenshot, to refuse the same proof twice
+    paymentProofHash: {
+      type: String,
+      index: true,
+      select: false
+    },
+    paymentVerifiedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+    paymentVerifiedAt: {
+      type: Date
+    },
+    // Every payment status change: who, when and why
+    paymentHistory: [
+      {
+        status: { type: String, required: true },
+        from: { type: String },
+        note: { type: String, maxlength: 500 },
+        by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        byRole: { type: String, enum: ['customer', 'admin', 'system'] },
+        at: { type: Date, default: Date.now }
+      }
+    ],
+    // Sent by the checkout so a retried request returns the same order
+    clientRequestId: {
+      type: String
+    },
     orderStatus: {
       type: String,
       enum: ['pending', 'processing', 'shipped', 'delivered', 'cancelled'],
@@ -215,5 +250,11 @@ OrderSchema.pre('save', async function(next) {
     next(error);
   }
 });
+
+// One order per checkout attempt (retries reuse the same clientRequestId)
+OrderSchema.index(
+  { user: 1, clientRequestId: 1 },
+  { unique: true, partialFilterExpression: { clientRequestId: { $type: 'string' } } }
+);
 
 module.exports = mongoose.model('Order', OrderSchema);

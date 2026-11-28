@@ -134,14 +134,12 @@ const useOrder = () => {
         
         return response.data;
       } else {
-        setError(response.message || 'Failed to cancel order');
         toast.error(response.message || 'Failed to cancel order');
         return null;
       }
     } catch (error) {
       console.error('Error cancelling order:', error);
       const errorMessage = error.message || 'Failed to cancel order';
-      setError(errorMessage);
       toast.error(errorMessage);
       return null;
     } finally {
@@ -176,14 +174,12 @@ const useOrder = () => {
           )
         );
       } else {
-        setError(response.message || 'Failed to update order status');
         toast.error(response.message || 'Failed to update order status');
       }
       return response.data;
     } catch (error) {
       console.error('Error updating order status:', error);
       const errorMessage = error.message || 'Failed to update order status';
-      setError(errorMessage);
       toast.error(errorMessage);
       return null;
     } finally {
@@ -197,12 +193,12 @@ const useOrder = () => {
    * @param {string} paymentStatus - The new payment status
    * @returns {Promise<Object>} Updated order data
    */
-  const updateOrderPaymentStatus = useCallback(async (orderId, paymentStatus) => {
+  const updateOrderPaymentStatus = useCallback(async (orderId, paymentStatus, note = '') => {
     setLoading(true);
     setError(null);
     
     try {
-      const response = await updatePaymentStatus(orderId, paymentStatus);
+      const response = await updatePaymentStatus(orderId, paymentStatus, note);
       if (response.success) {
         toast.success('Payment status updated successfully');
         
@@ -218,14 +214,12 @@ const useOrder = () => {
           )
         );
       } else {
-        setError(response.message || 'Failed to update payment status');
         toast.error(response.message || 'Failed to update payment status');
       }
       return response.data;
     } catch (error) {
       console.error('Error updating payment status:', error);
       const errorMessage = error.message || 'Failed to update payment status';
-      setError(errorMessage);
       toast.error(errorMessage);
       return null;
     } finally {

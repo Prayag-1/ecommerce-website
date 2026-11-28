@@ -109,6 +109,9 @@ try {
   console.log('\n=== File storage checks ===');
   failed = (await run(['tests/security/verify-storage.mjs', seedA, backendDir])).code !== 0 || failed;
 
+  console.log('\n=== QR payment checks ===');
+  failed = (await run(['tests/security/verify-payments.mjs', seedA, backendDir])).code !== 0 || failed;
+
   const seedB = await seed('seed-b.out');
   console.log('\n=== Security checks (phase 1) ===');
   failed = (await run(['tests/security/verify.mjs', seedB, backendDir])).code !== 0 || failed;

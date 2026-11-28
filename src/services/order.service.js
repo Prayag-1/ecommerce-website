@@ -152,9 +152,9 @@ export const updateOrderStatus = async (orderId, updateData) => {
  * @param {string} paymentStatus - The new payment status
  * @returns {Promise<Object>} Response from the API
  */
-export const updatePaymentStatus = async (orderId, paymentStatus) => {
+export const updatePaymentStatus = async (orderId, paymentStatus, note = '') => {
   try {
-    const response = await api.patch(`/orders/${orderId}/payment`, { paymentStatus });
+    const response = await api.patch(`/orders/${orderId}/payment`, { paymentStatus, note });
     return {
       success: true,
       data: response.data.data,

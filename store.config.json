@@ -115,5 +115,14 @@
   "orders": {
     "numberPrefix": "MB",
     "flatShipping": 100
+  },
+  "payments": {
+    "payNow": {
+      "enabled": true,
+      "provider": "Fonepay",
+      "qrImage": "payment-qr.jpeg",
+      "referenceLabel": "Transaction ID",
+      "referenceHint": "The transaction or reference ID shown in your banking app after paying"
+    }
   }
 }

@@ -45,6 +45,13 @@ brand.phone = {
   hint: `${nationalDigits} digits, optionally starting with +${cc}-`
 };
 
+// Manual QR payments ("pay now"): customer pays by QR and uploads proof
+const payNow = (config.payments && config.payments.payNow) || {};
+brand.payNow = {
+  enabled: payNow.enabled === true,
+  referenceLabel: payNow.referenceLabel || 'Transaction ID'
+};
+
 // Vendor tax ID (e.g. Nepal VAT number)
 const vendorIdPattern = config.tax && config.tax.vendorIdPattern;
 brand.tax = {

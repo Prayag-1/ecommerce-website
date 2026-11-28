@@ -9,6 +9,9 @@ const SIGNED_LINK_LIFETIME = '30m';
 const withSignedPaymentProof = (order) => {
   if (!order) return order;
   const obj = typeof order.toObject === 'function' ? order.toObject() : { ...order };
+  // Internal fields: duplicate-payment hash and the checkout's idempotency key
+  delete obj.paymentProofHash;
+  delete obj.clientRequestId;
   if (obj.paymentScreenshot) {
     const sig = jwt.sign(
       { orderId: obj._id.toString(), purpose: 'payment-proof' },

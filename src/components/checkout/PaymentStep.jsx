@@ -1,11 +1,10 @@
 import React, { useState, useRef, useCallback, useMemo } from "react";
 import { useCart } from "../../contexts/CartContext";
 import { useCreateOrder } from "../../hooks/queries/useOrderQueries";
-import fonepayQR from "../../assets/fonepay-qr.jpeg";
 import { toast } from "react-hot-toast";
 import paymentService from "../../services/paymentService";
 import notificationService from "../../services/notificationService";
-import { currencySymbol } from '../../config/brand';
+import { currencySymbol, payNow } from '../../config/brand';
 
 // Payment method validation schema
 const PAYMENT_METHODS = {
@@ -23,6 +22,7 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
   // Form state
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS.PAY_LATER);
   const [screenshotFile, setScreenshotFile] = useState(null);
+  const [paymentReference, setPaymentReference] = useState("");
   const [screenshotPreview, setScreenshotPreview] = useState("");
   const [fileError, setFileError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -111,7 +111,12 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
       toast.error("Please upload a payment screenshot for online payment");
       return;
     }
-    
+
+    if (paymentMethod === PAYMENT_METHODS.PAY_NOW && paymentReference.trim().length < 4) {
+      toast.error(`Please enter the ${payNow.referenceLabel} from your payment`);
+      return;
+    }
+
     if (!isFormValid) {
       toast.error("Please fix the errors before submitting");
       return;
@@ -124,6 +129,7 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
       const paymentData = {
         paymentMethod,
         screenshotFile: paymentMethod === PAYMENT_METHODS.PAY_NOW ? screenshotFile : null,
+        paymentReference: paymentMethod === PAYMENT_METHODS.PAY_NOW ? paymentReference.trim() : '',
       };
 
       // Validate payment data using the service
@@ -158,7 +164,7 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
       setIsSubmitting(false);
       setUploadProgress(0);
     }
-  }, [paymentMethod, screenshotFile, isFormValid, onComplete, orderSummary]);
+  }, [paymentMethod, screenshotFile, paymentReference, isFormValid, onComplete, orderSummary]);
 
   const handlePaymentMethodChange = useCallback((method) => {
     setPaymentMethod(method);
@@ -209,7 +215,8 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
                 </label>
               </div>
 
-              {/* Pay Now Option */}
+              {/* Pay Now Option (only for stores that accept QR payments) */}
+              {payNow.enabled && (
               <div className="flex items-center">
                 <input
                   type="radio"
@@ -228,10 +235,11 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
                   Pay Now (Online Payment)
                 </label>
               </div>
+              )}
             </div>
 
             {/* Payment Options for Pay Now */}
-            {paymentMethod === PAYMENT_METHODS.PAY_NOW && (
+            {payNow.enabled && paymentMethod === PAYMENT_METHODS.PAY_NOW && (
               <div className="ml-6 pl-2 border-l-2 border-gray-200 space-y-6">
                 <div className="space-y-4">
                   <h4 className="text-base font-medium">Scan QR and Pay</h4>
@@ -240,8 +248,8 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
                   <div className="bg-gray-50 p-4 rounded-md border border-gray-200">
                     <div className="flex flex-col items-center space-y-3">
                       <img
-                        src={fonepayQR}
-                        alt="Fonepay QR Code"
+                        src={payNow.qrImage}
+                        alt={`${payNow.provider} QR code`}
                         className="w-64 h-64 object-contain border border-gray-200 rounded-md"
                         onError={(e) => {
                           e.target.src = "/images/placeholder-qr.png";
@@ -250,13 +258,33 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
                       />
                       <div className="text-center">
                         <p className="text-sm text-gray-600 mb-1">
-                          Scan this QR code to pay via Fonepay
+                          Scan this QR code to pay via {payNow.provider}
                         </p>
-                        <p className="text-xs text-gray-500">
-                          Amount: {currencySymbol} {formatPrice(orderSummary?.total || 0)}
+                        <p className="text-base font-semibold text-gray-900">
+                          Pay exactly: {currencySymbol} {formatPrice(orderSummary?.total || 0)}
                         </p>
                       </div>
                     </div>
+                  </div>
+
+                  {/* Transaction ID from the customer's banking app */}
+                  <div className="space-y-1">
+                    <label htmlFor="paymentReference" className="block text-sm font-medium text-gray-700">
+                      {payNow.referenceLabel} *
+                    </label>
+                    <input
+                      type="text"
+                      id="paymentReference"
+                      name="paymentReference"
+                      value={paymentReference}
+                      onChange={(e) => setPaymentReference(e.target.value)}
+                      maxLength={64}
+                      autoComplete="off"
+                      required
+                      disabled={isSubmitting}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    />
+                    <p className="text-xs text-gray-500">{payNow.referenceHint}</p>
                   </div>
 
                   {/* File Upload Section */}

@@ -203,7 +203,7 @@ class PaymentService {
    * Enhanced order creation with retry logic and comprehensive error handling
    */
   async createOrder(orderData, paymentScreenshot, progressCallback) {
-    const requestId = `order_${Date.now()}`;
+    const requestId = `order_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
     let attempt = 0;
     
     // Validate order data
@@ -239,10 +239,11 @@ class PaymentService {
         // Add order data as JSON string (backend will parse it)
         formData.append('shippingDetails', JSON.stringify(orderData.shipping));
         formData.append('paymentMethod', orderData.payment.paymentMethod);
-        
-        // Add payment screenshot if provided
+
+        // Add payment proof (screenshot + transaction ID) for pay-now
         if (paymentScreenshot && orderData.payment.paymentMethod === 'pay-now') {
           formData.append('paymentScreenshot', paymentScreenshot);
+          formData.append('paymentReference', orderData.payment.paymentReference || '');
         }
         
         // Update progress
@@ -258,11 +259,14 @@ class PaymentService {
           setTimeout(() => reject(new Error('Request timeout')), this.networkTimeout);
         });
         
-        const requestPromise = fetch('/api/orders', {
+        const apiBase = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+        const requestPromise = fetch(`${apiBase}/orders`, {
           method: 'POST',
           body: formData,
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
+            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+            // Same key on every retry, so the server never creates the order twice
+            'Idempotency-Key': requestId
           },
           signal: controller.signal
         });
@@ -289,8 +293,11 @@ class PaymentService {
           if (this.isRetryableError({ status: response.status, message: errorMessage })) {
             throw new Error(errorMessage);
           } else {
-            // Non-retryable error, throw immediately
-            throw new Error(`Order creation failed: ${errorMessage}`);
+            // The server refused the order (e.g. payment already used):
+            // show its reason to the customer as is, without retrying
+            const refused = new Error(errorMessage);
+            refused.userFacing = true;
+            throw refused;
           }
         }
         
@@ -321,7 +328,11 @@ class PaymentService {
         }
         
         attempt++;
-        
+
+        if (error.userFacing) {
+          throw error;
+        }
+
         // If this was the last attempt or error is not retryable, throw
         if (attempt >= this.retryConfig.maxRetries || !this.isRetryableError(error)) {
           // Update progress with error
@@ -332,7 +343,9 @@ class PaymentService {
             });
           }
           
-          throw new Error(`Order creation failed after ${attempt} attempts: ${error.message}`);
+          const failed = new Error('We could not reach the server to place your order.');
+          failed.isNetwork = true;
+          throw failed;
         }
         
         // Calculate delay for next attempt
@@ -369,6 +382,9 @@ class PaymentService {
     
     // Additional validation for pay-now method
     if (paymentData.paymentMethod === 'pay-now') {
+      if (String(paymentData.paymentReference || '').trim().length < 4) {
+        errors.push('Please enter the transaction ID from your payment');
+      }
       if (!paymentData.screenshotFile) {
         errors.push('Payment screenshot is required for online payment');
       } else {
