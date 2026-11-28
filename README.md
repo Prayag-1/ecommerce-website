@@ -42,6 +42,20 @@ Edit it, replace the images in `src/assets/brand/`, and rebuild both apps. The b
 
 Still store-specific: the About page and other marketing copy (only the store name is filled in), the Fonepay QR image on the pay-now step, and the homepage hero images. See [docs/THEMEABILITY.md](docs/THEMEABILITY.md).
 
+## File storage
+
+Uploads (media library, flash-deal images, payment screenshots) are stored on the server's disk by default. To use cloud storage (AWS S3, Cloudflare R2, DigitalOcean Spaces or MinIO), set `STORAGE_DRIVER=s3` and the `S3_*` settings in `backend/.env` (see `backend/.env.example`). Make only the bucket's `public/` prefix publicly readable.
+
+To move existing files:
+
+```bash
+cd backend
+node scripts/migrate-uploads-to-cloud.js           # dry run: shows what would change
+node scripts/migrate-uploads-to-cloud.js --apply   # uploads files and updates the database
+```
+
+Back up the database first.
+
 ## Tests
 
 The backend checks run against a throwaway database. The database name must contain `test`, because the tests wipe it:
@@ -51,7 +65,7 @@ cd backend
 TEST_MONGODB_URI=mongodb://127.0.0.1:27017/surgicalmart_test npm test
 ```
 
-They start the API, seed sample users, vendors and products, and re-run the security and checkout checks from the audit (`backend/tests/security`). Outgoing email is blocked during the run. CI (`.github/workflows/ci.yml`) runs them on every push, together with the frontend build, lint and `npm audit`.
+They start the API, seed sample users, vendors and products, and re-run the security, checkout and file-storage checks (`backend/tests/security`). Add `TEST_STORAGE=s3` to run them against an in-memory fake S3 server instead of the local disk. Outgoing email is blocked during the run. CI (`.github/workflows/ci.yml`) runs them on every push, together with the frontend build, lint and `npm audit`.
 
 ## Docs
 

@@ -73,9 +73,15 @@ r = await up(adm, png, 'image/png', '../../My Photo!.png');
 const url = r.j.data?.[0]?.url;
 check('#4 admin can still upload a real image', r.s === 201 && !!url, url);
 if (url) {
-  const g = await fetch(B + url);
-  check('#4 uploads served with nosniff', g.headers.get('x-content-type-options') === 'nosniff' && g.headers.get('content-type') === 'image/png', `${g.headers.get('content-type')}`);
-  check('#4 traversal stripped from file name', !url.includes('..') && url.startsWith('/uploads/'), url);
+  const s3 = process.env.STORAGE_DRIVER === 's3';
+  const g = await fetch(url.startsWith('http') ? url : B + url);
+  if (s3) {
+    // Cloud storage serves the file itself; the type it stored must be the real one
+    check('#4 uploaded image served from cloud storage as image/png', g.status === 200 && g.headers.get('content-type') === 'image/png', `${g.status} ${g.headers.get('content-type')}`);
+  } else {
+    check('#4 uploads served with nosniff', g.headers.get('x-content-type-options') === 'nosniff' && g.headers.get('content-type') === 'image/png', `${g.headers.get('content-type')}`);
+  }
+  check('#4 traversal stripped from file name', !url.includes('..') && (s3 ? url.startsWith(process.env.S3_PUBLIC_URL) : url.startsWith('/uploads/')), url);
 }
 r = await rq('GET', '/api/media', A);
 check('customers cannot list the media library', r.s === 403, `status ${r.s}`);

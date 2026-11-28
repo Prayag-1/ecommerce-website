@@ -33,4 +33,13 @@ const hasValidSignature = (filePath) => {
   }
 };
 
-module.exports = { hasValidSignature };
+// Same check for an upload held in memory, using the original file name's extension
+const bufferMatchesName = (buffer, fileName) => {
+  const check = SIGNATURE_CHECKS[path.extname(fileName || '').toLowerCase()];
+  if (!check || !buffer || buffer.length < 4) return false;
+  const head = Buffer.alloc(16);
+  buffer.copy(head, 0, 0, Math.min(16, buffer.length));
+  return check(head);
+};
+
+module.exports = { hasValidSignature, bufferMatchesName };

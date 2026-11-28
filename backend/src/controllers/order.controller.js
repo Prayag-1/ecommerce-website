@@ -10,9 +10,9 @@ const ApiResponse = require('../utils/ApiResponse');
 const catchAsync = require('../utils/catchAsync');
 const mongoose = require('mongoose');
 const path = require('path');
-const fs = require('fs');
-const { hasValidSignature } = require('../utils/fileSignature');
-const { paymentFilePath, withSignedPaymentProof, verifyPaymentProofSignature } = require('../config/paymentUploads');
+const { bufferMatchesName } = require('../utils/fileSignature');
+const { withSignedPaymentProof, verifyPaymentProofSignature } = require('../config/paymentUploads');
+const storage = require('../services/storage.service');
 const { sendOrderNotificationToAdmins, sendOrderConfirmationToCustomer, sendOrderNotificationToVendors } = require('../services/email.service');
 
 // Helper function to calculate order totals
@@ -52,8 +52,7 @@ exports.createOrder = catchAsync(async (req, res) => {
   const userId = req.user._id;
 
   // Payment screenshot must really be a JPEG/PNG, not just named like one
-  if (req.file && !hasValidSignature(req.file.path)) {
-    fs.unlink(req.file.path, () => {});
+  if (req.file && !bufferMatchesName(req.file.buffer, req.file.originalname)) {
     throw new ApiError(400, 'Payment screenshot must be a JPG or PNG image');
   }
   
@@ -200,7 +199,22 @@ exports.createOrder = catchAsync(async (req, res) => {
   const { subtotal, shipping, total } = calculateOrderTotals(orderItems);
   
   // Create paymentScreenshot field if we have req.file (for pay-now method)
-  const paymentScreenshot = req.file ? `payments/${path.basename(req.file.path)}` : undefined;
+  // Payment proofs are personal data: stored privately, shown via signed links
+  let paymentScreenshot;
+  if (req.file) {
+    try {
+      const saved = await storage.save({
+        key: storage.uniqueName(req.file.originalname, 'payments/'),
+        body: req.file.buffer,
+        contentType: req.file.mimetype,
+        visibility: 'private'
+      });
+      paymentScreenshot = saved.key;
+    } catch (err) {
+      await releaseReserved();
+      throw err;
+    }
+  }
   
   // Set initial payment status based on payment method
   const paymentStatus = paymentMethod === 'pay-now' ? 'processing' : 'pending';
@@ -228,6 +242,9 @@ exports.createOrder = catchAsync(async (req, res) => {
   });
   } catch (err) {
     await releaseReserved();
+    if (paymentScreenshot) {
+      await storage.remove({ key: paymentScreenshot, visibility: 'private' }).catch(() => {});
+    }
     throw err;
   }
 
@@ -442,13 +459,18 @@ exports.getPaymentScreenshot = catchAsync(async (req, res) => {
     throw new ApiError(403, 'This link has expired. Reload the order page.');
   }
   const order = await Order.findById(req.params.id).select('paymentScreenshot');
-  const filePath = order && paymentFilePath(order.paymentScreenshot);
-  if (!filePath || !fs.existsSync(filePath)) {
+  // Stored as "payments/<file>" (older orders: "/uploads/payments/<file>")
+  const file = order?.paymentScreenshot ? path.basename(order.paymentScreenshot) : null;
+  const stream = file ? await storage.readStream({ key: `payments/${file}`, visibility: 'private' }) : null;
+  if (!stream) {
     throw new ApiError(404, 'Payment screenshot not found');
   }
+  const ext = path.extname(file).toLowerCase();
+  res.set('Content-Type', ext === '.png' ? 'image/png' : 'image/jpeg');
   res.set('Cache-Control', 'private, no-store');
   res.set('X-Content-Type-Options', 'nosniff');
-  res.sendFile(filePath);
+  stream.on('error', () => res.destroy());
+  stream.pipe(res);
 });
 
 // What a vendor may see of an order: only their own items, no prices or
@@ -461,7 +483,7 @@ const toVendorOrderView = (obj, vendorId) => {
   const isOwnItem = (item) => subOrderProductIds.size > 0
     ? subOrderProductIds.has(idOf(item.product))
     : idOf(item.product?.vendor) === vendorId;
-  const stripItem = ({ price, ...rest }) => rest;
+  const stripItem = ({ price: _price, ...rest }) => rest;
   const sd = obj.shippingDetails || {};
 
   return {

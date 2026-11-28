@@ -1,5 +1,23 @@
 const FlashDeal = require('../models/flashDeal.model');
 const mongoose = require('mongoose');
+const storage = require('../services/storage.service');
+const { bufferMatchesName } = require('../utils/fileSignature');
+
+// Save an uploaded flash-deal image; returns its public URL. Throws a 400 for fake images.
+const saveDealImage = async (file) => {
+  if (!bufferMatchesName(file.buffer, file.originalname)) {
+    const err = new Error('Only image files are allowed');
+    err.statusCode = 400;
+    throw err;
+  }
+  const saved = await storage.save({
+    key: storage.uniqueName(file.originalname, 'flash-deals/flash-deal-'),
+    body: file.buffer,
+    contentType: file.mimetype,
+    visibility: 'public'
+  });
+  return saved.url;
+};
 
 // @desc    Get all active flash deals (public)
 // @route   GET /api/flash-deals
@@ -178,7 +196,7 @@ const createFlashDeal = async (req, res) => {
     }
 
     // Validate prices
-    if (flashPrice >= originalPrice) {
+    if (Number(flashPrice) >= Number(originalPrice)) { // form fields arrive as text
       return res.status(400).json({
         success: false,
         error: 'Flash price must be less than original price'
@@ -188,7 +206,7 @@ const createFlashDeal = async (req, res) => {
     // If an image file was uploaded, use it; otherwise fall back to provided URL
     let productImageUrl = productImage;
     if (req.file) {
-      productImageUrl = `/uploads/flash-deals/${req.file.filename}`;
+      productImageUrl = await saveDealImage(req.file);
     }
 
     if (!productImageUrl) {
@@ -261,8 +279,8 @@ const updateFlashDeal = async (req, res) => {
     // Handle file upload if present
     let productImage = deal.productImage;
     if (req.file) {
-      // If new file was uploaded, create URL path
-      productImage = `/uploads/flash-deals/${req.file.filename}`;
+      // New image uploaded: save it to storage
+      productImage = await saveDealImage(req.file);
     } else if (req.body.productImage && typeof req.body.productImage === 'string' && req.body.productImage !== 'undefined' && !req.body.productImage.startsWith('data:')) {
       // If productImage is provided as URL string, use it
       productImage = req.body.productImage;

@@ -6,28 +6,10 @@ const orderController = require('../controllers/order.controller');
 const multer = require('multer');
 const path = require('path');
 
-const { ensurePaymentUploadDir } = require('../config/paymentUploads');
-
-// Payment screenshots are stored privately (see config/paymentUploads.js)
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    try {
-      cb(null, ensurePaymentUploadDir());
-    } catch (error) {
-      console.error('Error ensuring payment upload directory:', error);
-      cb(error);
-    }
-  },
-  filename: (req, file, cb) => {
-    // Random name; only the (already validated) extension is kept
-    const ext = path.extname(file.originalname).toLowerCase();
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, `${uniqueSuffix}${ext}`);
-  }
-});
-
+// Payment screenshots are held in memory and saved privately by the
+// controller through services/storage.service.js
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter: (req, file, cb) => {
     const extname = ['.jpg', '.jpeg', '.png'].includes(path.extname(file.originalname).toLowerCase());

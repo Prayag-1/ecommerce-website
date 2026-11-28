@@ -1,9 +1,9 @@
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
 const sharp = require('sharp');
 const Media = require('../models/media.model');
-const { hasValidSignature } = require('../utils/fileSignature');
+const { bufferMatchesName } = require('../utils/fileSignature');
+const storage = require('../services/storage.service');
 
 // Define resize presets
 const RESIZE_PRESETS = {
@@ -12,40 +12,9 @@ const RESIZE_PRESETS = {
   thumbnail: { width: 300, height: 300 }
 };
 
-// Ensure upload directory exists and has correct permissions
-const ensureUploadDirectory = () => {
-  // const uploadDir = path.join(process.cwd(), '../public/uploads');
-  const uploadDir = path.join(__dirname, '../../public/uploads');
-  if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true, mode: 0o755 });
-  } else {
-    // Ensure correct permissions on existing directory
-    fs.chmodSync(uploadDir, 0o755);
-  }
-  return uploadDir;
-};
-
-// Configure multer storage
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    try {
-      const uploadDir = ensureUploadDirectory();
-      cb(null, uploadDir);
-    } catch (error) {
-      console.error('Error ensuring upload directory:', error);
-      cb(error);
-    }
-  },
-  filename: (req, file, cb) => {
-    // Keep only a safe base name; the extension always comes from the allow-list
-    const ext = path.extname(file.originalname).toLowerCase();
-    const base = path.basename(file.originalname, path.extname(file.originalname))
-      .replace(/[^a-zA-Z0-9-]/g, '_')
-      .slice(0, 80) || 'file';
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, `${uniqueSuffix}-${base}${ext}`);
-  }
-});
+// Uploads are held in memory, checked, resized if needed, then written to
+// the configured storage (local disk or S3-compatible, see storage.service.js)
+const memoryStorage = multer.memoryStorage();
 
 // Allowed extensions and the MIME types each may be sent with
 const ALLOWED_FILES = {
@@ -76,27 +45,22 @@ const fileFilter = (req, file, cb) => {
 };
 
 const upload = multer({
-  storage: storage,
+  storage: memoryStorage,
   fileFilter: fileFilter,
   limits: {
     fileSize: 10 * 1024 * 1024 // 10MB limit
   }
 });
 
-const processImage = async (file, size) => {
-  if (!size) return file.path; // Return original path if no resize needed
-  
-  const ext = path.extname(file.path);
-  const resizedPath = file.path.replace(ext, `_${size.width}x${size.height}${ext}`);
-  
-  await sharp(file.path)
+// Resize an image buffer to a preset; returns the original buffer when no resize is asked
+const processImage = async (buffer, size) => {
+  if (!size) return buffer;
+  return sharp(buffer)
     .resize(size.width, size.height, {
       fit: 'contain',
       background: { r: 255, g: 255, b: 255, alpha: 1 }
     })
-    .toFile(resizedPath);
-    
-  return resizedPath;
+    .toBuffer();
 };
 
 // @desc    Upload media files
@@ -120,9 +84,8 @@ const uploadMedia = async (req, res) => {
     }
 
     // Reject the whole batch if any file's contents don't match its extension
-    const badFile = req.files.find(file => !hasValidSignature(file.path));
+    const badFile = req.files.find(file => !bufferMatchesName(file.buffer, file.originalname));
     if (badFile) {
-      req.files.forEach(file => fs.existsSync(file.path) && fs.unlinkSync(file.path));
       return res.status(400).json({
         success: false,
         error: `File contents do not match its type: ${path.basename(badFile.originalname)}`
@@ -131,30 +94,23 @@ const uploadMedia = async (req, res) => {
 
     const mediaItems = await Promise.all(
       req.files.map(async (file) => {
-        let processedPath = file.path;
-        
-        // Only process images
-        if (file.mimetype.startsWith('image/')) {
-          processedPath = await processImage(file, RESIZE_PRESETS[resizeOption]);
-        }
-        
-        // Store URL path relative to the frontend public directory
-        const url = `/uploads/${path.basename(processedPath)}`;
-        
+        const size = file.mimetype.startsWith('image/') ? RESIZE_PRESETS[resizeOption] : null;
+        const body = size ? await processImage(file.buffer, size) : file.buffer;
+        let key = storage.uniqueName(file.originalname);
+        if (size) key = key.replace(/(.[a-z0-9]+)$/, `_${size.width}x${size.height}$1`);
+
+        const saved = await storage.save({ key, body, contentType: file.mimetype, visibility: 'public' });
+
         const media = await Media.create({
           name: file.originalname,
           type: file.mimetype,
-          size: file.size,
-          url: url,
+          size: body.length,
+          url: saved.url,
+          storageKey: saved.key,
           createdBy: req.user.id,
           resizeOption: resizeOption
         });
-        
-        // Delete original file if it was resized
-        if (processedPath !== file.path) {
-          fs.unlinkSync(file.path);
-        }
-        
+
         return media;
       })
     );
@@ -212,11 +168,10 @@ const deleteMedia = async (req, res) => {
       });
     }
 
-    // Delete file from storage using absolute path
-    const filePath = path.join(__dirname, '../../public', media.url);
-    
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
+    // Delete the stored file (older records have no storageKey; derive it from the URL)
+    const key = media.storageKey || storage.keyFromPublicUrl(media.url)?.key;
+    if (key) {
+      await storage.remove({ key, visibility: 'public' }).catch(err => console.error('Could not delete stored file:', err.message));
     }
 
     await media.deleteOne();

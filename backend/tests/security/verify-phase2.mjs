@@ -157,10 +157,19 @@ check('#22 signed link shows the screenshot', img?.status === 200 && img.headers
 const noSig = await fetch(`${B}/api/orders/${po?._id}/payment-screenshot`);
 const badSig = await fetch(`${B}/api/orders/${po?._id}/payment-screenshot?sig=abc`);
 check('#22 screenshot not reachable without a valid signature', noSig.status === 403 && badSig.status === 403, `${noSig.status} / ${badSig.status}`);
-const paymentDir = process.env.PAYMENT_UPLOAD_DIR || path.join(backendDir, 'private/payments');
-const files = fs.existsSync(paymentDir) ? fs.readdirSync(paymentDir) : [];
-const pub = files[0] ? await fetch(`${B}/uploads/payments/${files[0]}`) : null;
-check('#22 screenshot stored privately, not under /uploads', files.length === 1 && pub?.status === 404, `${files.length} file(s), public URL ${pub?.status}`);
+if (process.env.STORAGE_DRIVER === 's3') {
+  // In cloud storage the proof must be under the private prefix and not readable publicly
+  const keys = await (await fetch(`${process.env.TEST_FAKE_S3_URL}/__keys`)).json();
+  const proof = keys.filter(k => k.includes('/private/payments/'));
+  const name = proof[0]?.split('/').pop();
+  const pub = name ? await fetch(`${process.env.S3_PUBLIC_URL}/public/payments/${name}`) : null;
+  check('#22 screenshot stored under the private prefix, not public', proof.length === 1 && pub?.status === 404, `${proof.length} object(s), public URL ${pub?.status}`);
+} else {
+  const paymentDir = process.env.PAYMENT_UPLOAD_DIR || path.join(backendDir, 'private/payments');
+  const files = fs.existsSync(paymentDir) ? fs.readdirSync(paymentDir) : [];
+  const pub = files[0] ? await fetch(`${B}/uploads/payments/${files[0]}`) : null;
+  check('#22 screenshot stored privately, not under /uploads', files.length === 1 && pub?.status === 404, `${files.length} file(s), public URL ${pub?.status}`);
+}
 r = await rq('GET', '/api/orders/admin/all', adm);
 const adminLink = (r.j.data?.orders || []).find(o => o._id === po?._id)?.paymentScreenshot;
 check('admin order list also gets a working link', adminLink && (await fetch(B + adminLink)).status === 200);

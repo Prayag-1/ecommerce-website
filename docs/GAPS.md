@@ -39,6 +39,16 @@ Today `paymentMethod` is `pay-later | pay-now`. "Pay now" means the customer sca
 - Keep manual / bank-transfer / cash-on-delivery as a provider, not as the only path.
 
 ### 2. Cloud file storage (3–4 days)
+> **Done (2026-11-28, branch `feat/cloud-storage`):**
+> - **One storage module:** `backend/src/services/storage.service.js`, with `local` and `s3` drivers, chosen by `STORAGE_DRIVER`.
+> - **Uploads:** media, flash-deal images and payment screenshots all go through it. Files are checked in memory before anything is stored.
+> - **Payment proofs:** they stay private and are served only through signed links.
+> - **Migration:** `scripts/migrate-uploads-to-cloud.js` copies existing files and rewrites `/uploads/...` references.
+> - **Tests:** `npm test` runs with either driver (`TEST_STORAGE=s3` uses an in-memory fake S3).
+> - **Not yet verified:** a real provider account.
+>
+> The original assessment follows.
+
 Uploads go to `backend/public/uploads` (media, flash deals) and to a hard-coded `/var/www/surgicalmartnepal/public/uploads/payments` (payment screenshots), and are served by `express.static`. This breaks on Vercel (read-only, ephemeral disk), on any second server, and on Windows. Needed: one `storage` module with `local` and `s3`-compatible drivers (S3, R2, Spaces, MinIO), one multer config, and signed URLs for payment proofs, which are personal data and are currently public to anyone who can guess a filename.
 
 ### 3. SMS (2–3 days)

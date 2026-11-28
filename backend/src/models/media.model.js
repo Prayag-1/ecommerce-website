@@ -13,6 +13,10 @@ const mediaSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  // Where the file lives in storage (see services/storage.service.js)
+  storageKey: {
+    type: String
+  },
   size: {
     type: Number,
     required: true

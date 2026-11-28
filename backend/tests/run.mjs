@@ -5,7 +5,11 @@
 //
 // The seed DROPS the database it is given, so the database name must contain
 // "test". Outgoing email is blocked (requests go to a dead proxy).
+//
+// TEST_STORAGE=s3 runs the same checks with STORAGE_DRIVER=s3 against an
+// in-memory fake S3 server (tests/fake-s3.mjs); the default is local disk.
 import { spawn } from 'child_process';
+import { startFakeS3 } from './fake-s3.mjs';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -28,7 +32,13 @@ if (!/test/i.test(dbName)) {
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-test-'));
 const uploadsDir = path.join(backendDir, 'public', 'uploads');
-const uploadsBefore = new Set(fs.existsSync(uploadsDir) ? fs.readdirSync(uploadsDir) : []);
+const listFiles = (dir, base = dir) => !fs.existsSync(dir) ? [] : fs.readdirSync(dir, { withFileTypes: true })
+  .flatMap(e => e.isDirectory() ? listFiles(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name))]);
+const uploadsBefore = new Set(listFiles(uploadsDir));
+const dirsBefore = new Set(fs.existsSync(uploadsDir) ? fs.readdirSync(uploadsDir) : []);
+
+const storageMode = (process.env.TEST_STORAGE || 'local').toLowerCase();
+const fakeS3 = storageMode === 's3' ? await startFakeS3() : null;
 
 const env = {
   ...process.env,
@@ -44,8 +54,20 @@ const env = {
   BREVO_API_KEY: 'test',
   HTTPS_PROXY: 'http://127.0.0.1:9',
   HTTP_PROXY: 'http://127.0.0.1:9',
-  NO_PROXY: '127.0.0.1,localhost'
+  NO_PROXY: '127.0.0.1,localhost',
+  STORAGE_DRIVER: storageMode,
+  ...(fakeS3 ? {
+    S3_BUCKET: 'test-bucket',
+    S3_REGION: 'us-east-1',
+    S3_ENDPOINT: `http://127.0.0.1:${fakeS3.port}`,
+    S3_FORCE_PATH_STYLE: 'true',
+    S3_ACCESS_KEY_ID: 'test',
+    S3_SECRET_ACCESS_KEY: 'test',
+    S3_PUBLIC_URL: `http://127.0.0.1:${fakeS3.port}/test-bucket`,
+    TEST_FAKE_S3_URL: `http://127.0.0.1:${fakeS3.port}`
+  } : {})
 };
+console.log(`Storage driver under test: ${storageMode}`);
 
 const run = (args, opts = {}) => new Promise((resolve) => {
   const child = spawn(process.execPath, args, { cwd: backendDir, env, stdio: opts.stdout ? ['ignore', 'pipe', 'inherit'] : 'inherit' });
@@ -84,6 +106,9 @@ try {
   console.log('\n=== Correctness checks (phase 2) ===');
   failed = (await run(['tests/security/verify-phase2.mjs', seedA, backendDir])).code !== 0 || failed;
 
+  console.log('\n=== File storage checks ===');
+  failed = (await run(['tests/security/verify-storage.mjs', seedA, backendDir])).code !== 0 || failed;
+
   const seedB = await seed('seed-b.out');
   console.log('\n=== Security checks (phase 1) ===');
   failed = (await run(['tests/security/verify.mjs', seedB, backendDir])).code !== 0 || failed;
@@ -92,13 +117,18 @@ try {
   failed = true;
 } finally {
   if (server && server.exitCode === null) server.kill();
-  // Remove files the tests uploaded into public/uploads
+  // Remove files the tests uploaded into public/uploads (and folders they created)
+  for (const f of listFiles(uploadsDir)) {
+    if (!uploadsBefore.has(f)) fs.rmSync(path.join(uploadsDir, f), { force: true });
+  }
   if (fs.existsSync(uploadsDir)) {
-    for (const f of fs.readdirSync(uploadsDir)) {
-      if (!uploadsBefore.has(f)) fs.rmSync(path.join(uploadsDir, f), { recursive: true, force: true });
+    for (const d of fs.readdirSync(uploadsDir)) {
+      const p = path.join(uploadsDir, d);
+      if (!dirsBefore.has(d) && fs.statSync(p).isDirectory() && listFiles(p).length === 0) fs.rmSync(p, { recursive: true, force: true });
     }
   }
   fs.rmSync(tmp, { recursive: true, force: true });
+  if (fakeS3) await fakeS3.close();
 }
 
 console.log(failed ? '\nTESTS FAILED' : '\nALL TESTS PASSED');

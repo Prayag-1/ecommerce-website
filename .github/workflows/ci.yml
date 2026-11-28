@@ -25,8 +25,11 @@ jobs:
         continue-on-error: true
 
   backend:
-    name: Backend security and correctness checks
+    name: Backend checks (${{ matrix.storage }} storage)
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        storage: [local, s3]
     services:
       mongo:
         image: mongo:7
@@ -48,4 +51,5 @@ jobs:
       - name: Tests
         env:
           TEST_MONGODB_URI: mongodb://127.0.0.1:27017/surgicalmart_test
+          TEST_STORAGE: ${{ matrix.storage }}
         run: npm test
