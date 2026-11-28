@@ -1,6 +1,6 @@
 const R=process.argv[2]; const mongoose=require(R+'/node_modules/mongoose');
 const User=require(R+'/src/models/user.model'),Vendor=require(R+'/src/models/vendor.model'),Brand=require(R+'/src/models/brand.model'),Category=require(R+'/src/models/category.model'),Product=require(R+'/src/models/product.model'),FlashDeal=require(R+'/src/models/flashDeal.model');
-(async()=>{await mongoose.connect('mongodb://127.0.0.1:27099/smaudit'); await mongoose.connection.db.dropDatabase();
+(async()=>{await mongoose.connect(process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27099/smaudit'); await mongoose.connection.db.dropDatabase();
 const PW='AuditPass123!';
 const admin=await User.create({name:'Audit Admin',email:'admin@example.com',password:PW,role:'admin',status:'active',isEmailVerified:true});
 const a=await User.create({name:'User A',email:'a@example.com',password:PW,status:'active',isEmailVerified:true,phone:'9800000001'});

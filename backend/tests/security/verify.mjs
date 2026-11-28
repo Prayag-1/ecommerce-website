@@ -8,7 +8,7 @@ import { createRequire } from 'module';
 const ids = JSON.parse(fs.readFileSync(process.argv[2], 'utf8').trim().split('\n').pop());
 const require = createRequire(process.argv[3] + '/package.json');
 const sharp = require('sharp');
-const B = 'http://127.0.0.1:5055', PW = 'AuditPass123!';
+const B = process.env.TEST_API_URL || 'http://127.0.0.1:5055', PW = 'AuditPass123!';
 let pass = 0, fail = 0;
 const check = (name, ok, detail = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 async function rq(m, p, tok, body, extraH = {}) {
@@ -136,4 +136,5 @@ const codes = {}; for (let i = 0; i < 40; i++) { const x = await login('/api/aut
 check('#12 repeated bad logins get rate limited', (codes[429] || 0) > 0, JSON.stringify(codes));
 
 console.log(`\n${pass} passed, ${fail} failed`);
-fs.writeFileSync(process.argv[4], JSON.stringify({ uploaded: url, order: ord?._id }));
+process.exitCode = fail > 0 ? 1 : 0;
+if (process.argv[4]) fs.writeFileSync(process.argv[4], JSON.stringify({ uploaded: url, order: ord?._id }));

@@ -9,7 +9,7 @@ const ids = JSON.parse(fs.readFileSync(process.argv[2], 'utf8').trim().split('\n
 const backendDir = process.argv[3];
 const require = createRequire(backendDir + '/package.json');
 const sharp = require('sharp');
-const B = 'http://127.0.0.1:5055', PW = 'AuditPass123!';
+const B = process.env.TEST_API_URL || 'http://127.0.0.1:5055', PW = 'AuditPass123!';
 let pass = 0, fail = 0;
 const check = (name, ok, detail = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 async function rq(m, p, tok, body) {
@@ -157,7 +157,8 @@ check('#22 signed link shows the screenshot', img?.status === 200 && img.headers
 const noSig = await fetch(`${B}/api/orders/${po?._id}/payment-screenshot`);
 const badSig = await fetch(`${B}/api/orders/${po?._id}/payment-screenshot?sig=abc`);
 check('#22 screenshot not reachable without a valid signature', noSig.status === 403 && badSig.status === 403, `${noSig.status} / ${badSig.status}`);
-const files = fs.existsSync(path.join(backendDir, 'private/payments')) ? fs.readdirSync(path.join(backendDir, 'private/payments')) : [];
+const paymentDir = process.env.PAYMENT_UPLOAD_DIR || path.join(backendDir, 'private/payments');
+const files = fs.existsSync(paymentDir) ? fs.readdirSync(paymentDir) : [];
 const pub = files[0] ? await fetch(`${B}/uploads/payments/${files[0]}`) : null;
 check('#22 screenshot stored privately, not under /uploads', files.length === 1 && pub?.status === 404, `${files.length} file(s), public URL ${pub?.status}`);
 r = await rq('GET', '/api/orders/admin/all', adm);
@@ -169,3 +170,4 @@ r = await rq('POST', '/api/vendors', adm, { name: 'Vendor Three', email: 'v3@exa
 check('#26 admin can create a vendor', r.s === 201 || r.s === 200, `status ${r.s} ${r.j.error || ''}`);
 
 console.log(`\n${pass} passed, ${fail} failed`);
+process.exitCode = fail > 0 ? 1 : 0;

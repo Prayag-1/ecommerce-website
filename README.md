@@ -1,12 +1,39 @@
-# React + Vite
+# Surgical Mart
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Multi-vendor e-commerce store: React + Vite storefront and admin/vendor panels (this folder), Express + MongoDB API (`backend/`).
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Requirements: Node.js 22, MongoDB 7 or newer.
 
-## Expanding the ESLint configuration
+```bash
+# API
+cd backend
+cp .env.example .env        # fill in MONGODB_URI, JWT_SECRET, CORS_ORIGINS, BREVO_API_KEY
+npm install
+npm run dev                 # http://localhost:5000
 
-If you are developing a production application, we recommend using TypeScript and enable type-aware lint rules. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+# Storefront (in another terminal, from the project root)
+cp .env.example .env.production   # VITE_API_URL and optional analytics IDs
+npm install
+npm run dev                 # http://localhost:5173, proxies /api to port 5000
+```
+
+Create the first admin with `node backend/scripts/createAdmin.js`.
+
+## Tests
+
+The backend checks run against a throwaway database. The database name must contain `test`, because the tests wipe it:
+
+```bash
+cd backend
+TEST_MONGODB_URI=mongodb://127.0.0.1:27017/surgicalmart_test npm test
+```
+
+They start the API, seed sample users, vendors and products, and re-run the security and checkout checks from the audit (`backend/tests/security`). Outgoing email is blocked during the run. CI (`.github/workflows/ci.yml`) runs them on every push, together with the frontend build, lint and `npm audit`.
+
+## Docs
+
+- [docs/AUDIT.md](docs/AUDIT.md): code audit and defect list
+- [docs/GAPS.md](docs/GAPS.md): what is missing for a general-purpose product
+- [docs/THEMEABILITY.md](docs/THEMEABILITY.md): what a rebrand touches today
