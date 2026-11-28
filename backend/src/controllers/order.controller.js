@@ -5,6 +5,7 @@ const Product = require('../models/product.model');
 const FlashDeal = require('../models/flashDeal.model');
 const User = require('../models/user.model');
 const ApiError = require('../utils/ApiError');
+const brand = require('../config/brand');
 const ApiResponse = require('../utils/ApiResponse');
 const catchAsync = require('../utils/catchAsync');
 const mongoose = require('mongoose');
@@ -21,7 +22,8 @@ const calculateOrderTotals = (items) => {
   }, 0);
   
   // Fixed shipping for now - could be calculated based on location, weight, etc.
-  const shipping = 100; // Rs. 100 for shipping
+  // Flat shipping from store.config.json (orders.flatShipping)
+  const shipping = brand.flatShipping;
   
   return {
     subtotal,
@@ -206,7 +208,7 @@ exports.createOrder = catchAsync(async (req, res) => {
   // Generate a unique order number manually since the pre-save hook isn't working
   const randomId = Math.floor(100000 + Math.random() * 900000);
   const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '');
-  const orderNumber = `MB${dateStr}${randomId}`;
+  const orderNumber = `${brand.orderNumberPrefix}${dateStr}${randomId}`;
   
   // Create the order (release the reserved stock if this fails)
   let order;

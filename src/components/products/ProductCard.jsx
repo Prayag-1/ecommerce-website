@@ -4,6 +4,7 @@ import { useWishlist } from "../../contexts/WishlistContext";
 import { useCart } from "../../contexts/CartContext";
 import { useAuth } from "../../contexts/AuthContext";
 import { toast } from "react-hot-toast";
+import { currencySymbol } from '../../config/brand';
 
 // The null check lives in this wrapper so the hooks in ProductCardContent
 // always run in the same order (React rules of hooks)
@@ -245,15 +246,15 @@ const ProductCardContent = ({ product }) => {
               {hasDiscount() ? (
                 <>
                   <span className="text-base xs:text-lg font-bold text-primary-600">
-                    Rs. {getDisplayPrice().toFixed(2)}
+                    {currencySymbol} {getDisplayPrice().toFixed(2)}
                   </span>
                   <span className="text-2xs xs:text-xs text-admin-slate-500 line-through">
-                    Rs. {(product.regularPrice || product.price).toFixed(2)}
+                    {currencySymbol} {(product.regularPrice || product.price).toFixed(2)}
                   </span>
                 </>
               ) : (
                 <span className="text-base xs:text-lg font-bold text-primary-600">
-                  Rs. {getDisplayPrice().toFixed(2)}
+                  {currencySymbol} {getDisplayPrice().toFixed(2)}
                 </span>
               )}
             </div>

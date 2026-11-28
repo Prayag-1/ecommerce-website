@@ -5,6 +5,7 @@ import { useOrder } from '../../hooks/useOrder';
 import AdminErrorDisplay from '../../components/error/AdminErrorDisplay';
 import { toast } from 'react-hot-toast';
 import { getImageUrl } from '../../lib/utils';
+import { currencySymbol } from '../../config/brand';
 
 // Skeleton loader component for order detail page
 const OrderDetailSkeleton = () => {
@@ -493,7 +494,7 @@ const AdminOrderDetailPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-admin-slate-600 dark:text-admin-slate-400">Total Amount</p>
-                  <p className="text-lg font-semibold text-admin-slate-900 dark:text-admin-slate-100">Rs. {currentOrder.total.toLocaleString()}</p>
+                  <p className="text-lg font-semibold text-admin-slate-900 dark:text-admin-slate-100">{currencySymbol} {currentOrder.total.toLocaleString()}</p>
                 </div>
               </div>
             </div>
@@ -643,11 +644,11 @@ const AdminOrderDetailPage = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-center text-sm text-admin-slate-600 dark:text-admin-slate-400">
-                      Rs. {item.price}
+                      {currencySymbol} {item.price}
                     </td>
                     <td className="px-6 py-4 text-center text-sm text-admin-slate-600 dark:text-admin-slate-400">{item.quantity}</td>
                     <td className="px-6 py-4 text-right text-sm font-medium text-admin-slate-900 dark:text-admin-slate-300">
-                      Rs. {(item.price).toLocaleString()}
+                      {currencySymbol} {(item.price).toLocaleString()}
                     </td>
                   </tr>
                 ))}
@@ -655,15 +656,15 @@ const AdminOrderDetailPage = () => {
               <tfoot className="border-t-2 border-admin-slate-300 dark:border-admin-slate-600">
                 <tr className="bg-admin-slate-50 dark:bg-admin-slate-700/30">
                   <td className="px-6 py-3 text-sm font-medium text-admin-slate-600 dark:text-admin-slate-400" colSpan="3">Subtotal</td>
-                  <td className="px-6 py-3 text-right text-sm font-medium text-admin-slate-900 dark:text-admin-slate-300">Rs. {currentOrder.subtotal.toLocaleString()}</td>
+                  <td className="px-6 py-3 text-right text-sm font-medium text-admin-slate-900 dark:text-admin-slate-300">{currencySymbol} {currentOrder.subtotal.toLocaleString()}</td>
                 </tr>
                 <tr className="bg-admin-slate-50 dark:bg-admin-slate-700/30">
                   <td className="px-6 py-3 text-sm font-medium text-admin-slate-600 dark:text-admin-slate-400" colSpan="3">Shipping</td>
-                  <td className="px-6 py-3 text-right text-sm font-medium text-admin-slate-900 dark:text-admin-slate-300">Rs. {currentOrder.shipping.toLocaleString()}</td>
+                  <td className="px-6 py-3 text-right text-sm font-medium text-admin-slate-900 dark:text-admin-slate-300">{currencySymbol} {currentOrder.shipping.toLocaleString()}</td>
                 </tr>
                 <tr className="bg-admin-slate-100 dark:bg-admin-slate-700/50">
                   <td className="px-6 py-3 text-sm font-bold text-admin-slate-900 dark:text-admin-slate-100" colSpan="3">Total</td>
-                  <td className="px-6 py-3 text-right text-base font-bold text-admin-slate-900 dark:text-admin-slate-100">Rs. {currentOrder.total.toLocaleString()}</td>
+                  <td className="px-6 py-3 text-right text-base font-bold text-admin-slate-900 dark:text-admin-slate-100">{currencySymbol} {currentOrder.total.toLocaleString()}</td>
                 </tr>
               </tfoot>
             </table>

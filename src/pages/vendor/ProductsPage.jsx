@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import vendorApi from '../../services/vendorApi';
+import { currencyCode } from '../../config/brand';
 
 const VendorProductsPage = () => {
   const [products, setProducts] = useState([]);
@@ -70,7 +71,7 @@ const VendorProductsPage = () => {
   const formatPrice = (price) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'NPR',
+      currency: currencyCode,
       minimumFractionDigits: 0
     }).format(price);
   };

@@ -1,3 +1,4 @@
+import { currencyCode } from './brand';
 /**
  * Meta Pixel Configuration
  * 
@@ -15,7 +16,7 @@ export const META_PIXEL_CONFIG = {
   PIXEL_ID: import.meta.env.VITE_META_PIXEL_ID || '',
   
   // Default currency for your store
-  DEFAULT_CURRENCY: 'NPR',
+  DEFAULT_CURRENCY: currencyCode,
   
   // Enable/disable tracking in different environments
   ENABLED: {

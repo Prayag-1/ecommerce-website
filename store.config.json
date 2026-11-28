@@ -1,0 +1,61 @@
+{
+  "$comment": "Store branding and defaults. Edit this file and put logo files in src/assets/brand/, then rebuild. Contact, social and SEO values saved in Admin > Settings override the defaults here at runtime. Colours: give a palette as one hex colour (shades are generated) or as a full 50-950 shade map.",
+
+  "name": "Surgical Mart Nepal",
+  "shortName": "SM Nepal",
+  "logoText": { "primary": "Surgical Mart", "secondary": "Nepal" },
+  "url": "https://surgicalmartnepal.com",
+
+  "seo": {
+    "siteName": "Medical Devices Nepal",
+    "defaultTitle": "Medical Devices Nepal | Quality Healthcare Equipment"
+  },
+
+  "logo": {
+    "header": "logo-header.jpg",
+    "light": "logo-main.png",
+    "favicon": "favicon.png"
+  },
+
+  "colors": {
+    "primary": {
+      "50": "#f8fbfd", "100": "#e8f4f8", "200": "#d1e9f1", "300": "#a3d2e7", "400": "#6bb5d8",
+      "500": "#033f63", "600": "#2a5a7d", "700": "#1e4861", "800": "#123650", "900": "#0a2742", "950": "#051a33"
+    },
+    "secondary": {
+      "50": "#f6f9f9", "100": "#e8f1f1", "200": "#d1e3e3", "300": "#9fc7c8", "400": "#5a9fa5",
+      "500": "#28666e", "600": "#3d7d85", "700": "#356b73", "800": "#2d5960", "900": "#24484e", "950": "#1b373c"
+    },
+    "accent": {
+      "50": "#f8faf8", "100": "#f0f4f1", "200": "#e1e8e2", "300": "#c3d1c5", "400": "#9eb5a5",
+      "500": "#7c9885", "600": "#8aaa93", "700": "#6d8a76", "800": "#5c7663", "900": "#4b6151", "950": "#3a4d40"
+    }
+  },
+
+  "fonts": {
+    "body": "Inter",
+    "heading": "Poppins",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+  },
+
+  "locale": {
+    "language": "en",
+    "country": "NP",
+    "numberFormat": "en-IN",
+    "currency": "NPR",
+    "currencySymbol": "Rs."
+  },
+
+  "contact": {
+    "email": "info@medicalbazzar.com.np",
+    "supportEmail": "support@medicalbazzar.com",
+    "phone": "+977 980-123-4567",
+    "whatsapp": "9779851169537",
+    "address": { "street": "Kathmandu Medical College Road", "city": "Kathmandu", "province": "Bagmati Province" }
+  },
+
+  "orders": {
+    "numberPrefix": "MB",
+    "flatShipping": 100
+  }
+}

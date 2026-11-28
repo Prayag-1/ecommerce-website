@@ -4,6 +4,7 @@ import api from '../services/api';
 import ProductCard from '../components/ui/ProductCard';
 import { useCache } from "../contexts/CacheContext";
 import { SEOHead } from '../components/seo';
+import brand from '../config/brand';
 
 const CategoryDetailPage = () => {
   const { slug } = useParams();
@@ -132,7 +133,7 @@ const CategoryDetailPage = () => {
     <>
       {category && (
         <SEOHead 
-          title={`${category.name} | Medical Devices Nepal`}
+          title={`${category.name} | ${brand.seo.siteName}`}
           description={category.description || `Browse ${category.name} products. Quality medical devices and healthcare equipment in Nepal.`}
           url={`${window.location.origin}/category/${category.slug}`}
           type="website"

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Clock } from 'lucide-react';
 import { useContactSettings } from '../../hooks/useContactSettings';
 import { useSocialSettings } from '../../hooks/useSocialSettings';
-import logoMain from "../../assets/logo-main.png";
+import brand from '../../config/brand';
 
 const SocialIcon = ({ platform }) => {
   const common = "h-6 w-6";
@@ -89,13 +89,13 @@ const Footer = () => {
           <div>
             <div className="flex items-center mb-4">
               <img 
-                src={logoMain} 
-                alt="Surgical Mart Nepal" 
+                src={brand.logo.light} 
+                alt={brand.name} 
                 className="h-10 w-auto object-contain brightness-0 invert mr-3"
               />
               <div className="flex flex-col">
-                <span className="text-lg font-bold text-primary-400 leading-tight">Surgical Mart</span>
-                <span className="text-primary-300/80 text-xs leading-tight">Nepal</span>
+                <span className="text-lg font-bold text-primary-400 leading-tight">{brand.logoText.primary}</span>
+                <span className="text-primary-300/80 text-xs leading-tight">{brand.logoText.secondary}</span>
               </div>
             </div>
             <p className="text-gray-400 text-sm mb-4">
@@ -200,7 +200,7 @@ const Footer = () => {
         {/* Copyright and Legal */}
         <div className="border-t border-gray-800 pt-8">
           <div className="text-center text-sm text-gray-400">
-            <p>&copy; {new Date().getFullYear()} Surgical Mart Nepal. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ErrorBoundary } from 'react-error-boundary';
 import { useParentCategories } from "../hooks/useCategoriesQuery";
 import { LoadingSkeleton, ErrorFallback } from '../components/ui/SuspenseComponents';
+import brand from '../config/brand';
 
 // Main content component that uses the hook
 const AllCategoriesContent = () => {
@@ -243,7 +244,7 @@ const AllCategoriesContent = () => {
           </h2>
           <div className="text-sm md:text-base text-admin-slate-800 space-y-4">
             <p>
-              Surgical Mart Nepal offers a comprehensive range of main medical
+              {brand.name} offers a comprehensive range of main medical
               equipment categories to meet the diverse needs of healthcare
               professionals and facilities across Nepal. Our extensive catalog
               is organized into intuitive main categories to help you quickly find

@@ -3,6 +3,7 @@ import api from '../../../services/api';
 import MediaLibraryModal from '../../../components/ui/MediaLibraryModal';
 import ProductSelectorModal from '../../../components/ui/ProductSelectorModal';
 import CategoryBrandSelectorModal from '../../../components/ui/CategoryBrandSelectorModal';
+import { currencySymbol } from '../../../config/brand';
 
 const HomepageSettingsPage = () => {
   const [heroSlides, setHeroSlides] = useState([
@@ -431,15 +432,15 @@ const HomepageSettingsPage = () => {
             {hasDiscount ? (
               <div className="flex items-center gap-1">
                 <p className="text-2xs font-medium text-admin-slate-700 dark:text-admin-slate-300">
-                  Rs. {formatPrice(effectivePrice)}
+                  {currencySymbol} {formatPrice(effectivePrice)}
                 </p>
                 <p className="text-2xs line-through text-admin-slate-400 dark:text-admin-slate-500">
-                  Rs. {formatPrice(product.regularPrice)}
+                  {currencySymbol} {formatPrice(product.regularPrice)}
                 </p>
               </div>
             ) : (
               <p className="text-2xs text-admin-slate-500 dark:text-admin-slate-400">
-                Rs. {formatPrice(product.regularPrice)}
+                {currencySymbol} {formatPrice(product.regularPrice)}
               </p>
             )}
             <span className={`text-2xs px-1 py-0.5 rounded-sm font-medium 

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
+import { currencySymbol } from '../../config/brand';
 
 const ViewProductPage = () => {
   const { id } = useParams();
@@ -31,7 +32,7 @@ const ViewProductPage = () => {
 
   // Format price with Nepalese currency symbol
   const formatPrice = (price) => {
-    return `Rs. ${parseFloat(price).toLocaleString('en-IN', { 
+    return `${currencySymbol} ${parseFloat(price).toLocaleString('en-IN', { 
       maximumFractionDigits: 2,
       minimumFractionDigits: 2
     })}`;

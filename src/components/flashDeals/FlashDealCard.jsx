@@ -3,6 +3,7 @@ import CountdownTimer from './CountdownTimer';
 import { MdWhatsapp } from 'react-icons/md';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import * as AspectRatio from '@radix-ui/react-aspect-ratio';
+import brand, { currencySymbol } from '../../config/brand';
 
 const FlashDealCard = ({ deal }) => {
   const discountPercentage = deal.discountPercentage;
@@ -23,8 +24,8 @@ const FlashDealCard = ({ deal }) => {
   const handleWhatsAppInquiry = () => {
     // Nepal country code: 977, and remove any non-digit characters
     // Format must be: countrycode+phonenumber (digits only, no +, -, or spaces)
-    const phoneNumber = '9779851169537'; // Corrected format
-    const message = `Hi, I'm interested in ${deal.productName} from ${deal.brand}. It's currently on flash sale at Rs. ${Math.round(deal.flashPrice)}. Can you provide more details?`;
+    const phoneNumber = String(brand.contact.whatsapp || '').replace(/\D/g, ''); // store.config.json contact.whatsapp
+    const message = `Hi, I'm interested in ${deal.productName} from ${deal.brand}. It's currently on flash sale at ${currencySymbol} ${Math.round(deal.flashPrice)}. Can you provide more details?`;
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
     window.open(whatsappUrl, '_blank');
@@ -70,8 +71,8 @@ const FlashDealCard = ({ deal }) => {
 
         {/* Price */}
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-lg font-bold text-primary-600">Rs. {Math.round(deal.flashPrice).toLocaleString()}</span>
-          <span className="text-sm text-gray-500 line-through">Rs. {Math.round(deal.originalPrice).toLocaleString()}</span>
+          <span className="text-lg font-bold text-primary-600">{currencySymbol} {Math.round(deal.flashPrice).toLocaleString()}</span>
+          <span className="text-sm text-gray-500 line-through">{currencySymbol} {Math.round(deal.originalPrice).toLocaleString()}</span>
         </div>
 
         {/* Countdown Timer */}

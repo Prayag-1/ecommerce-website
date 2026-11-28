@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
+import { currencySymbol } from '../../config/brand';
 
 const ProductSelectorModal = ({ isOpen, onClose, onSelect, maxSelect = Infinity, selectedProductIds = [] }) => {
   const [products, setProducts] = useState([]);
@@ -176,15 +177,15 @@ const ProductSelectorModal = ({ isOpen, onClose, onSelect, maxSelect = Infinity,
                           <div className="flex items-center gap-1">
                             <span className="text-sm font-medium text-admin-slate-700 dark:text-admin-slate-200">
                               {product.specialOfferPrice > 0 ? (
-                                <>Rs. {product.specialOfferPrice.toFixed(2)}</>
+                                <>{currencySymbol} {product.specialOfferPrice.toFixed(2)}</>
                               ) : product.discountType === 'percentage' ? (
-                                <>Rs. {(product.regularPrice * (1 - product.discountValue/100)).toFixed(2)}</>
+                                <>{currencySymbol} {(product.regularPrice * (1 - product.discountValue/100)).toFixed(2)}</>
                               ) : (
-                                <>Rs. {(product.regularPrice - product.discountValue).toFixed(2)}</>
+                                <>{currencySymbol} {(product.regularPrice - product.discountValue).toFixed(2)}</>
                               )}
                             </span>
                             <span className="text-2xs line-through text-admin-slate-400 dark:text-admin-slate-500">
-                              Rs. {product.regularPrice.toFixed(2)}
+                              {currencySymbol} {product.regularPrice.toFixed(2)}
                             </span>
                             
                             <span className="text-2xs px-1 py-0.5 bg-red-500 text-white rounded-sm">
@@ -198,7 +199,7 @@ const ProductSelectorModal = ({ isOpen, onClose, onSelect, maxSelect = Infinity,
                           </div>
                         ) : (
                           <span className="text-sm font-medium text-admin-slate-700 dark:text-admin-slate-200">
-                            Rs. {product.regularPrice.toFixed(2)}
+                            {currencySymbol} {product.regularPrice.toFixed(2)}
                           </span>
                         )}
                         <span className={`text-xs px-1.5 py-0.5 rounded-sm font-medium 

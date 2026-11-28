@@ -9,6 +9,7 @@ import { useCart } from '../contexts/CartContext';
 import { useCreateOrder } from '../hooks/queries/useOrderQueries';
 import { toast } from 'react-hot-toast';
 import { trackInitiateCheckout, trackPurchase, formatCartData } from '../utils/metaPixel';
+import { currencySymbol, flatShipping } from '../config/brand';
 
 // Loading components for Suspense
 const CheckoutSkeleton = () => (
@@ -225,7 +226,7 @@ const CheckoutPageEnhanced = () => {
   // Calculate order summary with validation
   const calculateOrderSummary = () => {
     const subtotal = totalValue || 0;
-    const shipping = 100; // Rs. 100 fixed shipping
+    const shipping = flatShipping; // flat shipping from store.config.json
     return {
       subtotal,
       shipping,
@@ -302,7 +303,7 @@ const CheckoutPageEnhanced = () => {
               <div>
                 <p className="text-sm text-gray-600">Total ({itemCount} items)</p>
                 <p className="text-lg font-semibold text-gray-900">
-                  Rs. {formatPrice(orderSummary.total)}
+                  {currencySymbol} {formatPrice(orderSummary.total)}
                 </p>
               </div>
               {currentStep < 3 && (

@@ -1,5 +1,5 @@
 import "./AboutSection.css";
-import logoMain from "../assets/logo-main.png";
+import brand from '../config/brand';
 
 const AboutSection = () => {
   return (
@@ -16,7 +16,7 @@ const AboutSection = () => {
             </h2>
 
             <p className="about-text">
-              Surgical Mart Nepal is a reliable supplier of medical, dental,
+              {brand.name} is a reliable supplier of medical, dental,
               and laboratory equipment, serving clinics, hospitals, and
               healthcare professionals across Nepal.
             </p>
@@ -37,8 +37,8 @@ const AboutSection = () => {
           {/* RIGHT: IMAGE */}
           <div className="about-image-wrapper">
             <img
-              src={logoMain}
-              alt="Surgical Mart Nepal logo"
+              src={brand.logo.light}
+              alt={`${brand.name} logo`}
               className="about-image"
             />
           </div>

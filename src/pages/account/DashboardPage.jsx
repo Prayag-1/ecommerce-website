@@ -25,6 +25,7 @@ import {
   TrendingUp,
   Calendar
 } from 'lucide-react';
+import { currencySymbol } from '../../config/brand';
 
 const StatsCard = ({ title, value, icon: Icon, link, linkText, trend, color = "primary" }) => {
   const colorClasses = {
@@ -136,7 +137,7 @@ const OrderItem = ({ order }) => {
       <div className="flex items-center space-x-3 flex-shrink-0">
         <div className="text-right">
           <p className="text-mobile-small font-semibold text-slate-900">
-            Rs. {(order.totalAmount || order.total || 0).toLocaleString()}
+            {currencySymbol} {(order.totalAmount || order.total || 0).toLocaleString()}
           </p>
           <span className={cn(
             "inline-flex items-center px-2 py-0.5 rounded-full text-2xs font-medium border",

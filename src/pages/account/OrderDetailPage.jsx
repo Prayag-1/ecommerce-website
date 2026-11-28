@@ -10,6 +10,7 @@ import { ErrorFallback } from "../../components/ui/SuspenseComponents";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import { toast } from "react-hot-toast";
 import { getImageUrl } from "../../lib/utils";
+import { currencySymbol } from '../../config/brand';
 
 // Skeleton component for order detail loading
 const OrderDetailSkeleton = () => {
@@ -226,7 +227,7 @@ const OrderDetailContent = () => {
                     Qty: {item.quantity}
                   </div>
                   <div className="text-sm font-medium text-gray-900">
-                    Rs. {item.price.toLocaleString()}
+                    {currencySymbol} {item.price.toLocaleString()}
                   </div>
                 </div>
               </div>
@@ -241,19 +242,19 @@ const OrderDetailContent = () => {
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Subtotal:</span>
               <span className="text-gray-900">
-                Rs. {currentOrder.subtotal.toLocaleString()}
+                {currencySymbol} {currentOrder.subtotal.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Shipping:</span>
               <span className="text-gray-900">
-                Rs. {currentOrder.shipping.toLocaleString()}
+                {currencySymbol} {currentOrder.shipping.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between font-medium border-t border-gray-200 pt-2 mt-2">
               <span className="text-gray-900">Total:</span>
               <span className="text-gray-900">
-                Rs. {currentOrder.total.toLocaleString()}
+                {currencySymbol} {currentOrder.total.toLocaleString()}
               </span>
             </div>
           </div>

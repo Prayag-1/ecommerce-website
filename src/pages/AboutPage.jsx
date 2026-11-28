@@ -1,6 +1,7 @@
 import React from 'react';
 import AboutSection from '../components/AboutSection';
 import { CheckCircle, MapPin, Target, Heart } from 'lucide-react';
+import brand from '../config/brand';
 
 const AboutPage = () => {
   return (
@@ -8,9 +9,9 @@ const AboutPage = () => {
       {/* Hero Section */}
       <section className="bg-primary-600 text-white py-12 md:py-16">
         <div className="container mx-auto px-4 max-w-4xl">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">About Us – Surgical Mart Nepal</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-6">About Us – {brand.name}</h1>
           <p className="text-lg leading-relaxed">
-            Surgical Mart Nepal is a trusted medical and surgical supplies company based in Tripureshwor, Kathmandu, committed to delivering high-quality healthcare products to hospitals, clinics, pharmacies, laboratories, and healthcare professionals across Nepal.
+            {brand.name} is a trusted medical and surgical supplies company based in Tripureshwor, Kathmandu, committed to delivering high-quality healthcare products to hospitals, clinics, pharmacies, laboratories, and healthcare professionals across Nepal.
           </p>
         </div>
       </section>
@@ -19,7 +20,7 @@ const AboutPage = () => {
       <section className="py-12 md:py-16 bg-gray-50">
         <div className="container mx-auto px-4 max-w-4xl">
           <p className="text-lg text-gray-700 mb-6 leading-relaxed">
-            Founded with a clear mission to simplify access to reliable medical equipment and surgical consumables, Surgical Mart Nepal bridges the gap between healthcare providers and verified suppliers through a technology-driven, customer-first approach.
+            Founded with a clear mission to simplify access to reliable medical equipment and surgical consumables, {brand.name} bridges the gap between healthcare providers and verified suppliers through a technology-driven, customer-first approach.
           </p>
         </div>
       </section>
@@ -89,7 +90,7 @@ const AboutPage = () => {
           </div>
           <div className="mt-8 p-6 bg-white border-l-4 border-primary-600 rounded">
             <p className="text-gray-700">
-              All products listed on <span className="font-semibold">www.surgicalmartnepal.com</span> are sourced from trusted manufacturers and distributors, ensuring compliance with healthcare standards and consistent performance.
+              All products listed on <span className="font-semibold">{brand.url.replace(/^https?:\/\//, '')}</span> are sourced from trusted manufacturers and distributors, ensuring compliance with healthcare standards and consistent performance.
             </p>
           </div>
         </div>
@@ -98,7 +99,7 @@ const AboutPage = () => {
       {/* Why Choose Us Section */}
       <section className="py-12 md:py-16">
         <div className="container mx-auto px-4 max-w-4xl">
-          <h2 className="text-3xl md:text-4xl font-bold mb-8 text-primary-700">Why Choose Surgical Mart Nepal?</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-8 text-primary-700">Why Choose {brand.name}?</h2>
           <div className="space-y-6">
             <div className="flex gap-4 pb-6 border-b border-gray-200">
               <MapPin className="w-6 h-6 text-primary-600 flex-shrink-0 mt-1" />
@@ -167,7 +168,7 @@ const AboutPage = () => {
             <h2 className="text-3xl md:text-4xl font-bold text-primary-700">Our Commitment</h2>
           </div>
           <p className="text-lg text-gray-700 mb-8 leading-relaxed">
-            At Surgical Mart Nepal, we are committed to:
+            At {brand.name}, we are committed to:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div className="bg-primary-50 p-6 rounded-lg">
@@ -195,7 +196,7 @@ const AboutPage = () => {
         <div className="container mx-auto px-4 max-w-4xl text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Partner With Us?</h2>
           <p className="text-lg mb-8 leading-relaxed">
-            Whether you are a hospital, clinic, laboratory, pharmacy, or an individual healthcare professional, Surgical Mart Nepal is your dependable partner for <span className="font-semibold">medical and surgical supplies in Nepal</span>.
+            Whether you are a hospital, clinic, laboratory, pharmacy, or an individual healthcare professional, {brand.name} is your dependable partner for <span className="font-semibold">medical and surgical supplies in Nepal</span>.
           </p>
           <a 
             href="/products" 

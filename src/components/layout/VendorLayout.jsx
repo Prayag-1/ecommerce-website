@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import SuspenseOutlet from './SuspenseOutlet';
+import brand from '../../config/brand';
 
 const navigation = [
   {
@@ -96,7 +97,7 @@ const VendorLayout = () => {
         {/* Logo */}
         <div className="h-16 flex items-center justify-between px-4 bg-primary-500">
           <Link to="/vendor/dashboard" className="text-white text-lg font-bold">
-            SM Nepal Vendor
+            {brand.shortName} Vendor
           </Link>
           <button
             onClick={() => setIsSidebarOpen(false)}

@@ -1,5 +1,29 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'fs'
+
+const store = JSON.parse(readFileSync(new URL('./store.config.json', import.meta.url), 'utf8'))
+const escapeHtml = (v) => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+// Page title, favicon and web fonts from store.config.json
+const brandHtml = () => ({
+  name: 'brand-html',
+  transformIndexHtml: {
+    order: 'pre',
+    handler(html) {
+      const favicon = `/src/assets/brand/${store.logo?.favicon || 'favicon.png'}`
+      const fonts = store.fonts?.googleFontsUrl
+        ? `<link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="${escapeHtml(store.fonts.googleFontsUrl)}" />`
+        : ''
+      return html
+        .replace('__STORE_NAME__', escapeHtml(store.name))
+        .replace('__STORE_FAVICON__', favicon)
+        .replace('<!-- __STORE_FONTS__ -->', fonts)
+    }
+  }
+})
 
 // Adds Google Analytics, Meta Pixel and Google site-verification tags to
 // index.html when their IDs are set in the environment (.env.production).
@@ -28,7 +52,7 @@ const analyticsTags = (env) => ({
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), analyticsTags(loadEnv(mode, process.cwd(), 'VITE_'))],
+  plugins: [react(), brandHtml(), analyticsTags(loadEnv(mode, process.cwd(), 'VITE_'))],
   build: {
     sourcemap: true,
     rollupOptions: {

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllOrders } from '../../services/order.service';
 import { toast } from 'react-hot-toast';
+import { currencySymbol } from '../../config/brand';
 
 const OrdersPage = () => {
   const [orders, setOrders] = useState([]);
@@ -176,7 +177,7 @@ const OrdersPage = () => {
                       {order.paymentStatus.charAt(0).toUpperCase() + order.paymentStatus.slice(1)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-700">Rs. {formatPrice(order.total)}</td>
+                  <td className="px-4 py-3 text-sm text-gray-700">{currencySymbol} {formatPrice(order.total)}</td>
                   <td className="px-4 py-3 text-sm whitespace-nowrap">
                     <div className="flex space-x-2">
                       <Link 

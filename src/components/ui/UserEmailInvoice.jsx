@@ -1,4 +1,5 @@
 import React from 'react';
+import brand, { currencySymbol } from '../../config/brand';
 
 const UserEmailInvoice = ({ order }) => {
   if (!order) return null;
@@ -24,8 +25,8 @@ const UserEmailInvoice = ({ order }) => {
   };
 
   const formatPrice = (price) => {
-    if (typeof price !== 'number' || isNaN(price)) return 'Rs. 0';
-    return `Rs. ${price.toLocaleString()}`;
+    if (typeof price !== 'number' || isNaN(price)) return `${currencySymbol} 0`;
+    return `${currencySymbol} ${price.toLocaleString()}`;
   };
 
 
@@ -274,7 +275,7 @@ const UserEmailInvoice = ({ order }) => {
           <div style={{ display: 'flex', alignItems: 'center', flex: '1', minWidth: '200px' }}>
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontSize: '28px', fontWeight: 'bold', color: '#1f2937', marginBottom: '4px' }}>
-                Surgical Mart
+                {brand.logoText.primary}
               </div>
               <div style={{ fontSize: '14px', color: '#f97316', fontWeight: '600' }}>
                 Nepal

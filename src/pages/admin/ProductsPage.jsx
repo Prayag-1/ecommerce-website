@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import { toast } from 'react-hot-toast';
 import { useLoading } from '../../contexts/LoadingContext';
+import { currencySymbol } from '../../config/brand';
 
 const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, productName }) => {
   if (!isOpen) return null;
@@ -810,11 +811,11 @@ const ProductsPage = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-admin-slate-900 dark:text-admin-slate-100">
-                        {product.regularPrice ? `Rs. ${product.regularPrice.toFixed(2)}` : 'N/A'}
+                        {product.regularPrice ? `${currencySymbol} ${product.regularPrice.toFixed(2)}` : 'N/A'}
                       </div>
                       {product.specialOfferPrice && (
                         <div className="text-xs text-green-600 dark:text-green-400">
-                          Rs. {product.specialOfferPrice.toFixed(2)}
+                          {currencySymbol} {product.specialOfferPrice.toFixed(2)}
                         </div>
                       )}
                     </td>
@@ -840,7 +841,7 @@ const ProductsPage = () => {
                       </div>
                       {product.vendorRegularPrice != null && (
                         <div className="text-xs text-admin-slate-500 dark:text-admin-slate-400 mt-1">
-                          Vendor price: Rs. {Number(product.vendorRegularPrice).toFixed(2)}{product.vendorSpecialOfferPrice ? ` (Offer: Rs. ${Number(product.vendorSpecialOfferPrice).toFixed(2)})` : ''}
+                          Vendor price: {currencySymbol} {Number(product.vendorRegularPrice).toFixed(2)}{product.vendorSpecialOfferPrice ? ` (Offer: ${currencySymbol} ${Number(product.vendorSpecialOfferPrice).toFixed(2)})` : ''}
                         </div>
                       )}
                     </td>
@@ -1001,7 +1002,7 @@ const ProductsPage = () => {
                     <div className="text-sm font-medium text-admin-slate-900 dark:text-admin-slate-100">{productToReview.name}</div>
                     <div className="text-xs text-admin-slate-500 dark:text-admin-slate-400">SKU: {productToReview.sku || 'N/A'}</div>
                     {productToReview.vendorRegularPrice != null && (
-                      <div className="text-xs text-admin-slate-500 dark:text-admin-slate-400 mt-1">Vendor price: Rs. {Number(productToReview.vendorRegularPrice).toFixed(2)}{productToReview.vendorSpecialOfferPrice ? ` (Offer: Rs. ${Number(productToReview.vendorSpecialOfferPrice).toFixed(2)})` : ''}</div>
+                      <div className="text-xs text-admin-slate-500 dark:text-admin-slate-400 mt-1">Vendor price: {currencySymbol} {Number(productToReview.vendorRegularPrice).toFixed(2)}{productToReview.vendorSpecialOfferPrice ? ` (Offer: ${currencySymbol} ${Number(productToReview.vendorSpecialOfferPrice).toFixed(2)})` : ''}</div>
                     )}
                   </div>
                 </div>

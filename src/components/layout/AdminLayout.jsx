@@ -8,7 +8,7 @@ import { useNotifications } from '../../contexts/NotificationContext';
 import { AdminSearchProvider, useAdminSearch } from '../../contexts/AdminSearchContext';
 import AdminSearchResults from '../ui/AdminSearchResults';
 import AdminNotificationsPanel from '../ui/AdminNotificationsPanel';
-import logoMain from "../../assets/logo-main.png";
+import brand from '../../config/brand';
 
 const AdminSearch = () => {
   const { 
@@ -290,8 +290,8 @@ const AdminLayout = () => {
           <div className="flex h-16 items-center justify-between px-6 bg-admin-slate-800 dark:bg-admin-slate-900 text-white flex-shrink-0">
             <Link to="/admin" className="flex items-center gap-2">
               <img 
-                src={logoMain} 
-                alt="Surgical Mart Nepal" 
+                src={brand.logo.light} 
+                alt={brand.name} 
                 className="h-8 w-auto object-contain brightness-0 invert"
               />
               <span className="text-lg font-bold">Admin</span>
@@ -346,7 +346,7 @@ const AdminLayout = () => {
                   {currentUser?.name || 'Admin User'}
                 </p>
                 <p className="text-xs text-admin-slate-500 dark:text-admin-slate-400">
-                  {currentUser?.email || 'admin@mbnepal.com'}
+                  {currentUser?.email || ''}
                 </p>
               </div>
             </div>
@@ -369,7 +369,7 @@ const AdminLayout = () => {
                 </button>
                 <div className="ml-4 lg:ml-0">
                   <h2 className="text-lg font-medium text-admin-slate-900 dark:text-admin-slate-100 hidden md:block">
-                    Welcome, Admin SM Nepal
+                    Welcome, Admin {brand.shortName}
                   </h2>
                 </div>
               </div>

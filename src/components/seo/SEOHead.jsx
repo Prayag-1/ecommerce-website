@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useSeoSettings } from '../../hooks/useHomepageQueries';
+import brand from '../../config/brand';
 
 const SEOHead = ({ 
   title, 
@@ -16,7 +17,7 @@ const SEOHead = ({
     if (isLoading) return;
 
     // Get default values from SEO settings
-    const defaultTitle = seoSettings?.defaultMetaTitle || 'Medical Devices Nepal | Quality Healthcare Equipment';
+    const defaultTitle = seoSettings?.defaultMetaTitle || brand.seo.defaultTitle;
     const defaultDescription = seoSettings?.defaultMetaDescription || 'Your trusted source for medical devices and healthcare equipment in Nepal. Quality products from leading manufacturers.';
     const defaultImage = seoSettings?.defaultSocialImage || '';
 
@@ -67,7 +68,7 @@ const SEOHead = ({
     updatePropertyTag('og:image', finalImage);
     updatePropertyTag('og:url', finalUrl);
     updatePropertyTag('og:type', type);
-    updatePropertyTag('og:site_name', 'Medical Devices Nepal');
+    updatePropertyTag('og:site_name', brand.seo.siteName);
 
     // Twitter Card meta tags
     updateMetaTag('twitter:card', 'summary_large_image');

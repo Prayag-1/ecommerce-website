@@ -1,5 +1,6 @@
 import React from 'react';
 import { toast } from 'react-hot-toast';
+import brand from '../../config/brand';
 
 class PaymentErrorBoundary extends React.Component {
   constructor(props) {
@@ -69,7 +70,7 @@ Retry Count: ${this.state.retryCount}
 Please assist me with completing my order.
     `);
     
-    window.open(`mailto:support@mbnepal.com?subject=${subject}&body=${body}`);
+    window.open(`mailto:${brand.contact.supportEmail}?subject=${subject}&body=${body}`);
   };
 
   render() {

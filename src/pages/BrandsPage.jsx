@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useBrands } from '../hooks/useBrandsQuery';
 import { LoadingSkeleton, ErrorFallback } from '../components/ui/SuspenseComponents';
+import brand from '../config/brand';
 
 // Main content component that uses the hook
 const BrandsContent = () => {
@@ -257,7 +258,7 @@ const BrandsContent = () => {
           <h2 className="text-xl md:text-2xl font-bold mb-4">Medical Brands in Nepal</h2>
           <div className="text-sm md:text-base text-gray-700 space-y-4">
             <p>
-              Surgical Mart Nepal partners with leading international and local medical brands to provide healthcare 
+              {brand.name} partners with leading international and local medical brands to provide healthcare 
               professionals and facilities with high-quality medical supplies and equipment. Our carefully curated selection 
               represents the best in medical technology, ensuring reliability and effectiveness for all your healthcare needs.
             </p>
@@ -267,7 +268,7 @@ const BrandsContent = () => {
               trusted brands that healthcare professionals rely on daily.
             </p>
             <p>
-              All products available through Surgical Mart Nepal are authentic and sourced directly from authorized 
+              All products available through {brand.name} are authentic and sourced directly from authorized 
               distributors, ensuring you receive genuine products backed by manufacturer warranties and support.
             </p>
           </div>

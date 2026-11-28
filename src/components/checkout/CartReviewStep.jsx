@@ -1,5 +1,6 @@
 import React from 'react';
 import { useCart } from '../../contexts/CartContext';
+import { currencySymbol } from '../../config/brand';
 
 const CartReviewStep = ({ onNext, cart = [], items = [], totalValue, formatPrice, orderSummary }) => {
   const { formatPrice: cartFormatPrice } = useCart();
@@ -72,7 +73,7 @@ const CartReviewStep = ({ onNext, cart = [], items = [], totalValue, formatPrice
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-medium text-gray-900">
-                      Rs. {priceFormatter(getProductPrice(item.product) * item.quantity)}
+                      {currencySymbol} {priceFormatter(getProductPrice(item.product) * item.quantity)}
                     </p>
                   </div>
                 </div>
@@ -84,17 +85,17 @@ const CartReviewStep = ({ onNext, cart = [], items = [], totalValue, formatPrice
               <div className="space-y-2">
                 <div className="flex justify-between text-sm text-gray-600">
                   <span>Subtotal</span>
-                  <span>Rs. {priceFormatter(displayTotal)}</span>
+                  <span>{currencySymbol} {priceFormatter(displayTotal)}</span>
                 </div>
                 {orderSummary && (
                   <>
                     <div className="flex justify-between text-sm text-gray-600">
                       <span>Shipping</span>
-                      <span>Rs. {priceFormatter(orderSummary.shipping)}</span>
+                      <span>{currencySymbol} {priceFormatter(orderSummary.shipping)}</span>
                     </div>
                     <div className="flex justify-between text-base font-medium text-gray-900 pt-2 border-t">
                       <span>Total</span>
-                      <span>Rs. {priceFormatter(orderSummary.total)}</span>
+                      <span>{currencySymbol} {priceFormatter(orderSummary.total)}</span>
                     </div>
                   </>
                 )}
@@ -106,7 +107,7 @@ const CartReviewStep = ({ onNext, cart = [], items = [], totalValue, formatPrice
                     </div>
                     <div className="flex justify-between text-base font-medium text-gray-900 pt-2 border-t">
                       <span>Total</span>
-                      <span>Rs. {priceFormatter(displayTotal)}</span>
+                      <span>{currencySymbol} {priceFormatter(displayTotal)}</span>
                     </div>
                   </>
                 )}

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
+import { currencySymbol } from '../config/brand';
 
 const CartPage = () => {
   // Scroll to top when component mounts
@@ -266,19 +267,19 @@ const CartPage = () => {
                       <div className="mt-1.5">
                         {/* Current price - using our helper function */}
                         <span className="text-sm md:text-base font-medium text-primary-600">
-                          Rs. {formatPrice(getEffectivePrice(item.product))}
+                          {currencySymbol} {formatPrice(getEffectivePrice(item.product))}
                         </span>
                         
                         {/* Show discount info if there are any savings */}
                         {getSavings(item.product) > 0 && (
                           <div className="flex flex-wrap items-center gap-x-2 mt-1">
                             <span className="text-xs md:text-sm text-admin-slate-500 line-through">
-                              Rs. {formatPrice(item.product.regularPrice)}
+                              {currencySymbol} {formatPrice(item.product.regularPrice)}
                             </span>
                             <span className="text-xs px-1.5 py-0.5 bg-secondary-50 text-secondary-600 rounded-sm font-medium">
                               {item.product.discountType === 'percentage' && item.product.discountValue > 0
                                 ? `${item.product.discountValue}% Off`
-                                : `Save Rs. ${formatPrice(getSavings(item.product))}`}
+                                : `Save ${currencySymbol} ${formatPrice(getSavings(item.product))}`}
                             </span>
                           </div>
                         )}
@@ -306,7 +307,7 @@ const CartPage = () => {
                     
                     {/* Item subtotal */}
                     <div className="w-16 md:w-24 text-right text-sm md:text-base font-medium text-primary-600">
-                      Rs. {formatPrice(getEffectivePrice(item.product) * item.quantity)}
+                      {currencySymbol} {formatPrice(getEffectivePrice(item.product) * item.quantity)}
                     </div>
                     
                     {/* Remove button */}
@@ -334,7 +335,7 @@ const CartPage = () => {
             <div className="space-y-3 mb-4">
               <div className="flex justify-between">
                 <span className="text-sm md:text-base text-admin-slate-500">Subtotal</span>
-                <span className="text-sm md:text-base font-medium text-admin-slate-800">Rs. {formatPrice(totalValue)}</span>
+                <span className="text-sm md:text-base font-medium text-admin-slate-800">{currencySymbol} {formatPrice(totalValue)}</span>
               </div>
               
               {/* Calculate total discount using helper function */}
@@ -342,7 +343,7 @@ const CartPage = () => {
                 <div className="flex justify-between">
                   <span className="text-sm md:text-base text-admin-slate-500">Discount</span>
                   <span className="text-sm md:text-base font-medium text-secondary-600">
-                    - Rs. {formatPrice(items.reduce((total, item) => {
+                    - {currencySymbol} {formatPrice(items.reduce((total, item) => {
                       return total + (getSavings(item.product) * item.quantity);
                     }, 0))}
                   </span>
@@ -359,7 +360,7 @@ const CartPage = () => {
             <div className="border-t border-admin-slate-200 pt-3 mb-4">
               <div className="flex justify-between font-medium text-base md:text-lg text-admin-slate-800">
                 <span>Total</span>
-                <span>Rs. {formatPrice(totalValue)}</span>
+                <span>{currencySymbol} {formatPrice(totalValue)}</span>
               </div>
             </div>
             

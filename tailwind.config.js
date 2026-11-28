@@ -1,3 +1,23 @@
+import { readFileSync } from 'fs';
+
+// Brand colours and fonts are set in store.config.json
+const store = JSON.parse(readFileSync(new URL('./store.config.json', import.meta.url), 'utf8'));
+
+// A palette in the config is either a 50-950 shade map or one hex colour.
+// For a single colour, lighter and darker shades are mixed with white/black.
+const mix = (hex, target, amount) => {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return '#' + c.map(v => Math.round(v + (target - v) * amount).toString(16).padStart(2, '0')).join('');
+};
+const SHADES = { 50: [255, 0.95], 100: [255, 0.9], 200: [255, 0.75], 300: [255, 0.55], 400: [255, 0.3], 500: [0, 0], 600: [0, 0.15], 700: [0, 0.3], 800: [0, 0.45], 900: [0, 0.6], 950: [0, 0.75] };
+const brandPalette = (name) => {
+  const value = store.colors?.[name];
+  if (!value) throw new Error(`store.config.json: colors.${name} is missing`);
+  if (typeof value === 'object') return value;
+  return Object.fromEntries(Object.entries(SHADES).map(([k, [t, a]]) => [k, mix(value, t, a)]));
+};
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./src/**/*.{html,js,jsx,ts,tsx}"],
@@ -14,45 +34,10 @@ export default {
     },
     extend: {
       colors: {
-        primary: {
-          50: '#f8fbfd',
-          100: '#e8f4f8',
-          200: '#d1e9f1',
-          300: '#a3d2e7',
-          400: '#6bb5d8',
-          500: '#033f63', // Deep Ocean
-          600: '#2a5a7d',
-          700: '#1e4861',
-          800: '#123650',
-          900: '#0a2742',
-          950: '#051a33',
-        },
-        secondary: {
-          50: '#f6f9f9',
-          100: '#e8f1f1',
-          200: '#d1e3e3',
-          300: '#9fc7c8',
-          400: '#5a9fa5',
-          500: '#28666e', // Teal Harbor
-          600: '#3d7d85',
-          700: '#356b73',
-          800: '#2d5960',
-          900: '#24484e',
-          950: '#1b373c',
-        },
-        accent: {
-          50: '#f8faf8',
-          100: '#f0f4f1',
-          200: '#e1e8e2',
-          300: '#c3d1c5',
-          400: '#9eb5a5',
-          500: '#7c9885', // Sage Green
-          600: '#8aaa93',
-          700: '#6d8a76',
-          800: '#5c7663',
-          900: '#4b6151',
-          950: '#3a4d40',
-        },
+        // Brand palettes come from store.config.json
+        primary: brandPalette('primary'),
+        secondary: brandPalette('secondary'),
+        accent: brandPalette('accent'),
         // New admin color scheme
         admin: {
           prussian: {
@@ -150,8 +135,8 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        heading: ['Poppins', 'sans-serif'],
+        sans: [store.fonts?.body || 'Inter', 'sans-serif'],
+        heading: [store.fonts?.heading || store.fonts?.body || 'Poppins', 'sans-serif'],
       },
       // Enhanced typography scale for mobile-first design
       fontSize: {

@@ -19,6 +19,7 @@ import { useCart } from '../contexts/CartContext';
 import { useProductDetail, useRelatedProducts, useProductReviews } from '../hooks/useProductDetail';
 import { SEOHead } from '../components/seo';
 import { trackViewContent, formatProductData } from '../utils/metaPixel';
+import brand, { currencySymbol } from '../config/brand';
 
 // Component that uses React Query and Suspense
 const ProductDetail = () => {
@@ -415,7 +416,7 @@ const ProductDetail = () => {
     <>
       {product && (
         <SEOHead 
-          title={`${product.name} | Medical Devices Nepal`}
+          title={`${product.name} | ${brand.seo.siteName}`}
           description={product.description || `Buy ${product.name} online. Quality medical devices and healthcare equipment in Nepal.`}
           image={product.images && product.images.length > 0 ? product.images[0] : ''}
           url={`${window.location.origin}/product/${product.slug}`}
@@ -553,11 +554,11 @@ const ProductDetail = () => {
                 )}
                 <div className="flex items-center mb-2 sm:mb-4">
                   <span className="text-xl sm:text-2xl font-bold text-gray-900">
-                    Rs.{getDisplayPrice().toLocaleString()}
+                    {currencySymbol} {getDisplayPrice().toLocaleString()}
                   </span>
                   {hasDiscount() && (
                     <span className="ml-2 sm:ml-3 text-sm sm:text-base text-gray-500 line-through">
-                      Rs.{product.regularPrice.toLocaleString()}
+                      {currencySymbol} {product.regularPrice.toLocaleString()}
                     </span>
                   )}
                 </div>

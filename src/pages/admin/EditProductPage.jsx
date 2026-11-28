@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import MediaUploadButton from '../../components/ui/MediaUploadButton';
 import DocumentUploadButton from '../../components/ui/DocumentUploadButton';
 import CategoryDropdown from '../../components/ui/CategoryDropdown';
+import { currencySymbol } from '../../config/brand';
 
 const EditProductPage = () => {
   const { id } = useParams();
@@ -944,7 +945,7 @@ const EditProductPage = () => {
               </label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-admin-slate-500 dark:text-admin-slate-400">
-                  Rs.
+                  {currencySymbol}
                 </span>
                 <input
                   type="number"
@@ -967,7 +968,7 @@ const EditProductPage = () => {
               </label>
               <div className="relative">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-admin-slate-500 dark:text-admin-slate-400">
-                  Rs.
+                  {currencySymbol}
                 </span>
                 <input
                   type="number"
@@ -996,7 +997,7 @@ const EditProductPage = () => {
                     className="w-full appearance-none rounded-lg border border-admin-slate-200 dark:border-admin-slate-700 bg-white dark:bg-admin-slate-800 py-2.5 pl-4 pr-10 text-sm font-medium text-admin-slate-900 dark:text-admin-slate-100 shadow-sm hover:border-admin-ucla-500 focus:border-admin-ucla-500 focus:outline-none focus:ring-1 focus:ring-admin-ucla-500"
                   >
                     <option value="percentage">Percentage (%)</option>
-                    <option value="amount">Fixed Amount (Rs.)</option>
+                    <option value="amount">Fixed Amount ({currencySymbol})</option>
                   </select>
                   <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
                     <svg className="h-5 w-5 text-admin-slate-400 dark:text-admin-slate-500" viewBox="0 0 20 20" fill="currentColor">
@@ -1011,7 +1012,7 @@ const EditProductPage = () => {
                 </label>
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-admin-slate-500 dark:text-admin-slate-400">
-                    {formData.discountType === 'percentage' ? '%' : 'Rs.'}
+                    {formData.discountType === 'percentage' ? '%' : currencySymbol}
                   </span>
                   <input
                     type="number"

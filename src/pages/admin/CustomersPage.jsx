@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { useLoading } from '../../contexts/LoadingContext';
+import { currencySymbol } from '../../config/brand';
 
 const CustomerRow = ({ customer, isSelected, onSelect, handleStatusChange, handleBlock }) => {
   return (
@@ -37,7 +38,7 @@ const CustomerRow = ({ customer, isSelected, onSelect, handleStatusChange, handl
         <span className="text-sm text-admin-slate-900 dark:text-admin-slate-100">{customer.totalOrders || 0}</span>
       </td>
       <td className="px-6 py-4 whitespace-nowrap">
-        <span className="text-sm text-admin-slate-900 dark:text-admin-slate-100">Rs. {customer.totalSpent || 0}</span>
+        <span className="text-sm text-admin-slate-900 dark:text-admin-slate-100">{currencySymbol} {customer.totalSpent || 0}</span>
       </td>
       <td className="px-6 py-4 whitespace-nowrap">
         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${

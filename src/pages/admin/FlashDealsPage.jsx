@@ -6,6 +6,7 @@ import MediaUploadButton from '../../components/ui/MediaUploadButton';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Dialog from '@radix-ui/react-dialog';
 import { MdEdit, MdDelete, MdAdd, MdClose } from 'react-icons/md';
+import { currencySymbol } from '../../config/brand';
 
 const AdminFlashDealsPage = () => {
   const apiBaseUrl = useMemo(() => {
@@ -364,7 +365,7 @@ const AdminFlashDealsPage = () => {
                       Original Price <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <span className="absolute left-4 top-3 text-gray-500">Rs.</span>
+                      <span className="absolute left-4 top-3 text-gray-500">{currencySymbol}</span>
                       <input
                         type="number"
                         name="originalPrice"
@@ -383,7 +384,7 @@ const AdminFlashDealsPage = () => {
                       Flash Sale Price <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <span className="absolute left-4 top-3 text-green-600 font-semibold">Rs.</span>
+                      <span className="absolute left-4 top-3 text-green-600 font-semibold">{currencySymbol}</span>
                       <input
                         type="number"
                         name="flashPrice"
@@ -571,8 +572,8 @@ const AdminFlashDealsPage = () => {
                       <span className="font-bold text-primary-700 bg-primary-50 px-3 py-1 rounded-full text-xs">-{deal.discountPercentage}%</span>
                     </td>
                     <td className="px-6 py-4 text-sm">
-                      <div className="font-semibold text-primary-700">Rs. {Math.round(deal.flashPrice).toLocaleString()}</div>
-                      <div className="text-xs text-gray-400 line-through">Rs. {Math.round(deal.originalPrice).toLocaleString()}</div>
+                      <div className="font-semibold text-primary-700">{currencySymbol} {Math.round(deal.flashPrice).toLocaleString()}</div>
+                      <div className="text-xs text-gray-400 line-through">{currencySymbol} {Math.round(deal.originalPrice).toLocaleString()}</div>
                     </td>
                     <td className="px-6 py-4 text-sm">
                       <span className="px-3 py-1 bg-primary-50 text-primary-700 rounded-full text-xs font-semibold">

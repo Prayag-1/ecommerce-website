@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import api from '../services/api';
+import brand from '../config/brand';
 
 export const useContactSettings = () => {
   const [contactSettings, setContactSettings] = useState({
-    email: 'info@medicalbazzar.com.np',
-    phone: '+977 980-123-4567',
-    streetAddress: 'Kathmandu Medical College Road',
-    city: 'Kathmandu',
-    province: 'Bagmati Province',
+    email: brand.contact.email,
+    phone: brand.contact.phone,
+    streetAddress: brand.contact.address?.street || '',
+    city: brand.contact.address?.city || '',
+    province: brand.contact.address?.province || '',
     weekdaysHours: '9:00 AM - 5:00 PM',
     weekendsHours: 'Closed'
   });

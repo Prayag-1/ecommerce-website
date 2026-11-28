@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const brand = require('../config/brand');
 
 // Sub-order schema to support per-vendor order processing
 const SubOrderSchema = new mongoose.Schema(
@@ -207,7 +208,7 @@ OrderSchema.pre('save', async function(next) {
     
     // Create the order number with prefix and date
     const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '');
-    this.orderNumber = `MB${dateStr}${randomId}`;
+    this.orderNumber = `${brand.orderNumberPrefix}${dateStr}${randomId}`;
     
     next();
   } catch (error) {

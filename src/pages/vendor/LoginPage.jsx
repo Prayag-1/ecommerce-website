@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import brand from '../../config/brand';
 
 const VendorLoginPage = () => {
   const navigate = useNavigate();
@@ -95,8 +96,8 @@ const VendorLoginPage = () => {
           <div>
             <p className="font-medium">Your account is currently inactive.</p>
             <p className="mt-1 text-sm">Please contact our support team at{' '}
-              <a href="mailto:support@medicalbazzar.com" className="text-primary-600 hover:text-primary-500">
-                support@medicalbazzar.com
+              <a href={`mailto:${brand.contact.supportEmail}`} className="text-primary-600 hover:text-primary-500">
+                {brand.contact.supportEmail}
               </a>
               {' '}for assistance.
             </p>
@@ -127,7 +128,7 @@ const VendorLoginPage = () => {
         <p className="mt-2 text-center text-sm text-gray-600">
           {adminLoginMode 
             ? 'Access vendor dashboard with admin privileges' 
-            : 'Access your Surgical Mart Nepal vendor dashboard'
+            : `Access your ${brand.name} vendor dashboard`
           }
         </p>
         {adminLoginMode && (
@@ -257,9 +258,9 @@ const VendorLoginPage = () => {
 
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
-                Contact Surgical Mart Nepal support at{' '}
-                <a href="mailto:support@medicalbazzar.com" className="font-medium text-primary-600 hover:text-primary-500">
-                  support@medicalbazzar.com
+                Contact {brand.name} support at{' '}
+                <a href={`mailto:${brand.contact.supportEmail}`} className="font-medium text-primary-600 hover:text-primary-500">
+                  {brand.contact.supportEmail}
                 </a>
               </p>
             </div>

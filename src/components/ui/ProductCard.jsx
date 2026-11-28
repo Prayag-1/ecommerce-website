@@ -21,6 +21,7 @@ import {
   ShoppingBag,
   Zap
 } from 'lucide-react';
+import { currencySymbol } from '../../config/brand';
 
 // The null check lives in this wrapper so the hooks in ProductCardContent
 // always run in the same order (React rules of hooks)
@@ -396,11 +397,11 @@ const ProductCardContent = ({ product, className }) => {
             <div className="mt-auto">
               <div className="flex items-baseline gap-2 mb-3">
                 <span className="text-lg font-bold text-gray-900">
-                  Rs.{formatPrice(displayPrice)}
+                  {currencySymbol} {formatPrice(displayPrice)}
                 </span>
                 {hasDiscountBadge && discountPercentage > 0 && (
                   <span className="text-sm text-gray-500 line-through">
-                    Rs.{formatPrice(product.regularPrice || product.price)}
+                    {currencySymbol} {formatPrice(product.regularPrice || product.price)}
                   </span>
                 )}
               </div>
@@ -465,11 +466,11 @@ const ProductCardContent = ({ product, className }) => {
               <span className="text-gray-600">Price:</span>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-primary-600">
-                  Rs.{formatPrice(displayPrice)}
+                  {currencySymbol} {formatPrice(displayPrice)}
                 </span>
                 {hasDiscountBadge && discountPercentage > 0 && (
                   <span className="text-xs text-gray-500 line-through">
-                    Rs.{formatPrice(product.regularPrice || product.price)}
+                    {currencySymbol} {formatPrice(product.regularPrice || product.price)}
                   </span>
                 )}
               </div>

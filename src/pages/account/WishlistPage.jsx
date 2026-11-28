@@ -42,6 +42,7 @@ import {
   List,
   ExternalLink
 } from 'lucide-react';
+import { currencySymbol } from '../../config/brand';
 
 const WishlistPage = () => {
   const { currentUser } = useAuth();
@@ -268,11 +269,11 @@ const WishlistPage = () => {
               {/* Price */}
               <div className="flex items-center gap-2">
                 <span className="text-base sm:text-lg font-bold text-gray-900">
-                  Rs. {formatPrice(effectivePrice)}
+                  {currencySymbol} {formatPrice(effectivePrice)}
                 </span>
                 {hasDiscountedPrice(item) && originalPrice > effectivePrice && (
                   <span className="text-sm text-gray-500 line-through">
-                    Rs. {formatPrice(originalPrice)}
+                    {currencySymbol} {formatPrice(originalPrice)}
                   </span>
                 )}
               </div>
@@ -419,11 +420,11 @@ const WishlistPage = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-base font-bold text-gray-900">
-                  Rs. {formatPrice(effectivePrice)}
+                  {currencySymbol} {formatPrice(effectivePrice)}
                 </span>
                 {hasDiscountedPrice(item) && originalPrice > effectivePrice && (
                   <span className="text-sm text-gray-500 line-through">
-                    Rs. {formatPrice(originalPrice)}
+                    {currencySymbol} {formatPrice(originalPrice)}
                   </span>
                 )}
               </div>

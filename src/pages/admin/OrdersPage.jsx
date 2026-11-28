@@ -279,7 +279,7 @@ const OrdersPage = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-medium text-admin-slate-900 dark:text-admin-slate-100">
-                        Rs. {order.total.toLocaleString()}
+                        {currencySymbol} {order.total.toLocaleString()}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
@@ -333,6 +333,7 @@ const OrdersPage = () => {
 };
 
 import AdminLayout from '../../components/layout/AdminLayout';
+import { currencySymbol } from '../../config/brand';
 
 const OrdersPageWithLayout = () => (
   <AdminLayout activeLink="orders">

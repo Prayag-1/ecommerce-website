@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import api from '../../services/api';
 import { toast } from 'react-hot-toast';
 import { useLoading } from '../../contexts/LoadingContext';
+import { currencySymbol } from '../../config/brand';
 
 const VendorDetailsPage = () => {
   const { vendorId } = useParams();
@@ -463,7 +464,7 @@ const VendorDetailsPage = () => {
                           <div className="text-sm text-gray-900">{product.category}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">Rs.{product.price.toLocaleString()}</div>
+                          <div className="text-sm text-gray-900">{currencySymbol} {product.price.toLocaleString()}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           {product.stock}

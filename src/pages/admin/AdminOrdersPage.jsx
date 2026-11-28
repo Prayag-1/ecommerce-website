@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useOrder } from "../../hooks/useOrder";
 import AdminLayout from "../../components/layout/AdminLayout";
 import LoadingSpinner from "../../components/ui/LoadingSpinner";
+import { currencySymbol } from '../../config/brand';
 
 const Notification = ({ message, type, onClose }) => {
   if (!message) return null;
@@ -571,7 +572,7 @@ const AdminOrdersPage = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-medium text-admin-slate-900 dark:text-admin-slate-100">
-                        Rs. {order.total.toLocaleString()}
+                        {currencySymbol} {order.total.toLocaleString()}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">

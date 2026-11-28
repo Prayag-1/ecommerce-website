@@ -3,6 +3,7 @@ import { useCart } from "../../contexts/CartContext";
 import { useCreateOrder } from "../../hooks/queries/useOrderQueries";
 import fonepayQR from "../../assets/fonepay-qr.jpeg";
 import { toast } from "react-hot-toast";
+import { currencySymbol } from '../../config/brand';
 
 // Payment method validation schema
 const PAYMENT_METHODS = {
@@ -223,7 +224,7 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
                           Scan this QR code to pay via Fonepay
                         </p>
                         <p className="text-xs text-gray-500">
-                          Amount: Rs. {formatPrice(orderSummary?.total || 0)}
+                          Amount: {currencySymbol} {formatPrice(orderSummary?.total || 0)}
                         </p>
                       </div>
                     </div>
@@ -357,15 +358,15 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
               <div className="space-y-2">
                 <div className="flex justify-between text-sm text-gray-600">
                   <span>Subtotal</span>
-                  <span>Rs. {formatPrice(orderSummary.subtotal)}</span>
+                  <span>{currencySymbol} {formatPrice(orderSummary.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-sm text-gray-600">
                   <span>Shipping</span>
-                  <span>Rs. {formatPrice(orderSummary.shipping)}</span>
+                  <span>{currencySymbol} {formatPrice(orderSummary.shipping)}</span>
                 </div>
                 <div className="flex justify-between text-base font-medium text-gray-900 pt-2 border-t">
                   <span>Total</span>
-                  <span>Rs. {formatPrice(orderSummary.total)}</span>
+                  <span>{currencySymbol} {formatPrice(orderSummary.total)}</span>
                 </div>
               </div>
             </div>

@@ -1,3 +1,4 @@
+const brand = require('../config/brand');
 const axios = require('axios');
 
 // Helper function to get the correct client URL
@@ -22,7 +23,7 @@ const getClientUrl = () => {
       return process.env.PRODUCTION_URL;
     }
     // Default production URL
-    return 'https://medicalbazarnepal.com';
+    return brand.url || 'http://localhost:3000';
   } else {
     // In development, default to localhost with port 3000 (React/Vite default)
     return 'http://localhost:3000';
@@ -42,7 +43,7 @@ const brevoApi = axios.create({
 const sendEmail = async ({ to, subject, html }) => {
   const emailData = {
     sender: {
-      name: process.env.EMAIL_FROM_NAME || 'Surgical Mart Nepal',
+      name: process.env.EMAIL_FROM_NAME || brand.name,
       email: process.env.EMAIL_FROM
     },
     to: [{ email: to }],
@@ -63,20 +64,20 @@ const sendEmail = async ({ to, subject, html }) => {
 const sendVerificationOTP = async (email, otp) => {
   const emailData = {
     sender: {
-      name: process.env.EMAIL_FROM_NAME || 'Surgical Mart Nepal',
+      name: process.env.EMAIL_FROM_NAME || brand.name,
       email: process.env.EMAIL_FROM
     },
     to: [{ email: email }],
-    subject: 'Email Verification OTP - Surgical Mart Nepal',
+    subject: `Email Verification OTP - ${brand.name}`,
     htmlContent: `
       <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
         <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="color: #f97316;">Welcome to Surgical Mart Nepal!</h1>
+          <h1 style="color: #f97316;">Welcome to ${brand.name}!</h1>
         </div>
         <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
           <h2 style="color: #333; margin-bottom: 20px;">Verify Your Email Address</h2>
           <p style="color: #666; line-height: 1.6;">
-            Thank you for registering with Surgical Mart Nepal. To complete your registration and access our medical supplies platform, please use the following OTP code:
+            Thank you for registering with ${brand.name}. To complete your registration and access our medical supplies platform, please use the following OTP code:
           </p>
           <div style="text-align: center; margin: 30px 0;">
             <div style="background: #f8f8f8; padding: 20px; border-radius: 8px; display: inline-block;">
@@ -84,11 +85,11 @@ const sendVerificationOTP = async (email, otp) => {
             </div>
           </div>
           <p style="color: #666; line-height: 1.6;">
-            This OTP will expire in 10 minutes. If you did not create an account with Surgical Mart Nepal, please ignore this email.
+            This OTP will expire in 10 minutes. If you did not create an account with ${brand.name}, please ignore this email.
           </p>
         </div>
         <div style="text-align: center; margin-top: 20px; color: #888; font-size: 12px;">
-          <p>&copy; ${new Date().getFullYear()} Surgical Mart Nepal. All rights reserved.</p>
+          <p>&copy; ${new Date().getFullYear()} ${brand.name}. All rights reserved.</p>
         </div>
       </div>
     `
@@ -109,15 +110,15 @@ const sendPasswordResetEmail = async (email, resetToken) => {
 
   const emailData = {
     sender: {
-      name: process.env.EMAIL_FROM_NAME || 'Surgical Mart Nepal',
+      name: process.env.EMAIL_FROM_NAME || brand.name,
       email: process.env.EMAIL_FROM
     },
     to: [{ email: email }],
-    subject: 'Password Reset Request - Surgical Mart Nepal',
+    subject: `Password Reset Request - ${brand.name}`,
     htmlContent: `
       <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
         <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="color: #f97316;">Surgical Mart Nepal Password Reset</h1>
+          <h1 style="color: #f97316;">${brand.name} Password Reset</h1>
         </div>
         <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
           <h2 style="color: #333; margin-bottom: 20px;">Reset Your Password</h2>
@@ -139,7 +140,7 @@ const sendPasswordResetEmail = async (email, resetToken) => {
           </div>
         </div>
         <div style="text-align: center; margin-top: 20px; color: #888; font-size: 12px;">
-          <p>&copy; ${new Date().getFullYear()} Surgical Mart Nepal. All rights reserved.</p>
+          <p>&copy; ${new Date().getFullYear()} ${brand.name}. All rights reserved.</p>
         </div>
       </div>
     `
@@ -160,11 +161,11 @@ const sendVendorPasswordResetEmail = async (email, resetToken) => {
 
   const emailData = {
     sender: {
-      name: process.env.EMAIL_FROM_NAME || 'Surgical Mart Nepal',
+      name: process.env.EMAIL_FROM_NAME || brand.name,
       email: process.env.EMAIL_FROM
     },
     to: [{ email: email }],
-    subject: 'Vendor Password Reset Request - Surgical Mart Nepal',
+    subject: `Vendor Password Reset Request - ${brand.name}`,
     htmlContent: `
       <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
         <div style="text-align: center; margin-bottom: 20px;">
@@ -190,7 +191,7 @@ const sendVendorPasswordResetEmail = async (email, resetToken) => {
           </div>
         </div>
         <div style="text-align: center; margin-top: 20px; color: #888; font-size: 12px;">
-          <p>&copy; ${new Date().getFullYear()} Surgical Mart Nepal. All rights reserved.</p>
+          <p>&copy; ${new Date().getFullYear()} ${brand.name}. All rights reserved.</p>
         </div>
       </div>
     `
@@ -213,15 +214,15 @@ const sendOrderNotificationToAdmins = async (order, adminEmails) => {
       <tr style="border-bottom: 1px solid #eee;">
         <td style="padding: 10px; text-align: left;">${item.product.name}</td>
         <td style="padding: 10px; text-align: center;">${item.quantity}</td>
-        <td style="padding: 10px; text-align: right;">Rs. ${item.price.toFixed(2)}</td>
-        <td style="padding: 10px; text-align: right;">Rs. ${(item.price * item.quantity).toFixed(2)}</td>
+        <td style="padding: 10px; text-align: right;">${brand.currencySymbol} ${item.price.toFixed(2)}</td>
+        <td style="padding: 10px; text-align: right;">${brand.currencySymbol} ${(item.price * item.quantity).toFixed(2)}</td>
       </tr>
     `).join('');
   };
 
   const emailData = {
     sender: {
-      name: process.env.EMAIL_FROM_NAME || 'Surgical Mart Nepal',
+      name: process.env.EMAIL_FROM_NAME || brand.name,
       email: process.env.EMAIL_FROM
     },
     to: adminEmails.map(email => ({ email })),
@@ -229,7 +230,7 @@ const sendOrderNotificationToAdmins = async (order, adminEmails) => {
     htmlContent: `
       <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
         <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="color: #f97316;">New Order Alert - Surgical Mart Nepal</h1>
+          <h1 style="color: #f97316;">New Order Alert - ${brand.name}</h1>
         </div>
         
         <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
@@ -278,15 +279,15 @@ const sendOrderNotificationToAdmins = async (order, adminEmails) => {
           <div style="background: #f8f8f8; padding: 15px; border-radius: 5px;">
             <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
               <span>Subtotal:</span>
-              <span>Rs. ${order.subtotal.toFixed(2)}</span>
+              <span>${brand.currencySymbol} ${order.subtotal.toFixed(2)}</span>
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
               <span>Shipping:</span>
-              <span>Rs. ${order.shipping.toFixed(2)}</span>
+              <span>${brand.currencySymbol} ${order.shipping.toFixed(2)}</span>
             </div>
             <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; border-top: 2px solid #f97316; padding-top: 10px; margin-top: 10px;">
               <span>Total:</span>
-              <span style="color: #f97316;">Rs. ${order.total.toFixed(2)}</span>
+              <span style="color: #f97316;">${brand.currencySymbol} ${order.total.toFixed(2)}</span>
             </div>
           </div>
 
@@ -307,7 +308,7 @@ const sendOrderNotificationToAdmins = async (order, adminEmails) => {
         </div>
         
         <div style="text-align: center; margin-top: 20px; color: #888; font-size: 12px;">
-          <p>&copy; ${new Date().getFullYear()} Surgical Mart Nepal. All rights reserved.</p>
+          <p>&copy; ${new Date().getFullYear()} ${brand.name}. All rights reserved.</p>
         </div>
       </div>
     `
@@ -385,9 +386,9 @@ const sendOrderConfirmationToCustomer = async (order, userEmail) => {
               </div>
             </div>
           </td>
-          <td style="padding: 12px; text-align: center;">Rs. ${item.price ? item.price.toLocaleString() : '0'}</td>
+          <td style="padding: 12px; text-align: center;">${brand.currencySymbol} ${item.price ? item.price.toLocaleString() : '0'}</td>
           <td style="padding: 12px; text-align: center;">${item.quantity || 0}</td>
-          <td style="padding: 12px; text-align: right;">Rs. ${((item.price || 0) * (item.quantity || 0)).toLocaleString()}</td>
+          <td style="padding: 12px; text-align: right;">${brand.currencySymbol} ${((item.price || 0) * (item.quantity || 0)).toLocaleString()}</td>
         </tr>
       `;
     }).join('');
@@ -415,11 +416,11 @@ const sendOrderConfirmationToCustomer = async (order, userEmail) => {
 
   const emailData = {
     sender: {
-      name: process.env.EMAIL_FROM_NAME || 'Surgical Mart Nepal',
+      name: process.env.EMAIL_FROM_NAME || brand.name,
       email: process.env.EMAIL_FROM
     },
     to: [{ email: userEmail }],
-    subject: `Order Confirmation - ${order.orderNumber} - Surgical Mart Nepal`,
+    subject: `Order Confirmation - ${order.orderNumber} - ${brand.name}`,
     htmlContent: `
       <!DOCTYPE html>
       <html>
@@ -616,13 +617,13 @@ const sendOrderConfirmationToCustomer = async (order, userEmail) => {
               <div style="display: flex; align-items: center; flex: 1; min-width: 200px;">
                 <img 
                   src="${getClientUrl()}/uploads/logo-orange.png" 
-                  alt="Surgical Mart Logo" 
+                  alt="${brand.name} logo" 
                   style="height: 50px; width: 50px; margin-right: 15px; object-fit: contain;"
                   onerror="this.style.display='none';"
                 />
                 <div style="text-align: left;">
                   <div style="font-size: 28px; font-weight: bold; color: #1f2937; margin-bottom: 4px;">
-                    Surgical Mart
+                    ${brand.logoText.primary}
                   </div>
                   <div style="font-size: 14px; color: #f97316; font-weight: 600;">
                     Nepal
@@ -704,15 +705,15 @@ const sendOrderConfirmationToCustomer = async (order, userEmail) => {
                 <tfoot>
                   <tr class="email-total-row">
                     <td colspan="3" style="text-align: right; font-weight: 600;">Subtotal:</td>
-                    <td style="text-align: right; font-weight: 600;">Rs. ${order.subtotal ? order.subtotal.toLocaleString() : '0'}</td>
+                    <td style="text-align: right; font-weight: 600;">${brand.currencySymbol} ${order.subtotal ? order.subtotal.toLocaleString() : '0'}</td>
                   </tr>
                   <tr class="email-total-row">
                     <td colspan="3" style="text-align: right; font-weight: 600;">Shipping:</td>
-                    <td style="text-align: right; font-weight: 600;">Rs. ${order.shipping ? order.shipping.toLocaleString() : '0'}</td>
+                    <td style="text-align: right; font-weight: 600;">${brand.currencySymbol} ${order.shipping ? order.shipping.toLocaleString() : '0'}</td>
                   </tr>
                   <tr class="email-total-final">
                     <td colspan="3" style="text-align: right; font-weight: 700;">Total:</td>
-                    <td style="text-align: right; font-weight: 700;">Rs. ${order.total ? order.total.toLocaleString() : '0'}</td>
+                    <td style="text-align: right; font-weight: 700;">${brand.currencySymbol} ${order.total ? order.total.toLocaleString() : '0'}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -839,9 +840,9 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
               </div>
               ${attributes}
             </td>
-            <td style="padding: 12px; text-align: center;">Rs. ${item.price ? item.price.toLocaleString() : '0'}</td>
+            <td style="padding: 12px; text-align: center;">${brand.currencySymbol} ${item.price ? item.price.toLocaleString() : '0'}</td>
             <td style="padding: 12px; text-align: center;">${item.quantity || 0}</td>
-            <td style="padding: 12px; text-align: right;">Rs. ${((item.price || 0) * (item.quantity || 0)).toLocaleString()}</td>
+            <td style="padding: 12px; text-align: right;">${brand.currencySymbol} ${((item.price || 0) * (item.quantity || 0)).toLocaleString()}</td>
           </tr>
         `;
       }).join('');
@@ -849,7 +850,7 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
 
     const emailData = {
       sender: {
-        name: process.env.EMAIL_FROM_NAME || 'Surgical Mart Nepal',
+        name: process.env.EMAIL_FROM_NAME || brand.name,
         email: process.env.EMAIL_FROM
       },
       to: [{ email: vendor.email }],
@@ -857,7 +858,7 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
       htmlContent: `
         <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
           <div style="text-align: center; margin-bottom: 20px;">
-            <h1 style="color: #f97316;">New Order Alert - Surgical Mart Nepal</h1>
+            <h1 style="color: #f97316;">New Order Alert - ${brand.name}</h1>
           </div>
           
           <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
@@ -900,7 +901,7 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
             <div style="background: #f8f8f8; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
               <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; border-top: 2px solid #f97316; padding-top: 10px; margin-top: 10px;">
                 <span>Your Products Total:</span>
-                <span style="color: #f97316;">Rs. ${totalValue.toFixed(2)}</span>
+                <span style="color: #f97316;">${brand.currencySymbol} ${totalValue.toFixed(2)}</span>
               </div>
             </div>
 
@@ -927,7 +928,7 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
           </div>
           
           <div style="text-align: center; margin-top: 20px; color: #888; font-size: 12px;">
-            <p>&copy; ${new Date().getFullYear()} Surgical Mart Nepal. All rights reserved.</p>
+            <p>&copy; ${new Date().getFullYear()} ${brand.name}. All rights reserved.</p>
           </div>
         </div>
       `

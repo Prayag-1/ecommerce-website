@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import vendorApi from '../../services/vendorApi';
 import { toast } from 'react-hot-toast';
 import { Link } from 'react-router-dom';
+import { currencySymbol } from '../../config/brand';
 
 const StatCard = ({ title, value, icon, trend }) => (
   <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
@@ -158,7 +159,7 @@ const VendorDashboard = () => {
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    Rs.{order.total.toLocaleString()}
+                    {currencySymbol} {order.total.toLocaleString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <Link

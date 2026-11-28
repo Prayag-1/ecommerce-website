@@ -5,6 +5,7 @@ import HighlightedText from '../components/ui/HighlightedText';
 import SearchFilters from '../components/ui/SearchFilters';
 import SearchSorting from '../components/ui/SearchSorting';
 import RelatedSearches from '../components/ui/RelatedSearches';
+import { currencySymbol } from '../config/brand';
 
 const SearchPage = () => {
   const { 
@@ -242,7 +243,7 @@ const SearchPage = () => {
                         
                         {result.price && (
                           <div className="mt-2 font-semibold text-primary-600">
-                            Rs. {result.price.toFixed(2)}
+                            {currencySymbol} {result.price.toFixed(2)}
                           </div>
                         )}
                         

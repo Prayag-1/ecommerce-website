@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
 import api from '../../../services/api';
+import brand from '../../../config/brand';
 
 const ContactSettingsPage = () => {
   const [loading, setLoading] = useState(false);
@@ -98,7 +99,7 @@ const ContactSettingsPage = () => {
                   value={contactData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
                   className="block w-full rounded-md border-admin-slate-300 shadow-sm focus:border-admin-ucla-500 focus:ring-admin-ucla-500 sm:text-sm dark:bg-admin-slate-700 dark:border-admin-slate-600 dark:text-admin-slate-100 py-3 px-4"
-                  placeholder="info@medicalbazzar.com.np"
+                  placeholder={brand.contact.email}
                 />
               </div>
 
@@ -112,7 +113,7 @@ const ContactSettingsPage = () => {
                   value={contactData.phone}
                   onChange={(e) => handleInputChange('phone', e.target.value)}
                   className="block w-full rounded-md border-admin-slate-300 shadow-sm focus:border-admin-ucla-500 focus:ring-admin-ucla-500 sm:text-sm dark:bg-admin-slate-700 dark:border-admin-slate-600 dark:text-admin-slate-100 py-3 px-4"
-                  placeholder="+977 980-123-4567"
+                  placeholder={brand.contact.phone}
                 />
               </div>
             </div>

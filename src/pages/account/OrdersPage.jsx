@@ -33,6 +33,7 @@ import {
   Search,
   ArrowRight
 } from 'lucide-react';
+import { currencySymbol } from '../../config/brand';
 
 // Skeleton loading component for orders table
 const OrdersSkeleton = () => {
@@ -206,7 +207,7 @@ const OrdersContent = () => {
 
   // Helper to format currency
   const formatCurrency = (amount) => {
-    return `Rs. ${amount.toLocaleString()}`;
+    return `${currencySymbol} ${amount.toLocaleString()}`;
   };
 
   // Helper to capitalize status

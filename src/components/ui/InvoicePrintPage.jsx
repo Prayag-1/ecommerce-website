@@ -1,5 +1,6 @@
 import React from 'react';
 import { getImageUrl } from '../../lib/utils';
+import brand, { currencySymbol } from '../../config/brand';
 
 const InvoicePrintPage = ({ order }) => {
   if (!order) return null;
@@ -231,7 +232,7 @@ const InvoicePrintPage = ({ order }) => {
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <img 
               src="/uploads/logo-orange.png" 
-              alt="Surgical Mart Logo" 
+              alt={`${brand.name} logo`} 
               style={{ 
                 height: '50px', 
                 width: '50px',
@@ -244,7 +245,7 @@ const InvoicePrintPage = ({ order }) => {
             />
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontSize: '28px', fontWeight: 'bold', color: '#1f2937', marginBottom: '4px' }}>
-                Surgical Mart
+                {brand.logoText.primary}
               </div>
               <div style={{ fontSize: '14px', color: '#f97316', fontWeight: '600' }}>
                 Nepal
@@ -355,24 +356,24 @@ const InvoicePrintPage = ({ order }) => {
                       </div>
                     </div>
                   </td>
-                  <td style={{ textAlign: 'center' }}>Rs. {item.price}</td>
+                  <td style={{ textAlign: 'center' }}>{currencySymbol} {item.price}</td>
                   <td style={{ textAlign: 'center' }}>{item.quantity}</td>
-                  <td style={{ textAlign: 'right' }}>Rs. {(item.price * item.quantity).toLocaleString()}</td>
+                  <td style={{ textAlign: 'right' }}>{currencySymbol} {(item.price * item.quantity).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr className="invoice-total-row">
                 <td colSpan="3" style={{ textAlign: 'right', fontWeight: '600' }}>Subtotal:</td>
-                <td style={{ textAlign: 'right', fontWeight: '600' }}>Rs. {order.subtotal.toLocaleString()}</td>
+                <td style={{ textAlign: 'right', fontWeight: '600' }}>{currencySymbol} {order.subtotal.toLocaleString()}</td>
               </tr>
               <tr className="invoice-total-row">
                 <td colSpan="3" style={{ textAlign: 'right', fontWeight: '600' }}>Shipping:</td>
-                <td style={{ textAlign: 'right', fontWeight: '600' }}>Rs. {order.shipping.toLocaleString()}</td>
+                <td style={{ textAlign: 'right', fontWeight: '600' }}>{currencySymbol} {order.shipping.toLocaleString()}</td>
               </tr>
               <tr className="invoice-total-final">
                 <td colSpan="3" style={{ textAlign: 'right', fontWeight: '700' }}>Total:</td>
-                <td style={{ textAlign: 'right', fontWeight: '700' }}>Rs. {order.total.toLocaleString()}</td>
+                <td style={{ textAlign: 'right', fontWeight: '700' }}>{currencySymbol} {order.total.toLocaleString()}</td>
               </tr>
             </tfoot>
           </table>

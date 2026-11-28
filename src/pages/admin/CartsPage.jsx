@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import { useLoading } from '../../contexts/LoadingContext';
+import { currencySymbol } from '../../config/brand';
 
 const CartsPage = () => {
   const { isLoading, startLoading, stopLoading } = useLoading();
@@ -163,7 +164,7 @@ const CartsPage = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-admin-slate-900 dark:text-admin-slate-100">
-                      Rs. {formatPrice(getCartTotal(cart))}
+                      {currencySymbol} {formatPrice(getCartTotal(cart))}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-admin-slate-900 dark:text-admin-slate-100">
                       {formatDate(cart.updatedAt)}
@@ -312,10 +313,10 @@ const CartsPage = () => {
                                   </div>
                                   <div className="text-right">
                                     <p className="text-sm font-medium text-admin-slate-900 dark:text-admin-slate-100">
-                                      Rs. {formatPrice(((item.product?.specialOfferPrice || item.product?.regularPrice || 0) * item.quantity))}
+                                      {currencySymbol} {formatPrice(((item.product?.specialOfferPrice || item.product?.regularPrice || 0) * item.quantity))}
                                     </p>
                                     <p className="text-xs text-admin-slate-500 dark:text-admin-slate-400">
-                                      {item.quantity} × Rs. {formatPrice(item.product?.specialOfferPrice || item.product?.regularPrice || 0)}
+                                      {item.quantity} × {currencySymbol} {formatPrice(item.product?.specialOfferPrice || item.product?.regularPrice || 0)}
                                     </p>
                                   </div>
                                 </div>
@@ -328,7 +329,7 @@ const CartsPage = () => {
                         <div className="flex justify-between items-center">
                           <span className="font-medium text-admin-slate-900 dark:text-admin-slate-100">Total</span>
                           <span className="font-medium text-admin-slate-900 dark:text-admin-slate-100">
-                            Rs. {formatPrice(getCartTotal(selectedCart))}
+                            {currencySymbol} {formatPrice(getCartTotal(selectedCart))}
                           </span>
                         </div>
                       </div>

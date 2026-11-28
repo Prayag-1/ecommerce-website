@@ -1,5 +1,6 @@
 import React from 'react';
 import { getImageUrl } from '../../lib/utils';
+import brand from '../../config/brand';
 
 const VendorEmailInvoice = ({ order, vendorId, vendorInfo }) => {
   if (!order) return null;
@@ -231,7 +232,7 @@ const VendorEmailInvoice = ({ order, vendorId, vendorInfo }) => {
           <div style={{ display: 'flex', alignItems: 'center', flex: '1', minWidth: '200px' }}>
             <img 
               src="/uploads/logo-orange.png" 
-              alt="Surgical Mart Logo" 
+              alt={`${brand.name} logo`} 
               style={{ 
                 height: '50px', 
                 width: '50px',
@@ -244,7 +245,7 @@ const VendorEmailInvoice = ({ order, vendorId, vendorInfo }) => {
             />
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontSize: '28px', fontWeight: 'bold', color: '#1f2937', marginBottom: '4px' }}>
-                Surgical Mart
+                {brand.logoText.primary}
               </div>
               <div style={{ fontSize: '14px', color: '#f97316', fontWeight: '600' }}>
                 Nepal

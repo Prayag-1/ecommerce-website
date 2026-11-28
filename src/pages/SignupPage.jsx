@@ -6,7 +6,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Root as Card, Content as CardContent, Title as CardTitle } from '../components/ui/card';
 import { Separator } from '../components/ui/separator';
-import logoMain from "../assets/logo-main.png";
+import brand from '../config/brand';
 
 const SignupPage = () => {
   // Scroll to top when component mounts
@@ -87,7 +87,7 @@ const SignupPage = () => {
               Create an Account
             </h1>
             <p className="mt-2 text-gray-600 text-sm">
-              Join Surgical Mart Nepal and get access to quality medical supplies
+              Join {brand.name} and get access to quality medical supplies
             </p>
           </div>
 
@@ -235,13 +235,13 @@ const SignupPage = () => {
           <div className="mb-6">
             <div className="mb-6">
               <img 
-                src={logoMain} 
-                alt="Surgical Mart Nepal Logo" 
+                src={brand.logo.light} 
+                alt={`${brand.name} logo`} 
                 className="h-32 mx-auto mb-4 object-contain brightness-0 invert"
               />
             </div>
             <h2 className="text-2xl font-bold mb-3">
-              Surgical Mart Nepal
+              {brand.name}
             </h2>
             <p className="text-base text-primary-100 leading-relaxed">
               Your trusted source for quality medical supplies and equipment.

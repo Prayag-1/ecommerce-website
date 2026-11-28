@@ -6,6 +6,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Legend, PieChart, Pie, Cell, LineChart, Line
 } from 'recharts';
+import { currencySymbol } from '../../config/brand';
 
 // Sample data - Replace with real API data
 const monthlyData = [
@@ -78,7 +79,7 @@ const AdminDashboard = () => {
     loadDashboardData();
   }, []);
 
-  const formatCurrency = (value) => `Rs.${value.toLocaleString()}`;
+  const formatCurrency = (value) => `${currencySymbol} ${value.toLocaleString()}`;
 
   const getPerformanceStatus = (value) => {
     if (value >= 10) return { label: 'Excellent', color: 'text-green-500' };
@@ -175,13 +176,13 @@ const AdminDashboard = () => {
               <p className="text-sm font-medium text-admin-slate-600 dark:text-admin-slate-400">Highest Month</p>
               <p className="mt-2 flex items-baseline gap-x-2">
                 <span className="text-lg font-semibold text-admin-slate-900 dark:text-admin-slate-100">March</span>
-                <span className="text-sm text-admin-slate-500">Rs.9,800</span>
+                <span className="text-sm text-admin-slate-500">{currencySymbol} 9,800</span>
               </p>
             </div>
             <div>
               <p className="text-sm font-medium text-admin-slate-600 dark:text-admin-slate-400">Projected Q2</p>
               <p className="mt-2 flex items-baseline gap-x-2">
-                <span className="text-lg font-semibold text-admin-slate-900 dark:text-admin-slate-100">Rs.32,400</span>
+                <span className="text-lg font-semibold text-admin-slate-900 dark:text-admin-slate-100">{currencySymbol} 32,400</span>
                 <span className="text-sm text-blue-500">↑ 8.4%</span>
               </p>
             </div>
@@ -320,7 +321,7 @@ const AdminDashboard = () => {
               <div>
                 <p className="text-sm font-medium text-admin-slate-600 dark:text-admin-slate-400">Average Value</p>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <p className="text-2xl font-semibold text-admin-slate-900 dark:text-admin-slate-100">Rs.785</p>
+                  <p className="text-2xl font-semibold text-admin-slate-900 dark:text-admin-slate-100">{currencySymbol} 785</p>
                   <span className="text-sm font-medium text-red-500">↓ 3%</span>
                 </div>
               </div>

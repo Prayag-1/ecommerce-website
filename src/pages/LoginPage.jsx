@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import brand from '../config/brand';
 
 const LoginPage = () => {
   // Scroll to top when component mounts
@@ -107,7 +108,7 @@ const LoginPage = () => {
       <div className="max-w-md w-full mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-mobile-h1 md:text-3xl lg:text-4xl font-bold font-heading text-gray-900">Welcome Back</h1>
-          <p className="mt-3 text-gray-600 text-sm md:text-base">Sign in to access your Surgical Mart Nepal account</p>
+          <p className="mt-3 text-gray-600 text-sm md:text-base">Sign in to access your {brand.name} account</p>
         </div>
         
         <div className="bg-white py-8 px-4 shadow-mobile rounded-lg sm:px-10">

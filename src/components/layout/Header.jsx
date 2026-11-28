@@ -15,7 +15,6 @@ import * as Collapsible from "@radix-ui/react-collapsible";
 import * as Separator from "@radix-ui/react-separator";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import * as Avatar from "@radix-ui/react-avatar";
-import SMLogo from "../../assets/SMlogo-336.jpg";
 
 
 import { 
@@ -36,6 +35,7 @@ import {
 } from "react-icons/md";
 import { AiOutlineShoppingCart } from "react-icons/ai";
 import { Mail, Phone } from "lucide-react";
+import brand from '../../config/brand';
 
 // Add this helper function at the top of the component
 const renderCategoryWithIndentation = (category, level = 0) => {
@@ -230,8 +230,8 @@ const Header = () => {
   className="flex items-center h-full flex-shrink-0"
 >
  <img
-  src={SMLogo}
-  alt="Surgical Mart Nepal"
+  src={brand.logo.header}
+  alt={brand.name}
   className="h-20 md:h-25 lg:h-28 max-w-[260px] object-contain select-none"
 />
 

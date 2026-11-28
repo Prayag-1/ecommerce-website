@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useSearchQuery } from '../../hooks/useSearchQuery';
 import { useSearch } from '../../contexts/SearchContext';
 import HighlightedText from './HighlightedText';
+import { currencySymbol } from '../../config/brand';
 
 // Loading component for Suspense fallback
 const SearchResultsLoading = () => (
@@ -173,7 +174,7 @@ const SearchResultsContent = ({ searchQuery, onClose }) => {
                     </p>
                   )}
                   {result.price && (
-                    <p className="text-sm font-medium text-primary-600">Rs. {result.price.toFixed(2)}</p>
+                    <p className="text-sm font-medium text-primary-600">{currencySymbol} {result.price.toFixed(2)}</p>
                   )}
                   {result.tags && result.tags.length > 0 && (
                     <div className="flex flex-wrap mt-1 gap-1">

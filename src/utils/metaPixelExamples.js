@@ -12,6 +12,7 @@ import {
   trackAddToWishlist,
   formatProductData 
 } from '../utils/metaPixel';
+import { currencyCode } from '../config/brand';
 
 // Example: Newsletter Subscription Tracking
 export const trackNewsletterSignup = (email, location = '') => {
@@ -19,7 +20,7 @@ export const trackNewsletterSignup = (email, location = '') => {
     content_name: 'Newsletter Subscription',
     content_category: 'Email Marketing',
     value: 0,
-    currency: 'NPR',
+    currency: currencyCode,
     custom_data: {
       email_location: location // e.g., 'footer', 'popup', 'sidebar'
     }
@@ -38,7 +39,7 @@ export const trackUserRegistration = (userType = 'customer') => {
     content_name: `${userType}_registration`,
     status: true,
     value: 0,
-    currency: 'NPR'
+    currency: currencyCode
   });
 };
 
@@ -48,7 +49,7 @@ export const trackContactFormSubmission = (formType, inquiryType = '') => {
     content_name: 'Contact Form',
     content_category: formType, // e.g., 'General', 'Support', 'Sales'
     value: 0,
-    currency: 'NPR',
+    currency: currencyCode,
     custom_data: {
       inquiry_type: inquiryType,
       form_location: formType
@@ -83,7 +84,7 @@ export const trackProductReview = (product, rating, reviewData = {}) => {
     review_length: reviewData.review ? reviewData.review.length : 0,
     has_photo: reviewData.photos ? reviewData.photos.length > 0 : false,
     value: product.price || 0,
-    currency: 'NPR'
+    currency: currencyCode
   });
 };
 
@@ -124,7 +125,7 @@ export const trackFileDownload = (fileName, fileType, category = '') => {
     content_category: category || 'downloads',
     file_type: fileType, // 'pdf', 'jpg', 'doc', etc.
     value: 0,
-    currency: 'NPR'
+    currency: currencyCode
   });
 };
 
@@ -157,7 +158,7 @@ export const trackSubscriptionInterest = (planType, planPrice) => {
     content_name: `${planType} Plan Interest`,
     content_category: 'subscription',
     value: planPrice,
-    currency: 'NPR'
+    currency: currencyCode
   });
 };
 
@@ -191,7 +192,7 @@ export const trackSocialShare = (contentType, contentId, platform, contentName =
     content_name: contentName,
     platform: platform, // 'facebook', 'twitter', 'instagram', 'whatsapp'
     value: 0,
-    currency: 'NPR'
+    currency: currencyCode
   });
 };
 

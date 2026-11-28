@@ -2,6 +2,12 @@
 
 Audit date: 2026-11-26. Counts are from `grep` over `src/`, `backend/src/`, `index.html` and `tailwind.config.js` as they stood at 13:25 that day. Another session edited `src/App.jsx`, the layout files and `vite.config.js` between 13:18 and 13:25 (see AUDIT.md §0). The counts below include those edits; they move by a few percent, not by category.
 
+> **Status, 2026-11-28 (branch `feat/phase5-store-config`):** steps 1–4 of §4 are done, plus the hard-coded contact defaults from step 7.
+> - **Name, logos, palette, fonts, currency, contact defaults, order prefix and shipping** come from `store.config.json`, through `src/config/brand.js` and `backend/src/config/brand.js`.
+> - **Analytics IDs** are build settings (`VITE_GA_ID` and so on) and are left out when empty.
+> - **Verification:** a test build with a different name, one hex colour and USD produced the new title, palette, name and symbol, with no "Surgical Mart" left in the bundle. The current config builds byte-identical CSS.
+> - **Still to do:** step 5 (email/invoice templates and their inline hex colours) and step 6 (phone, address and tax-ID formats). Step 8 is optional. The inventory below describes the code as audited, before these changes.
+
 ## 1. Short answer
 
 A rebrand today means editing **about 130 files by hand**. Brand identity is spread across five independent mechanisms that do not talk to each other:
