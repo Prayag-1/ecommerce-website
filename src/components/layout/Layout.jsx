@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import SuspenseOutlet from './SuspenseOutlet';
+import RouteSeo from '../seo/RouteSeo';
 import Header from './Header';
 import Footer from './Footer';
 import BottomNavigation from './BottomNavigation';
@@ -12,6 +13,7 @@ const Layout = () => {
 
   return (
     <div className="flex flex-col min-h-screen">
+      <RouteSeo />
       <Header />
       <main className="flex-grow flex flex-col -mt-0 pb-16 md:pb-0">
         <SuspenseOutlet />

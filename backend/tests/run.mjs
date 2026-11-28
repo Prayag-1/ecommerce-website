@@ -116,6 +116,9 @@ try {
   console.log('\n=== Dashboard checks ===');
   failed = (await run(['tests/security/verify-dashboard.mjs', seedA, backendDir])).code !== 0 || failed;
 
+  console.log('\n=== Search engine checks ===');
+  failed = (await run(['tests/security/verify-seo.mjs', seedA, backendDir])).code !== 0 || failed;
+
   console.log('\n=== First-run setup checks ===');
   failed = (await run(['tests/security/verify-setup.mjs', seedA, backendDir])).code !== 0 || failed;
 

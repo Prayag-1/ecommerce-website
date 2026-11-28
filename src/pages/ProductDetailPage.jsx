@@ -19,7 +19,8 @@ import { useCart } from '../contexts/CartContext';
 import { useProductDetail, useRelatedProducts, useProductReviews } from '../hooks/useProductDetail';
 import { SEOHead } from '../components/seo';
 import { trackViewContent, formatProductData } from '../utils/metaPixel';
-import brand, { currencySymbol } from '../config/brand';
+import brand, { currencyCode, currencySymbol } from '../config/brand';
+import { getImageUrl } from '../lib/utils';
 
 // Component that uses React Query and Suspense
 const ProductDetail = () => {
@@ -419,9 +420,26 @@ const ProductDetail = () => {
           title={`${product.name} | ${brand.seo.siteName}`}
           description={product.description || `Buy ${product.name} online. Quality medical devices and healthcare equipment in Nepal.`}
           image={product.images && product.images.length > 0 ? product.images[0] : ''}
-          url={`${window.location.origin}/product/${product.slug}`}
+          url={`${brand.url || window.location.origin}/product/${product.slug}`}
           type="product"
           keywords={`${product.name}, medical devices, healthcare, Nepal, ${product.brand?.name || ''}`}
+          jsonLd={{
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.name,
+            image: (product.images || []).map(img => getImageUrl(img)),
+            description: String(product.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 5000),
+            sku: product.sku || undefined,
+            brand: product.brand?.name ? { '@type': 'Brand', name: product.brand.name } : undefined,
+            ...(product.reviewCount > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: product.rating, reviewCount: product.reviewCount } } : {}),
+            offers: {
+              '@type': 'Offer',
+              url: `${brand.url || window.location.origin}/product/${product.slug}`,
+              priceCurrency: currencyCode,
+              price: Number(getDisplayPrice() || 0).toFixed(2),
+              availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+            }
+          }}
         />
       )}
       

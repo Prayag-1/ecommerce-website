@@ -9,7 +9,8 @@ const SEOHead = ({
   url, 
   type = 'website',
   keywords = '',
-  noIndex = false 
+  noIndex = false,
+  jsonLd = null
 }) => {
   const { data: seoSettings, isLoading } = useSeoSettings();
 
@@ -21,11 +22,17 @@ const SEOHead = ({
     const defaultDescription = seoSettings?.defaultMetaDescription || 'Your trusted source for medical devices and healthcare equipment in Nepal. Quality products from leading manufacturers.';
     const defaultImage = seoSettings?.defaultSocialImage || '';
 
-    // Use provided values or fall back to defaults
+    // Use provided values or fall back to defaults. Descriptions may contain
+    // HTML (product descriptions); search engines want ~160 plain characters.
+    const plain = (text) => String(text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const shorten = (text) => (text.length > 160 ? text.slice(0, 157).replace(/\s+\S*$/, '') + '…' : text);
     const finalTitle = title || defaultTitle;
-    const finalDescription = description || defaultDescription;
+    const finalDescription = shorten(plain(description) || plain(defaultDescription));
     const finalImage = image || defaultImage;
-    const finalUrl = url || window.location.href;
+    // Canonical address: the store's public URL plus the path, without query
+    // strings (filters, tracking) so one page isn't indexed many times
+    const siteOrigin = brand.url || window.location.origin;
+    const finalUrl = url || `${siteOrigin}${window.location.pathname}`;
 
     // Update document title
     document.title = finalTitle;
@@ -85,6 +92,20 @@ const SEOHead = ({
     }
     canonical.href = finalUrl;
 
+    // Structured data (e.g. Product) for rich search results
+    let ld = document.getElementById('seo-jsonld');
+    if (jsonLd) {
+      if (!ld) {
+        ld = document.createElement('script');
+        ld.type = 'application/ld+json';
+        ld.id = 'seo-jsonld';
+        document.head.appendChild(ld);
+      }
+      ld.textContent = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+    } else if (ld) {
+      ld.remove();
+    }
+
     // Google Analytics (if configured)
     if (seoSettings?.googleAnalyticsId) {
       // Initialize Google Analytics
@@ -96,7 +117,8 @@ const SEOHead = ({
       }
     }
 
-  }, [title, description, image, url, type, keywords, noIndex, seoSettings, isLoading]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- jsonLd is compared by content
+  }, [title, description, image, url, type, keywords, noIndex, jsonLd ? JSON.stringify(jsonLd) : '', seoSettings, isLoading]);
 
   return null; // This component doesn't render anything
 };

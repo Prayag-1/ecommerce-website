@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { SEOHead } from '../components/seo';
+import storeBrand from '../config/brand';
 import ProductCard from '../components/ui/ProductCard';
 
 const BrandDetailPage = () => {
@@ -166,6 +168,13 @@ const BrandDetailPage = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen">
+      {brand && (
+        <SEOHead
+          title={`${brand.name} | ${storeBrand.seo.siteName}`}
+          description={brand.description || `${brand.name} products available at ${storeBrand.name}.`}
+          image={brand.picture || brand.logo || ''}
+        />
+      )}
       {/* Brand Header Section */}
       <div className="bg-white border-b border-gray-200">
         <div className="container mx-auto px-4 py-6">

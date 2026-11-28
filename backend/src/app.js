@@ -79,6 +79,12 @@ app.use('/uploads', express.static(path.join(__dirname, '../public/uploads'), {
 }));
 
 // Mount routers
+// Search engines: robots.txt and sitemap.xml (also under /api/seo for
+// hosts that only forward /api to this server)
+const seo = require('./controllers/seo.controller');
+app.get(['/robots.txt', '/api/seo/robots.txt'], seo.robotsTxt);
+app.get(['/sitemap.xml', '/api/seo/sitemap.xml'], seo.sitemapXml);
+
 app.use('/api/setup', require('./routes/setup.routes'));
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/users', require('./routes/users.routes'));

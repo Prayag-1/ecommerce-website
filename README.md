@@ -57,6 +57,24 @@ Customers can pay later (cash on delivery) or, if the store accepts it, "pay now
   - Rejecting, refunding or undoing a confirmed payment needs a note.
   - Every change records who made it and when.
 
+## Search engines
+
+The backend serves `/robots.txt` and `/sitemap.xml` (also at `/api/seo/robots.txt` and `/api/seo/sitemap.xml`):
+- **sitemap.xml** lists the home page, the listing pages, and every active category, brand and approved product. Addresses use `url` from `store.config.json`.
+- **robots.txt** keeps admin, vendor, account, cart and checkout pages out of search results.
+- **Admin control:** both follow Admin > Settings > SEO, which has a custom robots.txt box and a sitemap on/off switch.
+
+In production, forward `/robots.txt` and `/sitemap.xml` to the backend the same way `/api` is forwarded. For Apache:
+
+```apache
+ProxyPass /robots.txt http://localhost:5000/robots.txt
+ProxyPass /sitemap.xml http://localhost:5000/sitemap.xml
+```
+
+Then submit `https://<your-site>/sitemap.xml` in Google Search Console.
+
+Each page also gets its own title and description and a canonical address without query strings. Product pages include structured data (price, currency, stock, brand) for rich results. The storefront is still rendered in the browser: Google reads it, but some other search engines and link previews only see the page's static HTML.
+
 ## File storage
 
 Uploads (media library, flash-deal images, payment screenshots) are stored on the server's disk by default. To use cloud storage (AWS S3, Cloudflare R2, DigitalOcean Spaces or MinIO), set `STORAGE_DRIVER=s3` and the `S3_*` settings in `backend/.env` (see `backend/.env.example`). Make only the bucket's `public/` prefix publicly readable.
