@@ -44,7 +44,8 @@
     "country": "NP",
     "numberFormat": "en-IN",
     "currency": "NPR",
-    "currencySymbol": "Rs."
+    "currencySymbol": "Rs.",
+    "timezone": "Asia/Kathmandu"
   },
   "phone": {
     "countryCode": "977",

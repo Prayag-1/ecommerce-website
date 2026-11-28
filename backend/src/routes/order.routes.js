@@ -39,6 +39,8 @@ router.patch('/:id/cancel', protect, orderController.cancelOrder);
 
 // Admin routes
 router.get('/admin/all', protect, authorize('admin'), orderController.getAllOrders);
+// Admin dashboard figures
+router.get('/admin/stats', protect, authorize('admin'), require('../controllers/dashboard.controller').getDashboardStats);
 router.patch('/:id/payment', protect, authorize('admin'), orderController.updatePaymentStatus);
 
 // Admin-only status update route

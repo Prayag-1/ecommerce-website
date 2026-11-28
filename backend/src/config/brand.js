@@ -27,6 +27,8 @@ const brand = {
   contact: config.contact || {},
   currencySymbol: locale.currencySymbol || locale.currency || '',
   currencyCode: locale.currency || '',
+  // Used to group dashboard figures by the store's local day/month
+  timezone: locale.timezone || 'UTC',
   orderNumberPrefix: (config.orders && config.orders.numberPrefix) || '',
   flatShipping: Number((config.orders && config.orders.flatShipping) ?? 0),
   emailAccent: (config.email && config.email.accentColor) || '#333333',
