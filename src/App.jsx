@@ -9,6 +9,7 @@ import AdminLayout from './components/layout/AdminLayout';
 import VendorLayout from './components/layout/VendorLayout';
 const HomePage = lazy(() => import('./pages/HomePage'));
 const FlashDealsPage = lazy(() => import('./pages/FlashDealsPage'));
+const VideosPage = lazy(() => import('./pages/VideosPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const SetupPage = lazy(() => import('./pages/SetupPage'));
 const SignupPage = lazy(() => import('./pages/SignupPage'));
@@ -74,6 +75,7 @@ const EmailSettingsPage = lazy(() => import('./pages/admin/settings/EmailSetting
 const AttributesSettingsPage = lazy(() => import('./pages/admin/AttributesSettingsPage'));
 const ReviewsPage = lazy(() => import('./pages/admin/ReviewsPage')); // Import ReviewsPage component
 const AdminFlashDealsPage = lazy(() => import('./pages/admin/FlashDealsPage')); // Import AdminFlashDealsPage component
+const AdminShowcasePage = lazy(() => import('./pages/admin/ShowcasePage'));
 
 // Import vendor pages
 const VendorLoginPage = lazy(() => import('./pages/vendor/LoginPage'));
@@ -147,6 +149,7 @@ function App() {
                             <Route path="/brands/:slug" element={<BrandDetailPage />} />
                             <Route path="/about" element={<AboutPage />} />
                             <Route path="/flash-deals" element={<FlashDealsPage />} />
+                            <Route path="/videos" element={<VideosPage />} />
                             <Route path="/search" element={<SearchPage />} />
                             <Route path="/ui-showcase" element={<RadixUIShowcasePage />} />
                             
@@ -220,6 +223,7 @@ function App() {
                           <Route path="brands" element={<AdminBrandsPage />} />
                           <Route path="reviews" element={<ReviewsPage />} />
                           <Route path="flash-deals" element={<AdminFlashDealsPage />} />
+                          <Route path="showcase" element={<AdminShowcasePage />} />
                           <Route 
                             path="vendors" 
                             element={

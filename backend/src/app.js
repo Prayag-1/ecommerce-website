@@ -104,6 +104,7 @@ app.use('/api/orders', require('./routes/order.routes')); // Mount order routes
 app.use('/api/chat', require('./routes/chat.routes')); // Mount chat routes
 app.use('/api/notifications', require('./routes/notification.routes')); // Mount notification routes
 app.use('/api/flash-deals', require('./routes/flashDeal.routes')); // Mount flash deals routes
+app.use('/api/showcase', require('./routes/showcase.routes')); // Stories and short videos
 // Test routes: development only, admins only
 if (process.env.NODE_ENV === 'development') {
   const { protect, authorize } = require('./middleware/auth.middleware');

@@ -1,6 +1,7 @@
 import React, { useEffect, Suspense } from "react";
 import { Link } from "react-router-dom";
 import BrandHero from "../components/layout/BrandHero";
+import StoriesBar from "../components/showcase/StoriesBar";
 import api from "../services/api";
 
 
@@ -539,6 +540,9 @@ const HomePageContent = () => {
             <BrandHero />
           )}
         </div>
+
+        {/* Stories (managed in Admin > Stories & Videos) */}
+        <StoriesBar />
 
         {/* Brands Section */}
         {homepageSettings.showBrands && (

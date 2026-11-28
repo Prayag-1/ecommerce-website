@@ -11,6 +11,7 @@ const PAGES = {
   '/categories': { title: 'Product categories', description: `Shop ${brand.name} by category.` },
   '/brands': { title: 'Brands', description: `Medical and healthcare brands available at ${brand.name}.` },
   '/flash-deals': { title: 'Flash deals', description: `Limited-time offers from ${brand.name}.` },
+  '/videos': { title: 'Videos', description: `Product videos from ${brand.name}.` },
   '/about': { title: 'About us', description: `About ${brand.name}.` },
   '/search': { title: 'Search', noIndex: true },
   '/cart': { title: 'Your cart', noIndex: true },

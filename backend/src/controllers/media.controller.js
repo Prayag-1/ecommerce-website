@@ -26,6 +26,7 @@ const ALLOWED_FILES = {
   '.mp4': ['video/mp4'],
   '.mpeg': ['video/mpeg'],
   '.mov': ['video/quicktime'],
+  '.webm': ['video/webm'],
   '.pdf': ['application/pdf'],
   '.doc': ['application/msword'],
   '.docx': ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
@@ -48,7 +49,8 @@ const upload = multer({
   storage: memoryStorage,
   fileFilter: fileFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024 // 10MB limit
+    fileSize: 50 * 1024 * 1024, // 50MB per file (short product videos)
+    files: 10
   }
 });
 

@@ -460,6 +460,14 @@ const Header = () => {
                         <MdGridView className="w-5 h-5 mr-3" />
                         Flash Deals
                       </Link>
+                      <Link
+                        to="/videos"
+                        className="flex items-center px-3 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        <MdGridView className="w-5 h-5 mr-3" />
+                        Videos
+                      </Link>
                     </div>
 
                     <Separator.Root className="h-px bg-gray-200" />
@@ -785,6 +793,17 @@ const Header = () => {
                       className="px-4 py-1 text-sm text-white hover:bg-primary-700 transition-colors duration-200 rounded-md whitespace-nowrap"
                     >
                       Flash Deals
+                    </Link>
+                  </NavigationMenu.Link>
+                </NavigationMenu.Item>
+
+                <NavigationMenu.Item>
+                  <NavigationMenu.Link asChild>
+                    <Link
+                      to="/videos"
+                      className="px-4 py-1 text-sm text-white hover:bg-primary-700 transition-colors duration-200 rounded-md whitespace-nowrap"
+                    >
+                      Videos
                     </Link>
                   </NavigationMenu.Link>
                 </NavigationMenu.Item>

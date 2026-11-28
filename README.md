@@ -57,6 +57,14 @@ Customers can pay later (cash on delivery) or, if the store accepts it, "pay now
   - Rejecting, refunding or undoing a confirmed payment needs a note.
   - Every change records who made it and when.
 
+## Stories and videos
+
+Admin > Stories & Videos manages two kinds of content:
+- **Stories:** circles under the homepage banner. Tapping one opens a full-screen viewer that moves on by itself.
+- **Videos:** a swipeable feed at `/videos`. The video in view plays, muted until tapped.
+
+Upload the image or video in the media library first: JPG/PNG/WebP, or MP4/MOV/WebM up to 50 MB. Each item can link to a product, be hidden, be put in order, or hide itself after a date.
+
 ## Search engines
 
 The backend serves `/robots.txt` and `/sitemap.xml` (also at `/api/seo/robots.txt` and `/api/seo/sitemap.xml`):

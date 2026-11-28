@@ -67,6 +67,7 @@ exports.sitemapXml = async (req, res) => {
       urlEntry(`${base}/categories`, null, '0.7'),
       urlEntry(`${base}/brands`, null, '0.7'),
       urlEntry(`${base}/flash-deals`, null, '0.6'),
+      urlEntry(`${base}/videos`, null, '0.5'),
       urlEntry(`${base}/about`, null, '0.3'),
       ...categories.map(c => urlEntry(`${base}/category/${encodeURIComponent(c.slug)}`, c.updatedAt, '0.7')),
       ...brands.map(b => urlEntry(`${base}/brands/${encodeURIComponent(b.slug)}`, b.updatedAt, '0.6')),
