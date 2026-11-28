@@ -11,6 +11,12 @@
     "siteName": "Medical Devices Nepal",
     "defaultTitle": "Medical Devices Nepal | Quality Healthcare Equipment"
   },
+  "hero": {
+    "title": "Quality medical and surgical supplies",
+    "subtitle": "Equipment and consumables for hospitals, clinics and healthcare professionals across Nepal.",
+    "ctaLabel": "Shop all products",
+    "ctaLink": "/products"
+  },
   "logo": {
     "header": "logo-header.jpg",
     "light": "logo-main.png",

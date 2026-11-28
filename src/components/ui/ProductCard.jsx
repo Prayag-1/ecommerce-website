@@ -22,6 +22,7 @@ import {
   Zap
 } from 'lucide-react';
 import { currencySymbol } from '../../config/brand';
+import noImage from '../../assets/no-image.svg';
 
 // The null check lives in this wrapper so the hooks in ProductCardContent
 // always run in the same order (React rules of hooks)
@@ -162,7 +163,7 @@ const ProductCardContent = ({ product, className }) => {
     if (product.images && product.images.length > 0) {
       return product.images[0];
     }
-    return product.image || 'https://placehold.co/300x300?text=No+Image';
+    return product.image || noImage;
   };
   
   // Generate brand avatar initials
@@ -277,7 +278,7 @@ const ProductCardContent = ({ product, className }) => {
                     onLoad={() => setIsImageLoaded(true)}
                     onError={(e) => {
                       e.target.onerror = null;
-                      e.target.src = 'https://placehold.co/300x300?text=No+Image';
+                      e.target.src = noImage;
                       setIsImageLoaded(true);
                     }}
                     loading="lazy"

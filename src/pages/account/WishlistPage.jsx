@@ -43,6 +43,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { currencySymbol } from '../../config/brand';
+import noImage from '../../assets/no-image.svg';
 
 const WishlistPage = () => {
   const { currentUser } = useAuth();
@@ -217,7 +218,7 @@ const WishlistPage = () => {
             <div className="relative flex-shrink-0">
               <div className="w-full sm:w-24 h-48 sm:h-24 bg-gray-100 rounded-lg overflow-hidden">
                 <img
-                  src={item.images?.[0] || '/placeholder-product.jpg'}
+                  src={item.images?.[0] || noImage}
                   alt={item.name}
                   className="w-full h-full object-cover"
                 />
@@ -342,7 +343,7 @@ const WishlistPage = () => {
           <div className="relative mb-3">
             <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
               <img
-                src={item.images?.[0] || '/placeholder-product.jpg'}
+                src={item.images?.[0] || noImage}
                 alt={item.name}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
               />

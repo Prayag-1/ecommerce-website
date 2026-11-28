@@ -4,6 +4,7 @@ import api from '../../services/api';
 import { toast } from 'react-hot-toast';
 import { useLoading } from '../../contexts/LoadingContext';
 import { currencySymbol, tax } from '../../config/brand';
+import noImage from '../../assets/no-image.svg';
 
 const VendorDetailsPage = () => {
   const { vendorId } = useParams();
@@ -23,10 +24,10 @@ const VendorDetailsPage = () => {
           setVendor(vendorResponse.data.data);
         }
 
-        // Fetch vendor products
-        const productsResponse = await api.get(`/products?vendor=${vendorId}`);
+        // Fetch this vendor's products (all statuses; admin list filters by vendor)
+        const productsResponse = await api.get('/products/admin/list', { params: { vendor: vendorId, limit: 100 } });
         if (productsResponse.data?.success) {
-          setProducts(productsResponse.data.data || []);
+          setProducts(productsResponse.data.data?.products || []);
         }
       } catch (error) {
         console.error('Error fetching vendor data:', error);
@@ -41,51 +42,6 @@ const VendorDetailsPage = () => {
     }
   }, [vendorId]);
 
-  // For demonstration purposes - mock products if API isn't ready
-  useEffect(() => {
-    if (!isLoading && products.length === 0 && vendor) {
-      // Mock products for development
-      const mockProducts = [
-        {
-          id: 'prod001',
-          name: 'Digital Blood Pressure Monitor',
-          image: 'https://placehold.co/300x300?text=BP+Monitor',
-          category: 'Diagnostic Devices',
-          price: 5999,
-          stock: 25,
-          status: 'active'
-        },
-        {
-          id: 'prod002',
-          name: 'Infrared Thermometer',
-          image: 'https://placehold.co/300x300?text=Thermometer',
-          category: 'Diagnostic Devices',
-          price: 1899,
-          stock: 42,
-          status: 'active'
-        },
-        {
-          id: 'prod003',
-          name: 'Disposable Face Masks (50 pcs)',
-          image: 'https://placehold.co/300x300?text=Masks',
-          category: 'Medical Disposables',
-          price: 499,
-          stock: 200,
-          status: 'active'
-        },
-        {
-          id: 'prod004',
-          name: 'Stethoscope',
-          image: 'https://placehold.co/300x300?text=Stethoscope',
-          category: 'Medical Equipment',
-          price: 2499,
-          stock: 15,
-          status: 'active'
-        }
-      ];
-      setProducts(mockProducts);
-    }
-  }, [isLoading, products.length, vendor]);
 
   // Helper function to render status badge
   const renderStatusBadge = (status) => {
@@ -448,23 +404,23 @@ const VendorDetailsPage = () => {
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {products.map((product) => (
-                      <tr key={product.id}>
+                      <tr key={product._id}>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
                             <div className="h-10 w-10 flex-shrink-0">
-                              <img className="h-10 w-10 rounded-lg object-cover" src={product.image} alt={product.name} />
+                              <img className="h-10 w-10 rounded-lg object-cover" src={product.images?.[0] || noImage} alt={product.name} />
                             </div>
                             <div className="ml-4">
                               <div className="text-sm font-medium text-gray-900">{product.name}</div>
-                              <div className="text-sm text-gray-500">ID: {product.id}</div>
+                              <div className="text-sm text-gray-500">{product.sku ? `SKU: ${product.sku}` : product.slug}</div>
                             </div>
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">{product.category}</div>
+                          <div className="text-sm text-gray-900">{(product.categories || []).map(c => c?.name).filter(Boolean).join(', ') || '-'}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">{currencySymbol} {product.price.toLocaleString()}</div>
+                          <div className="text-sm text-gray-900">{currencySymbol} {Number(product.regularPrice || 0).toLocaleString()}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           {product.stock}
@@ -474,7 +430,7 @@ const VendorDetailsPage = () => {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <Link
-                            to={`/admin/products/edit/${product.id}`}
+                            to={`/admin/products/edit/${product._id}`}
                             className="text-primary-500 hover:text-primary-600 mr-4"
                           >
                             Edit

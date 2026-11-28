@@ -1,6 +1,6 @@
 import React, { useEffect, Suspense } from "react";
 import { Link } from "react-router-dom";
-import Hero from "../components/layout/Hero";
+import BrandHero from "../components/layout/BrandHero";
 import api from "../services/api";
 
 
@@ -166,34 +166,6 @@ const HomePageContent = () => {
     });
     // Continue rendering with fallback data rather than showing error state
   }
-
-  // Medical flash deals
-  const flashDeals = [
-    {
-      id: 9,
-      name: "Digital Blood Pressure Monitor",
-      price: 129.99,
-      salePrice: 79.99,
-      image: "https://placehold.co/300x300?text=BP+Monitor",
-      timeLeft: "2d 5h",
-    },
-    {
-      id: 10,
-      name: "Nebulizer Machine",
-      price: 89.99,
-      salePrice: 49.99,
-      image: "https://placehold.co/300x300?text=Nebulizer",
-      timeLeft: "1d 12h",
-    },
-    {
-      id: 11,
-      name: "Diabetic Testing Kit",
-      price: 199.99,
-      salePrice: 149.99,
-      image: "https://placehold.co/300x300?text=Testing+Kit",
-      timeLeft: "8h 45m",
-    },
-  ];
 
   // Mobile optimization utility classes
   const mobileClasses = {
@@ -538,26 +510,33 @@ const HomePageContent = () => {
               autoplay={{ delay: 5000, disableOnInteraction: false }}
               className="hero-swiper"
             >
-              {heroSlides.map((slide, index) => (
-                <SwiperSlide key={index}>
-                  <div className="relative">
-                    <img
-                      src={slide.image}
-                      alt={slide.title}
-                      className="w-full h-40 xs:h-48 sm:h-64 md:h-80 lg:h-96 object-cover"
-                    />
-                  </div>
-                </SwiperSlide>
-              ))}
+              {heroSlides.map((slide, index) => {
+                const image = (
+                  <img
+                    src={slide.image}
+                    alt={slide.title || `${brand.name} banner ${index + 1}`}
+                    className="w-full h-40 xs:h-48 sm:h-64 md:h-80 lg:h-96 object-cover"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                  />
+                );
+                // Banners with a link set in Homepage settings are clickable
+                const link = (slide.link || '').trim();
+                return (
+                  <SwiperSlide key={slide._id || index}>
+                    <div className="relative">
+                      {link.startsWith('/') ? (
+                        <Link to={link} className="block">{image}</Link>
+                      ) : /^https?:\/\//.test(link) ? (
+                        <a href={link} className="block" rel="noopener noreferrer">{image}</a>
+                      ) : image}
+                    </div>
+                  </SwiperSlide>
+                );
+              })}
             </Swiper>
           ) : (
-            <div className="relative">
-              <img
-                src="https://placehold.co/1200x400?text=Medical+Supplies"
-                alt="Medical Supplies"
-                className="w-full h-40 xs:h-48 sm:h-64 md:h-80 lg:h-96 object-cover"
-              />
-            </div>
+            // No banner images yet: show the store's own branded banner
+            <BrandHero />
           )}
         </div>
 
@@ -576,7 +555,6 @@ const HomePageContent = () => {
         />
 
         {/* Flash Deals Section */}
-        {/* <FlashDealsSection deals={flashDeals} /> */}
 
         {/* Featured Products Section */}
         <FeaturedProductsSection

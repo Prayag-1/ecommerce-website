@@ -4,6 +4,7 @@ import { MdWhatsapp } from 'react-icons/md';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import * as AspectRatio from '@radix-ui/react-aspect-ratio';
 import brand, { currencySymbol } from '../../config/brand';
+import noImage from '../../assets/no-image.svg';
 
 const FlashDealCard = ({ deal }) => {
   const discountPercentage = deal.discountPercentage;
@@ -36,7 +37,7 @@ const FlashDealCard = ({ deal }) => {
       {/* Image Container */}
       <AspectRatio.Root ratio={4 / 3} className="relative overflow-hidden bg-gray-100">
         <img
-          src={deal.productImage || 'https://via.placeholder.com/300x300?text=Product'}
+          src={deal.productImage || noImage}
           alt={deal.productName}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
         />

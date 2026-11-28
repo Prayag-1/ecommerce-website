@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast";
 import paymentService from "../../services/paymentService";
 import notificationService from "../../services/notificationService";
 import { currencySymbol, payNow } from '../../config/brand';
+import noImage from '../../assets/no-image.svg';
 
 // Payment method validation schema
 const PAYMENT_METHODS = {
@@ -252,7 +253,7 @@ const PaymentStep = ({ onBack, onComplete, orderSummary }) => {
                         alt={`${payNow.provider} QR code`}
                         className="w-64 h-64 object-contain border border-gray-200 rounded-md"
                         onError={(e) => {
-                          e.target.src = "/images/placeholder-qr.png";
+                          e.target.src = noImage;
                           e.target.onerror = null;
                         }}
                       />

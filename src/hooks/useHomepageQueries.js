@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { getSeoSettings, updateSeoSettings } from '../services/api';
+import noImage from '../assets/no-image.svg';
 
 // Homepage settings query
 export const useHomepageSettings = () => {
@@ -191,7 +192,7 @@ export const useProductsByIds = (productIds, enabled = true) => {
                 stockStatus: product.stockStatus || 'in_stock',
                 image: product.images && product.images.length > 0
                   ? product.images[0]
-                  : "https://placehold.co/300x300?text=No+Image",
+                  : noImage,
                 images: product.images || [],
                 rating: product.rating || 0,
                 reviews: product.reviewCount || 0,

@@ -20,6 +20,13 @@ export const brand = {
     header: brandImage(config.logo?.header),
     light: brandImage(config.logo?.light) || brandImage(config.logo?.header)
   },
+  // Homepage banner text used until admins add banner images
+  hero: {
+    title: config.hero?.title || config.name,
+    subtitle: config.hero?.subtitle || '',
+    ctaLabel: config.hero?.ctaLabel || 'Shop all products',
+    ctaLink: config.hero?.ctaLink || '/products'
+  },
   contact: { ...config.contact },
   orders: { ...config.orders },
   locale: { ...config.locale }

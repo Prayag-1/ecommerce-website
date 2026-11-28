@@ -5,6 +5,7 @@ import ProductCard from '../components/ui/ProductCard';
 import { useCache } from "../contexts/CacheContext";
 import { SEOHead } from '../components/seo';
 import brand from '../config/brand';
+import noImage from '../assets/no-image.svg';
 
 const CategoryDetailPage = () => {
   const { slug } = useParams();
@@ -198,7 +199,7 @@ const CategoryDetailPage = () => {
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           e.target.onerror = null;
-                          e.target.src = '/images/placeholder-category.png';
+                          e.target.src = noImage;
                         }}
                       />
                     </div>

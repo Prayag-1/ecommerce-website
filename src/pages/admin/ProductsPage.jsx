@@ -4,6 +4,7 @@ import api from '../../services/api';
 import { toast } from 'react-hot-toast';
 import { useLoading } from '../../contexts/LoadingContext';
 import { currencySymbol } from '../../config/brand';
+import noImage from '../../assets/no-image.svg';
 
 const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, productName }) => {
   if (!isOpen) return null;
@@ -508,7 +509,7 @@ const ProductsPage = () => {
                               className="h-10 w-10 rounded-lg object-cover border border-blue-200 dark:border-blue-800" 
                               src={draft.images && draft.images.length > 0
                                 ? draft.images[0]
-                                : 'https://placehold.co/300x300?text=Draft'} 
+                                : noImage} 
                               alt={draft.name || 'Unnamed draft'} 
                             />
                           </div>
@@ -787,7 +788,7 @@ const ProductsPage = () => {
                             className="h-10 w-10 rounded-lg object-cover" 
                             src={product.images && product.images.length > 0
                               ? product.images[0]
-                              : 'https://placehold.co/300x300?text=No+Image'} 
+                              : noImage} 
                             alt={product.name} 
                           />
                         </div>
@@ -997,7 +998,7 @@ const ProductsPage = () => {
               <h3 className="text-lg font-medium text-admin-slate-900 dark:text-admin-slate-100 mb-4">Review Product Approval</h3>
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <img src={(productToReview.images && productToReview.images[0]) || 'https://placehold.co/80x80'} alt={productToReview.name} className="w-16 h-16 rounded object-cover border" />
+                  <img src={(productToReview.images && productToReview.images[0]) || noImage} alt={productToReview.name} className="w-16 h-16 rounded object-cover border" />
                   <div>
                     <div className="text-sm font-medium text-admin-slate-900 dark:text-admin-slate-100">{productToReview.name}</div>
                     <div className="text-xs text-admin-slate-500 dark:text-admin-slate-400">SKU: {productToReview.sku || 'N/A'}</div>
