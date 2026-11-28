@@ -231,7 +231,7 @@ const InvoicePrintPage = ({ order }) => {
           {/* Left side - Logo and Company Info */}
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <img 
-              src="/uploads/logo-orange.png" 
+              src={brand.email.logo} 
               alt={`${brand.name} logo`} 
               style={{ 
                 height: '50px', 
@@ -247,7 +247,7 @@ const InvoicePrintPage = ({ order }) => {
               <div style={{ fontSize: '28px', fontWeight: 'bold', color: '#1f2937', marginBottom: '4px' }}>
                 {brand.logoText.primary}
               </div>
-              <div style={{ fontSize: '14px', color: '#f97316', fontWeight: '600' }}>
+              <div style={{ fontSize: '14px', color: brand.email.accentColor, fontWeight: '600' }}>
                 Nepal
               </div>
             </div>

@@ -28,7 +28,29 @@ const brand = {
   currencySymbol: locale.currencySymbol || locale.currency || '',
   currencyCode: locale.currency || '',
   orderNumberPrefix: (config.orders && config.orders.numberPrefix) || '',
-  flatShipping: Number((config.orders && config.orders.flatShipping) ?? 0)
+  flatShipping: Number((config.orders && config.orders.flatShipping) ?? 0),
+  emailAccent: (config.email && config.email.accentColor) || '#333333',
+  emailLogo: (config.email && config.email.logo) || (config.logo && config.logo.header) || ''
+};
+
+// Phone numbers: "98XXXXXXXX", "+97798XXXXXXXX" or "+977-98XXXXXXXX"
+// (spaces and dashes ignored), from phone.countryCode / phone.nationalDigits
+const cc = String((config.phone && config.phone.countryCode) || '');
+const nationalDigits = Number((config.phone && config.phone.nationalDigits) || 10);
+const phoneRegex = new RegExp(`^(\\+${cc}-?)?[0-9]{${nationalDigits}}$`);
+brand.phone = {
+  countryCode: cc,
+  nationalDigits,
+  isValid: (value) => phoneRegex.test(String(value || '').replace(/[\s-]/g, '')),
+  hint: `${nationalDigits} digits, optionally starting with +${cc}-`
+};
+
+// Vendor tax ID (e.g. Nepal VAT number)
+const vendorIdPattern = config.tax && config.tax.vendorIdPattern;
+brand.tax = {
+  vendorIdLabel: (config.tax && config.tax.vendorIdLabel) || 'Tax ID',
+  vendorIdHint: (config.tax && config.tax.vendorIdHint) || '',
+  isValidVendorId: (value) => !vendorIdPattern || new RegExp(vendorIdPattern).test(String(value || ''))
 };
 
 module.exports = brand;

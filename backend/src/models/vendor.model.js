@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const brand = require('../config/brand');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
@@ -33,8 +34,8 @@ const vendorSchema = new mongoose.Schema({
     required: [true, 'Primary phone number is required'],
     validate: {
       validator: function(phone) {
-        // Allow various phone formats (Nepal: +977-xxx-xxx-xxxx, 9xxx-xxx-xxx, etc.)
-        return /^(\+977-?)?[0-9]{10}$/.test(phone.replace(/[\s-]/g, ''));
+        // Format from store.config.json (phone.countryCode, phone.nationalDigits)
+        return brand.phone.isValid(phone);
       },
       message: 'Please enter a valid phone number'
     }
@@ -45,7 +46,7 @@ const vendorSchema = new mongoose.Schema({
     validate: {
       validator: function(phone) {
         if (!phone) return true; // Allow empty
-        return /^(\+977-?)?[0-9]{10}$/.test(phone.replace(/[\s-]/g, ''));
+        return brand.phone.isValid(phone);
       },
       message: 'Please enter a valid secondary phone number'
     }
@@ -73,10 +74,10 @@ const vendorSchema = new mongoose.Schema({
     trim: true,
     validate: {
       validator: function(vat) {
-        // Nepal VAT format validation (adjust as needed)
-        return /^[0-9]{9}$/.test(vat);
+        // Format from store.config.json (tax.vendorIdPattern)
+        return brand.tax.isValidVendorId(vat);
       },
-      message: 'Please enter a valid 9-digit VAT number'
+      message: `Please enter a valid ${brand.tax.vendorIdLabel}`
     }
   },
   businessType: {

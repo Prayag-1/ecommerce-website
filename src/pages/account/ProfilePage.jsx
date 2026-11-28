@@ -16,6 +16,7 @@ import { Separator } from '../../components/ui/separator';
 import { Badge } from '../../components/ui/badge-new';
 import { cn } from '../../lib/utils';
 import { User, Mail, Phone, MapPin, Calendar, Edit3, Save, X, Loader2 } from 'lucide-react';
+import { phone, address } from '../../config/brand';
 
 const ProfilePage = () => {
   const { currentUser, setCurrentUser } = useAuth();
@@ -54,35 +55,9 @@ const ProfilePage = () => {
     
     // Handle phone number formatting
     if (name === 'phone') {
-      // Remove all non-digit characters
+      // Add the country code automatically ("+<code><digits>", from store.config.json)
       const digitsOnly = value.replace(/\D/g, '');
-      
-      if (digitsOnly.length > 0) {
-        // If user starts typing without +977, add it automatically
-        if (!value.startsWith('+977')) {
-          // If they entered 9 or 10 digits starting with 9, add +977 prefix
-          if (digitsOnly.length >= 1 && digitsOnly.startsWith('9')) {
-            processedValue = `+977${digitsOnly}`;
-          } else if (digitsOnly.startsWith('977')) {
-            // If they entered 977xxxxxxxx, format as +977xxxxxxxx
-            processedValue = `+977${digitsOnly.slice(3)}`;
-          } else {
-            processedValue = `+977${digitsOnly}`;
-          }
-        } else {
-          // If it already starts with +977, just clean up the formatting
-          const phoneDigits = digitsOnly.startsWith('977') ? digitsOnly.slice(3) : digitsOnly;
-          processedValue = `+977${phoneDigits}`;
-        }
-        
-        // Limit to +977 plus 10 digits
-        const maxLength = 13; // "+977" + 10 digits
-        if (processedValue.length > maxLength) {
-          processedValue = processedValue.slice(0, maxLength);
-        }
-      } else {
-        processedValue = '';
-      }
+      processedValue = digitsOnly.length > 0 ? phone.toInternational(value) : '';
     }
     
     setFormData(prev => ({
@@ -317,14 +292,14 @@ const ProfilePage = () => {
                       (!isEditing || isLoading) && "bg-gray-50 text-gray-500 cursor-not-allowed",
                       errors.phone && "border-red-300 focus:border-red-500 focus:ring-red-500"
                     )}
-                    placeholder="+97798XXXXXXXX"
+                    placeholder={`${phone.prefix}${phone.example}`}
                   />
                   {errors.phone && (
                     <p className="text-sm text-red-600">{errors.phone}</p>
                   )}
                   {isEditing && (
                     <p className="text-xs text-gray-500">
-                      Enter your 10-digit mobile number. +977 prefix will be added automatically.
+                      Enter your {phone.nationalDigits}-digit mobile number. {phone.prefix} prefix will be added automatically.
                     </p>
                   )}
                 </div>
@@ -395,7 +370,7 @@ const ProfilePage = () => {
                         "transition-all duration-200",
                         (!isEditing || isLoading) && "bg-gray-50 text-gray-500 cursor-not-allowed"
                       )}
-                      placeholder="Bagmati"
+                      placeholder={address.regions[0]?.label || ''}
                     />
                   </div>
 

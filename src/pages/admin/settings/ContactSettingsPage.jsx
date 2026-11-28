@@ -161,7 +161,7 @@ const ContactSettingsPage = () => {
                     value={contactData.province}
                     onChange={(e) => handleInputChange('province', e.target.value)}
                     className="block w-full rounded-md border-admin-slate-300 shadow-sm focus:border-admin-ucla-500 focus:ring-admin-ucla-500 sm:text-sm dark:bg-admin-slate-700 dark:border-admin-slate-600 dark:text-admin-slate-100 py-3 px-4"
-                    placeholder="Bagmati Province"
+                    placeholder={brand.contact.address?.province || ''}
                   />
                 </div>
               </div>

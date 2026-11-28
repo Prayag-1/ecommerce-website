@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import api from '../../services/api';
 import { toast } from 'react-hot-toast';
 import { useLoading } from '../../contexts/LoadingContext';
-import { currencySymbol } from '../../config/brand';
+import { currencySymbol, tax } from '../../config/brand';
 
 const VendorDetailsPage = () => {
   const { vendorId } = useParams();
@@ -332,7 +332,7 @@ const VendorDetailsPage = () => {
                 )}
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">VAT Number</dt>
+                <dt className="text-sm font-medium text-gray-500">{tax.vendorIdLabel}</dt>
                 <dd className="mt-1 text-sm text-gray-900">{vendor.vatNumber || 'Not provided'}</dd>
               </div>
               <div className="col-span-2">

@@ -1,13 +1,32 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'fs'
+import { readFileSync, readdirSync } from 'fs'
+import { fileURLToPath } from 'url'
 
 const store = JSON.parse(readFileSync(new URL('./store.config.json', import.meta.url), 'utf8'))
 const escapeHtml = (v) => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
+// Brand images are also published unhashed at /brand/<file>, so emails can
+// link to the logo with a stable URL (store.config.json email.logo)
+const brandDir = fileURLToPath(new URL('./src/assets/brand/', import.meta.url))
+const brandFiles = () => readdirSync(brandDir).filter(f => /\.(png|jpe?g|svg|webp|gif)$/i.test(f))
+
 // Page title, favicon and web fonts from store.config.json
 const brandHtml = () => ({
   name: 'brand-html',
+  configureServer(server) {
+    server.middlewares.use('/brand/', (req, res, next) => {
+      const file = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''))
+      if (!brandFiles().includes(file)) return next()
+      res.setHeader('Content-Type', file.endsWith('.svg') ? 'image/svg+xml' : `image/${file.split('.').pop().replace('jpg', 'jpeg')}`)
+      res.end(readFileSync(brandDir + file))
+    })
+  },
+  generateBundle() {
+    for (const file of brandFiles()) {
+      this.emitFile({ type: 'asset', fileName: `brand/${file}`, source: readFileSync(brandDir + file) })
+    }
+  },
   transformIndexHtml: {
     order: 'pre',
     handler(html) {

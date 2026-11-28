@@ -25,6 +25,53 @@ export const brand = {
   locale: { ...config.locale }
 };
 
+// Emails and printed invoices: accent colour and logo
+brand.email = {
+  accentColor: config.email?.accentColor || '#333333',
+  logo: brandImage(config.email?.logo) || brand.logo.header
+};
+
+// Phone numbers: country calling code and number of national digits
+const cc = String(config.phone?.countryCode || '');
+const nationalDigits = Number(config.phone?.nationalDigits || 10);
+export const phone = {
+  countryCode: cc,
+  nationalDigits,
+  example: config.phone?.example || '',
+  prefix: cc ? `+${cc}` : '',
+  // Accepts "98XXXXXXXX", "+97798XXXXXXXX" or "+977-98XXXXXXXX" (spaces and dashes ignored)
+  pattern: `^(\\+${cc}-?)?[0-9]{${nationalDigits}}$`,
+  isValid: (value) => new RegExp(`^(\\+${cc}-?)?[0-9]{${nationalDigits}}$`).test(String(value || '').replace(/[\s-]/g, '')),
+  // Strict international form: "+<code><digits>"
+  isValidInternational: (value) => new RegExp(`^\\+${cc}\\d{${nationalDigits}}$`).test(String(value || '')),
+  // Turn whatever was typed into "+<code><digits>", capped at the right length.
+  // The code is stripped when typed with "+", or without "+" when the number
+  // is longer than a national number, so "+977" + "9" stays "+9779" while typing.
+  toInternational: (value) => {
+    const raw = String(value || '').trim();
+    let digits = raw.replace(/\D/g, '');
+    if (cc && digits.startsWith(cc) && (raw.startsWith('+') || digits.length > nationalDigits)) {
+      digits = digits.slice(cc.length);
+    }
+    return `+${cc}${digits.slice(0, nationalDigits)}`;
+  }
+};
+
+// Address: region (province/state) options and common cities
+export const address = {
+  regionLabel: config.address?.regionLabel || 'Region',
+  regions: config.address?.regions || [],
+  cities: config.address?.cities || []
+};
+
+// Tax identifiers
+export const tax = {
+  customerIdLabel: config.tax?.customerIdLabel || 'Tax ID',
+  vendorIdLabel: config.tax?.vendorIdLabel || 'Tax ID',
+  vendorIdHint: config.tax?.vendorIdHint || '',
+  isValidVendorId: (value) => !config.tax?.vendorIdPattern || new RegExp(config.tax.vendorIdPattern).test(String(value || ''))
+};
+
 export const currencySymbol = config.locale.currencySymbol || config.locale.currency;
 export const currencyCode = config.locale.currency;
 export const flatShipping = Number(config.orders?.flatShipping ?? 0);

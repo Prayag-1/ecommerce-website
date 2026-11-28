@@ -34,25 +34,22 @@ const validateVendorData = (data) => {
 
   // Phone validation
   if (data.primaryPhone) {
-    const phoneRegex = /^(\+977-?)?[0-9]{10}$/;
-    if (!phoneRegex.test(data.primaryPhone.replace(/[\s-]/g, ''))) {
+    if (!brand.phone.isValid(data.primaryPhone)) {
       errors.push('Please enter a valid primary phone number');
     }
   }
 
   // Secondary phone validation (if provided)
   if (data.secondaryPhone && data.secondaryPhone.trim() !== '') {
-    const phoneRegex = /^(\+977-?)?[0-9]{10}$/;
-    if (!phoneRegex.test(data.secondaryPhone.replace(/[\s-]/g, ''))) {
+    if (!brand.phone.isValid(data.secondaryPhone)) {
       errors.push('Please enter a valid secondary phone number');
     }
   }
 
   // VAT number validation
   if (data.vatNumber) {
-    const vatRegex = /^[0-9]{9}$/;
-    if (!vatRegex.test(data.vatNumber)) {
-      errors.push('VAT number must be exactly 9 digits');
+    if (!brand.tax.isValidVendorId(data.vatNumber)) {
+      errors.push(`${brand.tax.vendorIdLabel} must be ${brand.tax.vendorIdHint || 'valid'}`);
     }
   }
 
@@ -125,7 +122,7 @@ exports.createVendor = async (req, res) => {
         html: `
           <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif; background-color: #f9fafb;">
             <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #f97316; font-size: 28px; margin: 0;">${brand.name}</h1>
+              <h1 style="color: ${brand.emailAccent}; font-size: 28px; margin: 0;">${brand.name}</h1>
               <p style="color: #6b7280; margin: 5px 0 0 0;">Your Trusted Medical Equipment Partner</p>
             </div>
             

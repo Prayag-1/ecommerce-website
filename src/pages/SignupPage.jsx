@@ -6,7 +6,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Root as Card, Content as CardContent, Title as CardTitle } from '../components/ui/card';
 import { Separator } from '../components/ui/separator';
-import brand from '../config/brand';
+import brand, { phone } from '../config/brand';
 
 const SignupPage = () => {
   // Scroll to top when component mounts
@@ -44,9 +44,8 @@ const SignupPage = () => {
     }
 
     // Validate phone number format
-    const phoneRegex = /^(\+977-?)?[0-9]{10}$/;
-    if (!phoneRegex.test(formData.phone.replace(/[\s-]/g, ''))) {
-      setError('Please enter a valid Nepali phone number (10 digits, optionally starting with +977-)');
+    if (!phone.isValid(formData.phone)) {
+      setError(`Please enter a valid phone number (${phone.nationalDigits} digits, optionally starting with ${phone.prefix}-)`);
       return;
     }
 
@@ -146,12 +145,12 @@ const SignupPage = () => {
                     value={formData.phone}
                     onChange={handleChange}
                     className="w-full"
-                    placeholder="98XXXXXXXXX or +977-98XXXXXXXXX"
-                    pattern="^(\+977-?)?[0-9]{10}$"
-                    title="Please enter a valid Nepali phone number (10 digits, optionally starting with +977-)"
+                    placeholder={`${phone.example} or ${phone.prefix}-${phone.example}`}
+                    pattern={phone.pattern}
+                    title={`Please enter a valid phone number (${phone.nationalDigits} digits, optionally starting with ${phone.prefix}-)`}
                   />
                   <p className="text-xs text-gray-500">
-                    Enter your 10-digit Nepali phone number
+                    Enter your {phone.nationalDigits}-digit phone number
                   </p>
                 </div>
 

@@ -277,7 +277,7 @@ const UserEmailInvoice = ({ order }) => {
               <div style={{ fontSize: '28px', fontWeight: 'bold', color: '#1f2937', marginBottom: '4px' }}>
                 {brand.logoText.primary}
               </div>
-              <div style={{ fontSize: '14px', color: '#f97316', fontWeight: '600' }}>
+              <div style={{ fontSize: '14px', color: brand.email.accentColor, fontWeight: '600' }}>
                 Nepal
               </div>
             </div>

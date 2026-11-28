@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import api from '../../services/api';
 import { useLoading } from '../../contexts/LoadingContext';
+import { phone, tax } from '../../config/brand';
 
 const FormField = ({ label, name, type = "text", value, onChange, placeholder, required = true, error }) => (
   <div className="space-y-1.5">
@@ -119,7 +120,7 @@ const CreateVendorPage = () => {
     if (!formData.password.trim()) newErrors.password = 'Password is required';
     if (!formData.primaryPhone.trim()) newErrors.primaryPhone = 'Primary phone is required';
     if (!formData.city.trim()) newErrors.city = 'City is required';
-    if (!formData.vatNumber.trim()) newErrors.vatNumber = 'VAT number is required';
+    if (!formData.vatNumber.trim()) newErrors.vatNumber = `${tax.vendorIdLabel} is required`;
     if (!formData.companyRegistrationCertificate) newErrors.companyRegistrationCertificate = 'Company registration certificate is required';
 
     // Email validation
@@ -135,22 +136,22 @@ const CreateVendorPage = () => {
     // Phone validation
     if (formData.primaryPhone) {
       const cleanPhone = formData.primaryPhone.replace(/[\s-]/g, '');
-      if (!/^\+977[0-9]{10}$/.test(cleanPhone)) {
-        newErrors.primaryPhone = 'Please enter a valid phone number (should be 10 digits after +977)';
+      if (!phone.isValidInternational(cleanPhone)) {
+        newErrors.primaryPhone = `Please enter a valid phone number (should be ${phone.nationalDigits} digits after ${phone.prefix})`;
       }
     }
 
     // Secondary phone validation (if provided)
     if (formData.secondaryPhone.trim()) {
       const cleanSecondaryPhone = formData.secondaryPhone.replace(/[\s-]/g, '');
-      if (!/^\+977[0-9]{10}$/.test(cleanSecondaryPhone)) {
-        newErrors.secondaryPhone = 'Please enter a valid secondary phone number (should be 10 digits after +977)';
+      if (!phone.isValidInternational(cleanSecondaryPhone)) {
+        newErrors.secondaryPhone = `Please enter a valid secondary phone number (should be ${phone.nationalDigits} digits after ${phone.prefix})`;
       }
     }
 
     // VAT number validation
-    if (formData.vatNumber && !/^[0-9]{9}$/.test(formData.vatNumber)) {
-      newErrors.vatNumber = 'VAT number must be exactly 9 digits';
+    if (formData.vatNumber && !tax.isValidVendorId(formData.vatNumber)) {
+      newErrors.vatNumber = `${tax.vendorIdLabel} must be ${tax.vendorIdHint || 'valid'}`;
     }
 
     setErrors(newErrors);
@@ -161,28 +162,28 @@ const CreateVendorPage = () => {
     const { name, value } = e.target;
     let processedValue = value;
     
-    // Auto-format phone numbers with +977 prefix
+    // Auto-format phone numbers with the country code prefix ("+977-..." for Nepal)
     if (name === 'primaryPhone' || name === 'secondaryPhone') {
       // Remove all non-digit characters except +
       const cleanValue = value.replace(/[^\d+]/g, '');
       
       // If user starts typing a number without +977, add it automatically
-      if (cleanValue && !cleanValue.startsWith('+977') && cleanValue.match(/^\d/)) {
-        processedValue = '+977-' + cleanValue;
+      if (cleanValue && !cleanValue.startsWith(phone.prefix) && cleanValue.match(/^\d/)) {
+        processedValue = `${phone.prefix}-` + cleanValue;
       }
       // If user types +977 followed by digits, format it nicely
-      else if (cleanValue.startsWith('+977') && cleanValue.length > 4) {
-        const phoneDigits = cleanValue.substring(4);
-        processedValue = '+977-' + phoneDigits;
+      else if (cleanValue.startsWith(phone.prefix) && cleanValue.length > phone.prefix.length) {
+        const phoneDigits = cleanValue.substring(phone.prefix.length);
+        processedValue = `${phone.prefix}-` + phoneDigits;
       }
       // If it's just +977 or less, keep as is
-      else if (cleanValue.startsWith('+977') || cleanValue.startsWith('+') || cleanValue === '') {
+      else if (cleanValue.startsWith(phone.prefix) || cleanValue.startsWith('+') || cleanValue === '') {
         processedValue = cleanValue;
       }
       // If it starts with 977 (without +), add the +
-      else if (cleanValue.startsWith('977') && cleanValue.length > 3) {
-        const phoneDigits = cleanValue.substring(3);
-        processedValue = '+977-' + phoneDigits;
+      else if (cleanValue.startsWith(phone.countryCode) && cleanValue.length > phone.countryCode.length) {
+        const phoneDigits = cleanValue.substring(phone.countryCode.length);
+        processedValue = `${phone.prefix}-` + phoneDigits;
       }
     }
     
@@ -340,11 +341,11 @@ const CreateVendorPage = () => {
             />
             
             <FormField
-              label="VAT Number"
+              label={tax.vendorIdLabel}
               name="vatNumber"
               value={formData.vatNumber}
               onChange={handleChange}
-              placeholder="9-digit VAT number"
+              placeholder={tax.vendorIdLabel}
               error={errors.vatNumber}
             />
             

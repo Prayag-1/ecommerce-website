@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../../services/api';
 import { toast } from 'react-hot-toast';
 import { useLoading } from '../../contexts/LoadingContext';
+import { address, tax } from '../../config/brand';
 
 const FormField = ({ label, name, type = "text", value, onChange, placeholder, required = true }) => (
   <div className="space-y-1.5">
@@ -98,11 +99,7 @@ const FileUploadField = ({ label, name, value, onChange, accept = ".pdf,.doc,.do
 };
 
 const CityDropdown = ({ name, value, onChange, required = true }) => {
-  const cities = [
-    "Kathmandu", "Pokhara", "Lalitpur", "Bhaktapur", "Biratnagar", 
-    "Birgunj", "Dharan", "Itahari", "Janakpur", "Hetauda", 
-    "Nepalgunj", "Butwal", "Dhangadhi", "Bharatpur", "Tulsipur"
-  ];
+  const cities = address.cities; // store.config.json address.cities
   
   return (
     <div className="space-y-1.5">
@@ -443,7 +440,7 @@ const VendorEditPage = () => {
                 </div>
               )}
               <FormField
-                label="VAT Number"
+                label={tax.vendorIdLabel}
                 name="vatNumber"
                 value={formData.vatNumber}
                 onChange={handleChange}

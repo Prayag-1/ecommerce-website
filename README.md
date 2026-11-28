@@ -33,10 +33,14 @@ Store identity lives in one file, [store.config.json](store.config.json):
 - currency symbol and code, number format
 - default contact details
 - order-number prefix and flat shipping fee
+- email and invoice accent colour and logo
+- phone format (country code and number of digits)
+- province/state list and vendor city list
+- tax-ID labels and the vendor tax-ID format
 
-Edit it, replace the images in `src/assets/brand/`, and rebuild both apps. Contact, social and SEO values saved in Admin > Settings still override the defaults at runtime. Analytics IDs are build settings in `.env.production` (see `.env.example`).
+Edit it, replace the images in `src/assets/brand/`, and rebuild both apps. The build also publishes those images at `/brand/<file>`, which is where emails load the logo from. Contact, social and SEO values saved in Admin > Settings still override the defaults at runtime. Analytics IDs are build settings in `.env.production` (see `.env.example`).
 
-Not yet driven by the config: email and invoice colours, phone and address validation (Nepal formats), province lists, and the about-page copy beyond the store name. See [docs/THEMEABILITY.md](docs/THEMEABILITY.md).
+Still store-specific: the About page and other marketing copy (only the store name is filled in), the Fonepay QR image on the pay-now step, and the homepage hero images. See [docs/THEMEABILITY.md](docs/THEMEABILITY.md).
 
 ## Tests
 

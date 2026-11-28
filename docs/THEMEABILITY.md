@@ -6,7 +6,10 @@ Audit date: 2026-11-26. Counts are from `grep` over `src/`, `backend/src/`, `ind
 > - **Name, logos, palette, fonts, currency, contact defaults, order prefix and shipping** come from `store.config.json`, through `src/config/brand.js` and `backend/src/config/brand.js`.
 > - **Analytics IDs** are build settings (`VITE_GA_ID` and so on) and are left out when empty.
 > - **Verification:** a test build with a different name, one hex colour and USD produced the new title, palette, name and symbol, with no "Surgical Mart" left in the bundle. The current config builds byte-identical CSS.
-> - **Still to do:** step 5 (email/invoice templates and their inline hex colours) and step 6 (phone, address and tax-ID formats). Step 8 is optional. The inventory below describes the code as audited, before these changes.
+> - **Emails and invoices (step 5):** they now use the brand accent colour and logo (`email.accentColor`, `email.logo`) instead of the previous business's orange `#f97316` and its "MB" logo, `logo-orange.png`. The other inline colours are neutral greys and status colours and are left as they are.
+> - **Phone, region and tax formats (step 6):** these come from `phone`, `address` and `tax` in the config. Today's Nepal values are the defaults, so validation behaves as before.
+> - **Left:** marketing copy, the Fonepay QR image and the hero images (§2.10–2.11). Step 8 (generic Tailwind colours) is optional.
+> - The inventory below describes the code as audited, before these changes.
 
 ## 1. Short answer
 

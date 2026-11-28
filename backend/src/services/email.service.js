@@ -72,7 +72,7 @@ const sendVerificationOTP = async (email, otp) => {
     htmlContent: `
       <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
         <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="color: #f97316;">Welcome to ${brand.name}!</h1>
+          <h1 style="color: ${brand.emailAccent};">Welcome to ${brand.name}!</h1>
         </div>
         <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
           <h2 style="color: #333; margin-bottom: 20px;">Verify Your Email Address</h2>
@@ -81,7 +81,7 @@ const sendVerificationOTP = async (email, otp) => {
           </p>
           <div style="text-align: center; margin: 30px 0;">
             <div style="background: #f8f8f8; padding: 20px; border-radius: 8px; display: inline-block;">
-              <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #f97316;">${otp}</span>
+              <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: ${brand.emailAccent};">${otp}</span>
             </div>
           </div>
           <p style="color: #666; line-height: 1.6;">
@@ -118,7 +118,7 @@ const sendPasswordResetEmail = async (email, resetToken) => {
     htmlContent: `
       <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
         <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="color: #f97316;">${brand.name} Password Reset</h1>
+          <h1 style="color: ${brand.emailAccent};">${brand.name} Password Reset</h1>
         </div>
         <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
           <h2 style="color: #333; margin-bottom: 20px;">Reset Your Password</h2>
@@ -127,7 +127,7 @@ const sendPasswordResetEmail = async (email, resetToken) => {
           </p>
           <div style="text-align: center; margin: 30px 0;">
             <a href="${resetUrl}" 
-               style="background: #f97316; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+               style="background: ${brand.emailAccent}; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">
               Reset Password
             </a>
           </div>
@@ -169,7 +169,7 @@ const sendVendorPasswordResetEmail = async (email, resetToken) => {
     htmlContent: `
       <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
         <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="color: #f97316;">Vendor Password Reset</h1>
+          <h1 style="color: ${brand.emailAccent};">Vendor Password Reset</h1>
         </div>
         <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
           <h2 style="color: #333; margin-bottom: 20px;">Reset Your Vendor Password</h2>
@@ -178,7 +178,7 @@ const sendVendorPasswordResetEmail = async (email, resetToken) => {
           </p>
           <div style="text-align: center; margin: 30px 0;">
             <a href="${resetUrl}" 
-               style="background: #f97316; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+               style="background: ${brand.emailAccent}; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">
               Reset Password
             </a>
           </div>
@@ -230,7 +230,7 @@ const sendOrderNotificationToAdmins = async (order, adminEmails) => {
     htmlContent: `
       <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
         <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="color: #f97316;">New Order Alert - ${brand.name}</h1>
+          <h1 style="color: ${brand.emailAccent};">New Order Alert - ${brand.name}</h1>
         </div>
         
         <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
@@ -264,7 +264,7 @@ const sendOrderNotificationToAdmins = async (order, adminEmails) => {
           <h3 style="color: #333; margin-bottom: 15px;">Order Items</h3>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
             <thead>
-              <tr style="background: #f97316; color: white;">
+              <tr style="background: ${brand.emailAccent}; color: white;">
                 <th style="padding: 10px; text-align: left;">Product</th>
                 <th style="padding: 10px; text-align: center;">Quantity</th>
                 <th style="padding: 10px; text-align: right;">Unit Price</th>
@@ -285,9 +285,9 @@ const sendOrderNotificationToAdmins = async (order, adminEmails) => {
               <span>Shipping:</span>
               <span>${brand.currencySymbol} ${order.shipping.toFixed(2)}</span>
             </div>
-            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; border-top: 2px solid #f97316; padding-top: 10px; margin-top: 10px;">
+            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; border-top: 2px solid ${brand.emailAccent}; padding-top: 10px; margin-top: 10px;">
               <span>Total:</span>
-              <span style="color: #f97316;">${brand.currencySymbol} ${order.total.toFixed(2)}</span>
+              <span style="color: ${brand.emailAccent};">${brand.currencySymbol} ${order.total.toFixed(2)}</span>
             </div>
           </div>
 
@@ -301,7 +301,7 @@ const sendOrderNotificationToAdmins = async (order, adminEmails) => {
           <div style="text-align: center; margin-top: 30px;">
             <p style="color: #666;">Please review and process this order in the admin panel.</p>
             <a href="${getClientUrl()}/admin/orders/${order._id}" 
-               style="background: #f97316; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block; margin-top: 10px;">
+               style="background: ${brand.emailAccent}; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block; margin-top: 10px;">
               View Order in Admin Panel
             </a>
           </div>
@@ -616,7 +616,7 @@ const sendOrderConfirmationToCustomer = async (order, userEmail) => {
               <!-- Left side - Logo and Company Info -->
               <div style="display: flex; align-items: center; flex: 1; min-width: 200px;">
                 <img 
-                  src="${getClientUrl()}/uploads/logo-orange.png" 
+                  src="${getClientUrl()}/brand/${brand.emailLogo}" 
                   alt="${brand.name} logo" 
                   style="height: 50px; width: 50px; margin-right: 15px; object-fit: contain;"
                   onerror="this.style.display='none';"
@@ -625,7 +625,7 @@ const sendOrderConfirmationToCustomer = async (order, userEmail) => {
                   <div style="font-size: 28px; font-weight: bold; color: #1f2937; margin-bottom: 4px;">
                     ${brand.logoText.primary}
                   </div>
-                  <div style="font-size: 14px; color: #f97316; font-weight: 600;">
+                  <div style="font-size: 14px; color: ${brand.emailAccent}; font-weight: 600;">
                     Nepal
                   </div>
                 </div>
@@ -770,7 +770,7 @@ const sendOrderConfirmationToCustomer = async (order, userEmail) => {
             <p>For any questions, please contact our customer support.</p>
             <p style="margin-top: 15px;">
               <a href="${getClientUrl()}/account/orders" 
-                 style="background: #f97316; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                 style="background: ${brand.emailAccent}; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
                 View Order Details
               </a>
             </p>
@@ -858,7 +858,7 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
       htmlContent: `
         <div style="max-width: 700px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
           <div style="text-align: center; margin-bottom: 20px;">
-            <h1 style="color: #f97316;">New Order Alert - ${brand.name}</h1>
+            <h1 style="color: ${brand.emailAccent};">New Order Alert - ${brand.name}</h1>
           </div>
           
           <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
@@ -886,7 +886,7 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
             <h3 style="color: #333; margin-bottom: 15px;">Your Products in This Order</h3>
             <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
               <thead>
-                <tr style="background: #f97316; color: white;">
+                <tr style="background: ${brand.emailAccent}; color: white;">
                   <th style="padding: 10px; text-align: left;">Product</th>
                   <th style="padding: 10px; text-align: center;">Quantity</th>
                   <th style="padding: 10px; text-align: right;">Unit Price</th>
@@ -899,9 +899,9 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
             </table>
 
             <div style="background: #f8f8f8; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
-              <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; border-top: 2px solid #f97316; padding-top: 10px; margin-top: 10px;">
+              <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 18px; border-top: 2px solid ${brand.emailAccent}; padding-top: 10px; margin-top: 10px;">
                 <span>Your Products Total:</span>
-                <span style="color: #f97316;">${brand.currencySymbol} ${totalValue.toFixed(2)}</span>
+                <span style="color: ${brand.emailAccent};">${brand.currencySymbol} ${totalValue.toFixed(2)}</span>
               </div>
             </div>
 
@@ -916,7 +916,7 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
               <p style="color: #666; margin-bottom: 15px;">Please process and ship your products for this order.</p>
               <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
                 <a href="${getClientUrl()}/vendor/orders/${order._id}" 
-                   style="background: #f97316; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   style="background: ${brand.emailAccent}; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
                   View Order Details
                 </a>
                 <a href="${getClientUrl()}/vendor/orders/${order._id}?action=mark-shipped" 

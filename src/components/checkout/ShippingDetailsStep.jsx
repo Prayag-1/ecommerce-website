@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { phone, address, tax } from '../../config/brand';
 
 const ShippingDetailsStep = ({ onNext, onBack, initialData, orderSummary }) => {
   const [formData, setFormData] = useState({
@@ -23,20 +24,8 @@ const ShippingDetailsStep = ({ onNext, onBack, initialData, orderSummary }) => {
 
   // Handle phone number formatting
   const handlePhoneChange = (e) => {
-    let value = e.target.value.replace(/[^\d]/g, ''); // Keep only digits
-
-    // Add the +977 prefix if not already there
-    if (!value.startsWith('977')) {
-      value = '977' + value;
-    }
-    
-    // Limit to +977 followed by 10 digits
-    if (value.length > 13) {
-      value = value.substring(0, 13);
-    }
-    
-    // Format with the '+' sign
-    const formattedValue = '+' + value;
+    // "+<country code><national digits>", from store.config.json
+    const formattedValue = phone.toInternational(e.target.value);
     
     setFormData(prev => ({
       ...prev,
@@ -63,9 +52,9 @@ const ShippingDetailsStep = ({ onNext, onBack, initialData, orderSummary }) => {
       return;
     }
     
-    // Basic phone validation (should have +977 and 10 more digits)
-    if (!formData.phone.match(/^\+977\d{10}$/)) {
-      alert('Please enter a valid phone number in format +977XXXXXXXXXX');
+    // Phone must be +<country code> followed by the national digits
+    if (!phone.isValidInternational(formData.phone)) {
+      alert(`Please enter a valid phone number in format ${phone.prefix}${'X'.repeat(phone.nationalDigits)}`);
       return;
     }
     
@@ -108,11 +97,11 @@ const ShippingDetailsStep = ({ onNext, onBack, initialData, orderSummary }) => {
                   name="phone"
                   value={formData.phone}
                   onChange={handlePhoneChange}
-                  placeholder="+9771234567890"
+                  placeholder={`${phone.prefix}${phone.example}`}
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 />
-                <div className="text-xs text-gray-500 mt-1">Format: +977 followed by 10 digits</div>
+                <div className="text-xs text-gray-500 mt-1">Format: {phone.prefix} followed by {phone.nationalDigits} digits</div>
               </div>
             </div>
 
@@ -167,7 +156,7 @@ const ShippingDetailsStep = ({ onNext, onBack, initialData, orderSummary }) => {
             {/* Province */}
             <div>
               <label htmlFor="province" className="block text-sm font-medium text-gray-700 mb-1">
-                Province*
+                {address.regionLabel}*
               </label>
               <select
                 id="province"
@@ -177,21 +166,17 @@ const ShippingDetailsStep = ({ onNext, onBack, initialData, orderSummary }) => {
                 required
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500 focus:border-transparent"
               >
-                <option value="">Select Province</option>
-                <option value="bagmati">Bagmati Pradesh</option>
-                <option value="gandaki">Gandaki Pradesh</option>
-                <option value="karnali">Karnali Pradesh</option>
-                <option value="lumbini">Lumbini Pradesh</option>
-                <option value="madhesh">Madhesh Pradesh</option>
-                <option value="province1">Koshi Pradesh</option>
-                <option value="sudurpashchim">Sudurpashchim Pradesh</option>
+                <option value="">Select {address.regionLabel}</option>
+                {address.regions.map(region => (
+                  <option key={region.value} value={region.value}>{region.label}</option>
+                ))}
               </select>
             </div>
 
             {/* PAN Number (Optional) */}
             <div>
               <label htmlFor="panNumber" className="block text-sm font-medium text-gray-700 mb-1">
-                PAN Number <span className="text-gray-500 text-xs">(Optional)</span>
+                {tax.customerIdLabel} <span className="text-gray-500 text-xs">(Optional)</span>
               </label>
               <input
                 type="text"

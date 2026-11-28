@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const brand = require('../config/brand');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
@@ -40,10 +41,10 @@ const userSchema = new mongoose.Schema({
     validate: {
       validator: function(phone) {
         if (!phone) return true; // Allow empty for backward compatibility
-        // Allow various phone formats (Nepal: +977-xxx-xxx-xxxx, 9xxx-xxx-xxx, etc.)
-        return /^(\+977-?)?[0-9]{10}$/.test(phone.replace(/[\s-]/g, ''));
+        // Format from store.config.json (phone.countryCode, phone.nationalDigits)
+        return brand.phone.isValid(phone);
       },
-      message: 'Please enter a valid Nepali phone number'
+      message: 'Please enter a valid phone number'
     }
   },
   address: {
