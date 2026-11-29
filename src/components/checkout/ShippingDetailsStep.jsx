@@ -188,10 +188,10 @@ const ShippingDetailsStep = ({ onNext, onBack, initialData, orderSummary }) => {
               />
             </div>
 
-            {/* Clinic/Hospital Name (Optional) */}
+            {/* Company or organisation (optional; stored as clinicName) */}
             <div>
               <label htmlFor="clinicName" className="block text-sm font-medium text-gray-700 mb-1">
-                Clinic/Hospital Name <span className="text-gray-500 text-xs">(Optional)</span>
+                Company or organisation <span className="text-gray-500 text-xs">(Optional)</span>
               </label>
               <input
                 type="text"

@@ -189,7 +189,7 @@ const MediaPage = () => {
 
         {view === "grid" && (
           <>
-            <div className="absolute inset-0 bg-gradient-to-t from-admin-slate-900/70 via-admin-slate-900/50 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-300" />
             <div className="absolute inset-0 p-4 flex flex-col justify-between opacity-0 group-hover:opacity-100 transition-all duration-300">
               <div className="flex justify-end">
                 <button

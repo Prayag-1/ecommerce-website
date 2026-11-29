@@ -18,7 +18,7 @@ The question here is: what would have to exist before this could be sold to *any
 | 7 | Shipping rules | Flat Rs 100, hard-coded in two places (server and client) | 4–5 |
 | 8 | Setup wizard for a new client | None. A fresh install cannot log in and the admin homepage editor returns 500 | 5–7 |
 | 9 | Seed / demo data | None. Two admin-creation scripts only | 2–3 |
-| 10 | Buyer documentation | Docs describe a different deployment (dentalkartnepal) and stale APIs | 4–5 |
+| 10 | Buyer documentation | Docs describe a different deployment (nooko) and stale APIs | 4–5 |
 | 11 | Licence terms | None. No LICENSE file; backend `package.json` says ISC; third-party images hot-linked | 1–2 (+ legal review) |
 | 12 | SEO | Client-rendered SPA, one static `<title>`, no sitemap, no robots.txt, no SSR | 6–10 |
 | 13 | Accessibility | Not audited by the authors; no a11y lint; many icon-only buttons | 5–8 |
@@ -49,7 +49,7 @@ Today `paymentMethod` is `pay-later | pay-now`. "Pay now" means the customer sca
 >
 > The original assessment follows.
 
-Uploads go to `backend/public/uploads` (media, flash deals) and to a hard-coded `/var/www/surgicalmartnepal/public/uploads/payments` (payment screenshots), and are served by `express.static`. This breaks on Vercel (read-only, ephemeral disk), on any second server, and on Windows. Needed: one `storage` module with `local` and `s3`-compatible drivers (S3, R2, Spaces, MinIO), one multer config, and signed URLs for payment proofs, which are personal data and are currently public to anyone who can guess a filename.
+Uploads go to `backend/public/uploads` (media, flash deals) and to a hard-coded `/var/www/nooko/public/uploads/payments` (payment screenshots), and are served by `express.static`. This breaks on Vercel (read-only, ephemeral disk), on any second server, and on Windows. Needed: one `storage` module with `local` and `s3`-compatible drivers (S3, R2, Spaces, MinIO), one multer config, and signed URLs for payment proofs, which are personal data and are currently public to anyone who can guess a filename.
 
 ### 3. SMS (2–3 days)
 None exists. Add a `notify` service with email and SMS channels behind an interface, one global driver (Twilio) and one regional example, and templates for order placed / shipped / OTP. Phone validation is Nepal-only today (`/^(\+977-?)?[0-9]{10}$/`) and must become E.164 first (see THEMEABILITY.md §5).
@@ -79,16 +79,16 @@ What a new client hits today on a fresh install:
 A wizard should: create the first admin, set store name/logo/colours/currency/country/timezone, email provider keys, payment provider, and write default settings that pass validation.
 
 ### 9. Seed / demo data (2–3 days)
-None. A buyer evaluating a theme expects `npm run seed` to produce categories, brands, 30–50 products with images the buyer is licensed to use, a vendor, orders in each status, and reviews. The current hero images are hot-linked from `images.dentalkart.com`, a third party.
+None. A buyer evaluating a theme expects `npm run seed` to produce categories, brands, 30–50 products with images the buyer is licensed to use, a vendor, orders in each status, and reviews. The current hero images are hot-linked from `images.example.com`, a third party.
 
 ### 10. Buyer documentation (4–5 days)
-Existing docs describe other deployments and older APIs. `docs/vps_hosting.md` is a guide for "dentalkartnepal" with sample DB passwords; `apache-config.txt` points at `/var/www/medical-bazzar` and port 3001. `API-v2-Documentation.md` and `backend/src/API_DOCUMENTATION.md` reference medicalbazaar. `MOBILE_APP_DESIGN_GUIDE.md` is empty. Needed: install guide, env reference, deploy guides (one VPS + one PaaS), rebrand guide, admin user guide, vendor user guide, API reference generated from code, changelog.
+Existing docs describe other deployments and older APIs. `docs/vps_hosting.md` is a guide for "nooko" with sample DB passwords; `apache-config.txt` points at `/var/www/nooko` and port 3001. `API-v2-Documentation.md` and `backend/src/API_DOCUMENTATION.md` reference an earlier store. `MOBILE_APP_DESIGN_GUIDE.md` is empty. Needed: install guide, env reference, deploy guides (one VPS + one PaaS), rebrand guide, admin user guide, vendor user guide, API reference generated from code, changelog.
 
 ### 11. Licence terms (1–2 days + legal review)
 No LICENSE file. Frontend `package.json` has no licence field; backend says `ISC`. Before selling: choose terms (e.g. per-site commercial licence), check every dependency licence, remove or license all bundled imagery (`public/uploads` ships 13 uploaded product images and a PDF; `backend/public/uploads/payments` ships 3 customer payment screenshots, which also must be deleted for privacy), and remove third-party hot-links.
 
 ### 12. SEO (6–10 days)
-The storefront is a client-rendered SPA. Crawlers get one static `<title>Surgical Mart Nepal</title>` and the page description is set later by a `SEOHead` component. There is no sitemap.xml, no robots.txt, no canonical URLs, and no structured data (Product, Offer, BreadcrumbList). Product slugs currently change on every save (AUDIT.md §8 #6), which would destroy indexing on its own. Options: prerender product/category pages at build time (cheaper) or move the storefront to SSR (more work, much better).
+The storefront is a client-rendered SPA. Crawlers get one static `<title>Nooko Store</title>` and the page description is set later by a `SEOHead` component. There is no sitemap.xml, no robots.txt, no canonical URLs, and no structured data (Product, Offer, BreadcrumbList). Product slugs currently change on every save (AUDIT.md §8 #6), which would destroy indexing on its own. Options: prerender product/category pages at build time (cheaper) or move the storefront to SSR (more work, much better).
 
 ### 13. Accessibility (5–8 days)
 Not measured by the authors. From the code: many icon-only buttons with no accessible name, colour palette names that do not match values (so contrast was never systematically checked), and inline SVG path data that is malformed. Every admin page logs `<path> attribute d: Expected arc flag`. Add `eslint-plugin-jsx-a11y`, an axe pass in Playwright, fix focus management in dialogs, and run a WCAG 2.2 AA contrast check on the palette.

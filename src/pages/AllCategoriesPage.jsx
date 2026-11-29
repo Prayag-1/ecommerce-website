@@ -105,7 +105,7 @@ const AllCategoriesContent = () => {
             Main Product Categories
           </h1>
           <p className="text-sm md:text-base mt-2">
-            Browse main medical equipment categories for your healthcare needs
+            Find what you need, sorted by category
           </p>
         </div>
       </div>
@@ -236,37 +236,6 @@ const AllCategoriesContent = () => {
         )}
       </div>
 
-      {/* SEO Content Section */}
-      <div className="container mx-auto px-4 py-8 border-t border-admin-slate-200">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-xl md:text-2xl font-heading font-bold text-admin-slate-800 mb-4">
-            Main Medical Equipment Categories
-          </h2>
-          <div className="text-sm md:text-base text-admin-slate-800 space-y-4">
-            <p>
-              {brand.name} offers a comprehensive range of main medical
-              equipment categories to meet the diverse needs of healthcare
-              professionals and facilities across Nepal. Our extensive catalog
-              is organized into intuitive main categories to help you quickly find
-              the exact medical supplies you need.
-            </p>
-            <p>
-              Each category features carefully selected products that meet
-              international quality standards and regulatory requirements. From
-              diagnostic devices to surgical instruments, from patient care
-              products to laboratory equipment, we provide access to the full
-              spectrum of healthcare supplies.
-            </p>
-            <p>
-              Our product categories are regularly updated to include the latest
-              innovations and advancements in medical technology. Browse through
-              our categories to discover high-quality medical equipment at
-              competitive prices, all backed by our commitment to exceptional
-              customer service and technical support.
-            </p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
@@ -283,7 +252,7 @@ const AllCategoriesPage = () => {
                 Main Product Categories
               </h1>
               <p className="text-sm md:text-base mt-2">
-                Browse main medical equipment categories for your healthcare needs
+                Find what you need, sorted by category
               </p>
             </div>
           </div>

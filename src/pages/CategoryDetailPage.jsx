@@ -135,10 +135,10 @@ const CategoryDetailPage = () => {
       {category && (
         <SEOHead 
           title={`${category.name} | ${brand.seo.siteName}`}
-          description={category.description || `Browse ${category.name} products. Quality medical devices and healthcare equipment in Nepal.`}
+          description={category.description || `Browse ${category.name} products at ${brand.name}.`}
           url={`${window.location.origin}/category/${category.slug}`}
           type="website"
-          keywords={`${category.name}, medical devices, healthcare, Nepal, ${category.parent?.name || ''}`}
+          keywords={`${category.name}, ${brand.name}, ${category.parent?.name || ''}`}
         />
       )}
       

@@ -107,14 +107,11 @@ const OrdersPage = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-admin-slate-800 to-admin-slate-700 dark:from-admin-slate-900 dark:to-admin-slate-800 p-8">
-        <div className="relative z-10">
-          <h1 className="text-2xl font-bold text-white">Orders</h1>
-          <p className="mt-1 text-sm text-admin-slate-200">
+      <div className="pb-2">
+          <h1 className="font-heading text-3xl font-bold text-admin-slate-900 dark:text-white">Orders</h1>
+          <p className="mt-1 text-sm text-admin-slate-500 dark:text-admin-slate-400">
             Manage and track all orders
           </p>
-        </div>
-        <div className="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-primary-500/20 to-transparent rounded-full transform translate-x-32 -translate-y-32"></div>
       </div>
 
       {/* Search and Export */}

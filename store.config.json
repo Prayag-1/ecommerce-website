@@ -1,43 +1,102 @@
 {
-  "$comment": "Store branding and defaults. Edit this file and put logo files in src/assets/brand/, then rebuild. Contact, social and SEO values saved in Admin > Settings override the defaults here at runtime. Colours: give a palette as one hex colour (shades are generated) or as a full 50-950 shade map.",
-  "name": "Surgical Mart Nepal",
-  "shortName": "SM Nepal",
+  "$comment": "Store branding and defaults. Edit this file and put logo files in src/assets/brand/, then rebuild. Contact, social and SEO values saved in Admin > Settings override the defaults here at runtime. Colours: give a palette as one hex colour (shades are generated) or as a full 50-950 shade map. Online QR payment (payments.payNow) stays off until you put the store's own QR image in src/assets/brand/ and set qrImage and enabled: true.",
+  "name": "Nooko Store",
+  "shortName": "Nooko",
   "logoText": {
-    "primary": "Surgical Mart",
-    "secondary": "Nepal"
+    "primary": "nooko",
+    "secondary": ""
   },
-  "url": "https://surgicalmartnepal.com",
+  "url": "",
   "seo": {
-    "siteName": "Medical Devices Nepal",
-    "defaultTitle": "Medical Devices Nepal | Quality Healthcare Equipment"
+    "siteName": "Nooko Store",
+    "defaultTitle": "Nooko Store | Shop online"
   },
   "hero": {
-    "title": "Quality medical and surgical supplies",
-    "subtitle": "Equipment and consumables for hospitals, clinics and healthcare professionals across Nepal.",
-    "ctaLabel": "Shop all products",
+    "title": "Everyday things, delivered.",
+    "subtitle": "Shop trusted brands and local sellers in one place, and pay when your order arrives.",
+    "ctaLabel": "Start shopping",
     "ctaLink": "/products"
   },
+  "about": {
+    "title": "We're Nooko.",
+    "intro": "Nooko is an online store for the things you buy every week and the things you have been meaning to get. We bring trusted brands and sellers from around the country into one place, so you can find it, order it and get on with your day.",
+    "story": [
+      "We started Nooko because shopping online still felt harder than it should: unclear prices, slow replies and no way to know where an order was.",
+      "So we kept it simple. Every price is shown up front, delivery included. You can pay when your order arrives. And your account shows exactly where each order is, from the moment you place it."
+    ],
+    "values": [
+      {
+        "title": "Clear prices",
+        "text": "The price you see is the price you pay. Delivery cost is shown before you check out."
+      },
+      {
+        "title": "Pay your way",
+        "text": "Pay in cash when your order arrives, or online where the store offers it."
+      },
+      {
+        "title": "Checked sellers",
+        "text": "Products from other sellers are reviewed by our team before they appear in the store."
+      },
+      {
+        "title": "Orders you can follow",
+        "text": "See every order, its payment and its delivery status in your account."
+      }
+    ]
+  },
   "logo": {
-    "header": "logo-header.jpg",
-    "light": "logo-main.png",
-    "favicon": "favicon.png"
+    "header": "logo-mark.svg",
+    "light": "logo-mark.svg",
+    "favicon": "favicon.svg"
   },
   "colors": {
     "primary": {
-      "50": "#f8fbfd", "100": "#e8f4f8", "200": "#d1e9f1", "300": "#a3d2e7", "400": "#6bb5d8", "500": "#033f63", "600": "#2a5a7d", "700": "#1e4861", "800": "#123650", "900": "#0a2742", "950": "#051a33" },
+      "50": "#FDF3EE",
+      "100": "#FBE4D7",
+      "200": "#F6C6AE",
+      "300": "#EE9A73",
+      "400": "#E26A3C",
+      "500": "#C8471D",
+      "600": "#AE3B17",
+      "700": "#8F3014",
+      "800": "#6F2612",
+      "900": "#521D0F",
+      "950": "#33120A"
+    },
     "secondary": {
-      "50": "#f6f9f9", "100": "#e8f1f1", "200": "#d1e3e3", "300": "#9fc7c8", "400": "#5a9fa5", "500": "#28666e", "600": "#3d7d85", "700": "#356b73", "800": "#2d5960", "900": "#24484e", "950": "#1b373c" },
+      "50": "#EEF5F3",
+      "100": "#D6E8E3",
+      "200": "#ADD1C7",
+      "300": "#7FB4A6",
+      "400": "#4F9383",
+      "500": "#2D7565",
+      "600": "#225E51",
+      "700": "#1C4B41",
+      "800": "#173D35",
+      "900": "#12302A",
+      "950": "#0B1E1A"
+    },
     "accent": {
-      "50": "#f8faf8", "100": "#f0f4f1", "200": "#e1e8e2", "300": "#c3d1c5", "400": "#9eb5a5", "500": "#7c9885", "600": "#8aaa93", "700": "#6d8a76", "800": "#5c7663", "900": "#4b6151", "950": "#3a4d40" }
+      "50": "#FBF8F2",
+      "100": "#F6EFE2",
+      "200": "#EEDFC4",
+      "300": "#E3CA9E",
+      "400": "#D6B176",
+      "500": "#C79A55",
+      "600": "#A87E3F",
+      "700": "#866332",
+      "800": "#654A26",
+      "900": "#47341B",
+      "950": "#2B1F10"
+    }
   },
   "email": {
-    "accentColor": "#033f63",
-    "logo": "logo-main.png"
+    "accentColor": "#C8471D",
+    "logo": "logo-email.png"
   },
   "fonts": {
-    "body": "Inter",
-    "heading": "Poppins",
-    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+    "body": "Figtree",
+    "heading": "Bricolage Grotesque",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap"
   },
   "locale": {
     "language": "en",
@@ -109,25 +168,25 @@
     "vendorIdHint": "exactly 9 digits"
   },
   "contact": {
-    "email": "info@medicalbazzar.com.np",
-    "supportEmail": "support@medicalbazzar.com",
-    "phone": "+977 980-123-4567",
-    "whatsapp": "9779851169537",
+    "email": "",
+    "supportEmail": "",
+    "phone": "",
+    "whatsapp": "",
     "address": {
-      "street": "Kathmandu Medical College Road",
-      "city": "Kathmandu",
-      "province": "Bagmati Province"
+      "street": "",
+      "city": "",
+      "province": ""
     }
   },
   "orders": {
-    "numberPrefix": "MB",
+    "numberPrefix": "NK",
     "flatShipping": 100
   },
   "payments": {
     "payNow": {
-      "enabled": true,
+      "enabled": false,
       "provider": "Fonepay",
-      "qrImage": "payment-qr.jpeg",
+      "qrImage": "",
       "referenceLabel": "Transaction ID",
       "referenceHint": "The transaction or reference ID shown in your banking app after paying",
       "autoCancelAfterDays": 3

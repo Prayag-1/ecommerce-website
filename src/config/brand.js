@@ -27,6 +27,13 @@ export const brand = {
     ctaLabel: config.hero?.ctaLabel || 'Shop all products',
     ctaLink: config.hero?.ctaLink || '/products'
   },
+  // About page text
+  about: {
+    title: config.about?.title || `About ${config.name}`,
+    intro: config.about?.intro || '',
+    story: config.about?.story || [],
+    values: config.about?.values || []
+  },
   contact: { ...config.contact },
   orders: { ...config.orders },
   locale: { ...config.locale }

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from '../services/api';
 import { toast } from 'react-hot-toast';
+import { Check } from 'lucide-react';
+import BrandLogo from '../components/layout/BrandLogo';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -90,7 +92,7 @@ const SignupPage = () => {
               Create an Account
             </h1>
             <p className="mt-2 text-gray-600 text-sm">
-              Join {brand.name} and get access to quality medical supplies
+              Join {brand.name} to track orders and check out faster
             </p>
           </div>
 
@@ -233,40 +235,21 @@ const SignupPage = () => {
       </div>
 
       {/* Right Side - Branding/Visual Content */}
-      <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-center bg-gradient-to-br from-primary-500 to-primary-600 px-8 py-12">
-        <div className="text-center text-white max-w-lg">
-          <div className="mb-6">
-            <div className="mb-6">
-              <img 
-                src={brand.logo.light} 
-                alt={`${brand.name} logo`} 
-                className="h-32 mx-auto mb-4 object-contain brightness-0 invert"
-              />
-            </div>
-            <h2 className="text-2xl font-bold mb-3">
-              {brand.name}
-            </h2>
-            <p className="text-base text-primary-100 leading-relaxed">
-              Your trusted source for quality medical supplies and equipment.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-center space-x-3">
-              <div className="w-2 h-2 bg-white rounded-full"></div>
-              <span className="text-primary-100 text-sm">Quality medical supplies</span>
-            </div>
-            <div className="flex items-center justify-center space-x-3">
-              <div className="w-2 h-2 bg-white rounded-full"></div>
-              <span className="text-primary-100 text-sm">Fast delivery nationwide</span>
-            </div>
-            <div className="flex items-center justify-center space-x-3">
-              <div className="w-2 h-2 bg-white rounded-full"></div>
-              <span className="text-primary-100 text-sm">Expert customer support</span>
-            </div>
-          </div>
+      <aside className="hidden lg:flex lg:w-[44%] lg:flex-col lg:justify-between bg-secondary-900 px-12 py-14 text-white">
+        <BrandLogo tone="light" to={null} />
+        <div>
+          <h2 className="font-heading text-3xl font-bold leading-tight text-white">{brand.hero.title}</h2>
+          <ul className="mt-8 space-y-4 text-secondary-100">
+            {['Track every order from your account', 'Pay when your order arrives', 'Save things to your wishlist for later'].map(item => (
+              <li key={item} className="flex items-center gap-3">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary-500 text-white"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span>
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+        <p className="text-sm text-secondary-200">&copy; {new Date().getFullYear()} {brand.name}</p>
+      </aside>
     </div>
   );
 };

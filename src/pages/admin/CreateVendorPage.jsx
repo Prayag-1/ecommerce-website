@@ -283,26 +283,23 @@ const CreateVendorPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-admin-slate-800 to-admin-slate-700 dark:from-admin-slate-900 dark:to-admin-slate-800 p-8">
-        <div className="relative z-10">
+      <div className="pb-2">
           <div className="flex items-center space-x-4">
             <button
               onClick={() => navigate('/admin/vendors')}
-              className="p-2 text-admin-slate-300 hover:text-white transition-colors duration-200"
+              className="p-2 text-admin-slate-500 hover:text-admin-slate-900 dark:hover:text-white transition-colors duration-200"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-white">Create New Vendor</h1>
-              <p className="mt-1 text-sm text-admin-slate-200">
+              <h1 className="font-heading text-3xl font-bold text-admin-slate-900 dark:text-white">Create New Vendor</h1>
+              <p className="mt-1 text-sm text-admin-slate-500 dark:text-admin-slate-400">
                 Add a new vendor to the platform
               </p>
             </div>
           </div>
-        </div>
-        <div className="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-admin-ucla-500/20 to-transparent rounded-full transform translate-x-32 -translate-y-32"></div>
       </div>
 
       {/* Form */}

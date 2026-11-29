@@ -17,6 +17,14 @@ const ErrorHandler = (err, req, res, next) => {
         });
     }
 
+    // A malformed id in the URL (e.g. /api/orders/abc): nothing to find
+    if (err.name === 'CastError' && err.kind === 'ObjectId') {
+        return res.status(404).json({
+            success: false,
+            message: 'Not found'
+        });
+    }
+
     // Mongoose validation error
     if (err.name === 'ValidationError') {
         const message = Object.values(err.errors).map(val => val.message);

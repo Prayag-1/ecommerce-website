@@ -1,126 +1,55 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import SuspenseOutlet from './SuspenseOutlet';
 import { useAuth } from '../../contexts/AuthContext';
-import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
-import * as ScrollArea from '@radix-ui/react-scroll-area';
-import * as Separator from '@radix-ui/react-separator';
-import { cn } from '../../lib/utils';
-import AccountNavigation from './AccountNavigation';
-import { brand } from '../../config/brand';
+
+// Customer account: a plain page with tabs across the top (no sidebar)
+const TABS = [
+  { to: '/account', label: 'Overview', end: true },
+  { to: '/account/orders', label: 'Orders' },
+  { to: '/account/wishlist', label: 'Wishlist' },
+  { to: '/account/profile', label: 'Profile' },
+  { to: '/account/settings', label: 'Settings' }
+];
 
 const DashboardLayout = () => {
   const { currentUser } = useAuth();
 
-  // Prevent body scrolling when dashboard is active
-  React.useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-    
-    return () => {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-    };
-  }, []);
-
   return (
-    <div className="h-screen md:h-[calc(100vh-4rem)] bg-slate-50 flex flex-col overflow-hidden">
-      {/* Mobile Header - Visible only on mobile */}
-      <header className="md:hidden bg-white shadow-sm border-b border-slate-200 flex-shrink-0 z-header">
-        <div className="px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Avatar className="h-10 w-10">
-                <AvatarImage 
-                  src={currentUser?.avatar} 
-                  alt={currentUser?.name || 'User avatar'} 
-                />
-                <AvatarFallback className="bg-primary-100 text-primary-600 font-semibold">
-                  {currentUser?.name?.charAt(0) || 'U'}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col min-w-0">
-                <h2 className="text-mobile-small font-semibold text-slate-900 truncate">
-                  Welcome back
-                </h2>
-                <p className="text-2xs text-slate-600 truncate">
-                  {currentUser?.name || 'User'}
-                </p>
-              </div>
-            </div>
-            
-            {/* Optional: Add mobile menu trigger here */}
-            <div className="w-6 h-6" /> {/* Placeholder for balance */}
-          </div>
+    <div className="page-wrap py-8 md:py-10">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="page-title">Your account</h1>
+          {currentUser && (
+            <p className="mt-1 text-sm text-gray-500">{currentUser.name} · {currentUser.email}</p>
+          )}
         </div>
-      </header>
-
-      <div className="flex-1 flex overflow-hidden min-h-0">
-        {/* Desktop Sidebar - Hidden on mobile */}
-        <aside className="hidden md:flex md:flex-col md:w-80 md:flex-shrink-0 md:h-full">
-          <div className="flex flex-col h-full bg-white shadow-lg border-r border-slate-200">
-            {/* Desktop User Profile Section */}
-            <div className="p-6 border-b border-slate-200">
-              <div className="flex items-center space-x-4">
-                <Avatar className="h-12 w-12">
-                  <AvatarImage 
-                    src={currentUser?.avatar} 
-                    alt={currentUser?.name || 'User avatar'} 
-                  />
-                  <AvatarFallback className="bg-primary-100 text-primary-600 text-lg font-semibold">
-                    {currentUser?.name?.charAt(0) || 'U'}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-base font-semibold text-slate-900 truncate">
-                    {currentUser?.name || 'User'}
-                  </h3>
-                  <p className="text-sm text-slate-600 truncate">
-                    {currentUser?.email}
-                  </p>
-                  <div className="flex items-center mt-1">
-                    <div className="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
-                    <span className="text-2xs text-slate-500">Online</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Desktop Navigation */}
-            <ScrollArea.Root className="flex-1">
-              <ScrollArea.Viewport className="h-full w-full">
-                <div className="py-4">
-                  <AccountNavigation variant="desktop" />
-                </div>
-              </ScrollArea.Viewport>
-              <ScrollArea.Scrollbar 
-                className="flex select-none touch-none p-0.5 bg-slate-100 transition-colors duration-150 ease-out hover:bg-slate-200 data-[orientation=vertical]:w-2.5 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:h-2.5"
-                orientation="vertical"
-              >
-                <ScrollArea.Thumb className="flex-1 bg-slate-400 rounded-[10px] relative before:content-[''] before:absolute before:top-1/2 before:left-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:w-full before:h-full before:min-w-[44px] before:min-h-[44px]" />
-              </ScrollArea.Scrollbar>
-            </ScrollArea.Root>
-
-            {/* Desktop Footer */}
-            <div className="p-4 border-t border-slate-200">
-              <div className="text-2xs text-slate-500 text-center">
-                <p>{brand.name}</p>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        {/* Main Content Area */}
-        <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
-          <div className="p-4 md:p-8 pb-40 md:pb-8">
-            <SuspenseOutlet />
-          </div>
-        </main>
       </div>
 
-      {/* Mobile Bottom Navigation - Fixed at bottom */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-sticky bg-white border-t border-slate-200 shadow-bottom-nav flex-shrink-0">
-        <AccountNavigation variant="mobile" />
+      <nav aria-label="Account" className="-mx-4 mt-6 overflow-x-auto border-b border-gray-200 px-4 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul className="flex gap-6">
+          {TABS.map(tab => (
+            <li key={tab.to}>
+              <NavLink
+                to={tab.to}
+                end={tab.end}
+                className={({ isActive }) =>
+                  `relative inline-flex h-11 items-center whitespace-nowrap text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'text-gray-900 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-gray-900'
+                      : 'text-gray-500 hover:text-gray-900'
+                  }`
+                }
+              >
+                {tab.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="mt-8">
+        <SuspenseOutlet />
       </div>
     </div>
   );

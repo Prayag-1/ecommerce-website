@@ -2,7 +2,6 @@ import React, { useState, Suspense } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ErrorBoundary } from 'react-error-boundary';
 import { useOrderDetail, useCancelOrder } from "../../hooks/queries/useOrderQueries";
-import AccountLayout from "../../components/layout/AccountLayout";
 import LoadingSpinner from "../../components/ui/LoadingSpinner";
 import Badge from "../../components/ui/Badge";
 import ErrorDisplay from "../../components/error/ErrorDisplay";
@@ -295,7 +294,7 @@ const OrderDetailContent = () => {
               </p>
               {currentOrder.shippingDetails.clinicName && (
                 <p className="text-sm mb-1">
-                  <span className="font-medium">Clinic:</span>{" "}
+                  <span className="font-medium">Company:</span>{" "}
                   {currentOrder.shippingDetails.clinicName}
                 </p>
               )}

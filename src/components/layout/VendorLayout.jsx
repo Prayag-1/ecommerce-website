@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import SuspenseOutlet from './SuspenseOutlet';
 import brand from '../../config/brand';
+import BrandLogo from './BrandLogo';
 
 const navigation = [
   {
@@ -83,7 +84,7 @@ const VendorLayout = () => {
       {/* Mobile Navigation Overlay */}
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 z-20 bg-black bg-opacity-50 lg:hidden"
+          className="fixed inset-0 z-20 bg-gray-900/40 lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
@@ -95,13 +96,14 @@ const VendorLayout = () => {
         ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
         {/* Logo */}
-        <div className="h-16 flex items-center justify-between px-4 bg-primary-500">
-          <Link to="/vendor/dashboard" className="text-white text-lg font-bold">
-            {brand.shortName} Vendor
-          </Link>
+        <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
+          <div className="flex items-center gap-2.5">
+            <BrandLogo to="/vendor/dashboard" size="sm" />
+            <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-gray-600">Seller</span>
+          </div>
           <button
             onClick={() => setIsSidebarOpen(false)}
-            className="lg:hidden text-white hover:text-gray-200"
+            className="lg:hidden text-gray-500 hover:text-gray-900"
           >
             <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -116,10 +118,10 @@ const VendorLayout = () => {
               <li key={item.name}>
                 <Link
                   to={item.path}
-                  className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors
+                  className={`flex items-center px-3 h-10 text-sm font-medium rounded-lg transition-colors
                     ${isActiveRoute(item.path)
-                      ? 'bg-primary-50 text-primary-600'
-                      : 'text-gray-700 hover:bg-gray-50'
+                      ? 'bg-gray-100 text-gray-900'
+                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                 >
                   {item.icon}

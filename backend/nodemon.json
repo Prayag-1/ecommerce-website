@@ -1,0 +1,6 @@
+{
+  "watch": ["src", ".env", "../store.config.json"],
+  "ext": "js,json",
+  "ignore": ["public/**", "uploads/**", "tests/**"],
+  "delay": 300
+}

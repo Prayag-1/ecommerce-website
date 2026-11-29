@@ -1,13 +1,13 @@
 <VirtualHost *:443>
-    ServerName surgicalmartnepal.com
-    ServerAlias www.surgicalmartnepal.com
+    ServerName example.com
+    ServerAlias www.example.com
 
-    DocumentRoot /var/www/medical-bazzar/dist
+    DocumentRoot /var/www/nooko/dist
 
     # SSL Configuration
     SSLEngine on
-    SSLCertificateFile /etc/letsencrypt/live/surgicalmartnepal.com/fullchain.pem
-    SSLCertificateKeyFile /etc/letsencrypt/live/surgicalmartnepal.com/privkey.pem
+    SSLCertificateFile /etc/letsencrypt/live/example.com/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/example.com/privkey.pem
 
     # API Proxy Configuration - FIXED to match your backend port and API structure
     ProxyPass /api http://localhost:3001/api
@@ -20,15 +20,15 @@
     </Location>
     
     # Uploads directory - make sure path is correct
-    Alias /uploads /var/www/surgicalmartnepal/public/uploads
-    <Directory /var/www/surgicalmartnepal/public/uploads>
+    Alias /uploads /var/www/nooko/public/uploads
+    <Directory /var/www/nooko/public/uploads>
         Options -Indexes +FollowSymLinks
         AllowOverride None
         Require all granted
     </Directory>
     
     # React SPA directory configuration
-    <Directory /var/www/medical-bazzar/dist>
+    <Directory /var/www/nooko/dist>
         Options -Indexes +FollowSymLinks
         AllowOverride All
         Require all granted
@@ -46,12 +46,12 @@
 </VirtualHost>
 
 <VirtualHost *:80>
-    ServerName surgicalmartnepal.com
-    ServerAlias www.surgicalmartnepal.com
+    ServerName example.com
+    ServerAlias www.example.com
     
     # Redirect all HTTP traffic to HTTPS
     RewriteEngine On
-    RewriteRule ^(.*)$ https://surgicalmartnepal.com$1 [R=301,L]
+    RewriteRule ^(.*)$ https://example.com$1 [R=301,L]
     
     ErrorLog ${APACHE_LOG_DIR}/error.log
     CustomLog ${APACHE_LOG_DIR}/access.log combined

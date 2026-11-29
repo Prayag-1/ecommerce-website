@@ -19,7 +19,7 @@ const SEOHead = ({
 
     // Get default values from SEO settings
     const defaultTitle = seoSettings?.defaultMetaTitle || brand.seo.defaultTitle;
-    const defaultDescription = seoSettings?.defaultMetaDescription || 'Your trusted source for medical devices and healthcare equipment in Nepal. Quality products from leading manufacturers.';
+    const defaultDescription = seoSettings?.defaultMetaDescription || brand.hero.subtitle;
     const defaultImage = seoSettings?.defaultSocialImage || '';
 
     // Use provided values or fall back to defaults. Descriptions may contain

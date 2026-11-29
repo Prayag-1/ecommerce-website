@@ -1,7 +1,7 @@
 // npm test: starts the backend against a throwaway MongoDB database, seeds it,
 // and runs the security/correctness checks in tests/security.
 //
-//   TEST_MONGODB_URI=mongodb://127.0.0.1:27017/surgicalmart_test npm test
+//   TEST_MONGODB_URI=mongodb://127.0.0.1:27017/nooko_test npm test
 //
 // The seed DROPS the database it is given, so the database name must contain
 // "test". Outgoing email is blocked (requests go to a dead proxy).
@@ -21,7 +21,7 @@ const port = process.env.TEST_PORT || '5055';
 const apiUrl = `http://127.0.0.1:${port}`;
 
 if (!mongoUri) {
-  console.error('Set TEST_MONGODB_URI to a throwaway database, e.g. mongodb://127.0.0.1:27017/surgicalmart_test');
+  console.error('Set TEST_MONGODB_URI to a throwaway database, e.g. mongodb://127.0.0.1:27017/nooko_test');
   process.exit(2);
 }
 const dbName = new URL(mongoUri).pathname.replace(/^\//, '');
@@ -40,8 +40,19 @@ const dirsBefore = new Set(fs.existsSync(uploadsDir) ? fs.readdirSync(uploadsDir
 const storageMode = (process.env.TEST_STORAGE || 'local').toLowerCase();
 const fakeS3 = storageMode === 's3' ? await startFakeS3() : null;
 
+// The tests use their own copy of store.config.json with online (QR)
+// payment switched on and sample contact details, so they don't depend on
+// how a particular store is configured
+const storeConfig = JSON.parse(fs.readFileSync(path.join(backendDir, '..', 'store.config.json'), 'utf8'));
+storeConfig.payments = { ...storeConfig.payments, payNow: { ...(storeConfig.payments?.payNow || {}), enabled: true, qrImage: 'test-qr.png', autoCancelAfterDays: 3 } };
+storeConfig.contact = { ...storeConfig.contact, email: 'hello@example.com', phone: '+977 9800000000' };
+storeConfig.url = 'https://shop.example.com';
+const testStoreConfig = path.join(tmp, 'store.config.json');
+fs.writeFileSync(testStoreConfig, JSON.stringify(storeConfig, null, 2));
+
 const env = {
   ...process.env,
+  STORE_CONFIG: testStoreConfig,
   NODE_ENV: 'production',
   PORT: port,
   MONGODB_URI: mongoUri,

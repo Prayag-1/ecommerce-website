@@ -365,7 +365,7 @@ const WishlistPage = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => handleRemoveFromWishlist(itemId)}
-                  className="h-8 w-8 p-0 bg-white/90 hover:bg-white"
+                  className="h-8 w-8 p-0 bg-white border border-gray-200 hover:bg-white"
                 >
                   <Heart className="h-4 w-4 text-red-500 fill-current" />
                 </Button>
@@ -373,7 +373,7 @@ const WishlistPage = () => {
                   variant="outline"
                   size="sm"
                   asChild
-                  className="h-8 w-8 p-0 bg-white/90 hover:bg-white"
+                  className="h-8 w-8 p-0 bg-white border border-gray-200 hover:bg-white"
                 >
                   <Link to={`/product/${item.slug || item._id}`}>
                     <Eye className="h-4 w-4" />
@@ -582,9 +582,9 @@ const WishlistPage = () => {
           <CardContent className="py-12">
             <EmptyState
               title="Your wishlist is empty"
-              description="Save products you love to view them later. Start exploring our medical equipment and add items to your wishlist."
-              actionText="Start Shopping"
-              actionLink="/"
+              description="Tap the heart on any product to save it here."
+              actionText="Start shopping"
+              actionLink="/products"
               icon={
                 <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100">
                   <Heart className="h-8 w-8 text-red-400" />

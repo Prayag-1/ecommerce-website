@@ -123,7 +123,7 @@ exports.createVendor = async (req, res) => {
           <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif; background-color: #f9fafb;">
             <div style="text-align: center; margin-bottom: 30px;">
               <h1 style="color: ${brand.emailAccent}; font-size: 28px; margin: 0;">${brand.name}</h1>
-              <p style="color: #6b7280; margin: 5px 0 0 0;">Your Trusted Medical Equipment Partner</p>
+              <p style="color: #6b7280; margin: 5px 0 0 0;">Seller account</p>
             </div>
             
             <div style="background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">

@@ -17,9 +17,7 @@ const BottomNavigation = () => {
 
   // Don't show bottom navigation on account routes or certain pages
   const hideOnRoutes = ['/login', '/signup', '/forgot-password', '/verify-email'];
-  const isAccountRoute = location.pathname.startsWith('/account');
-  
-  if (hideOnRoutes.includes(location.pathname) || isAccountRoute) {
+  if (hideOnRoutes.includes(location.pathname)) {
     return null;
   }
 
@@ -80,7 +78,7 @@ const BottomNavigation = () => {
               <div className="relative">
                 <Icon className="w-6 h-6 mb-1" />
                 {item.badge && (
-                  <span className="absolute -top-2 -right-2 bg-secondary-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold min-w-[20px]">
+                  <span className="absolute -top-2 -right-2 bg-primary-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold min-w-[20px]">
                     {item.badge > 99 ? '99+' : item.badge}
                   </span>
                 )}

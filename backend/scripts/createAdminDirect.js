@@ -6,7 +6,7 @@
  * Usage: node scripts/createAdminDirect.js [email] [password] [name]
  * 
  * Examples:
- *   node scripts/createAdminDirect.js admin@surgicalmartnepal.com admin123 "Admin User"
+ *   node scripts/createAdminDirect.js admin@example.com admin123 "Admin User"
  *   node scripts/createAdminDirect.js
  *   (will prompt for input if no args provided)
  */
@@ -67,7 +67,7 @@ async function createAdmin() {
     }
 
     // Connect to MongoDB
-    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/surgical-mart';
+    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/nooko';
     console.log(`Connecting to: ${mongoUri}\n`);
     
     await mongoose.connect(mongoUri, {

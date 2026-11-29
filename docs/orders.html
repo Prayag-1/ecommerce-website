@@ -169,7 +169,7 @@
   -F 'paymentScreenshot=@/path/to/payment-screenshot.jpg'</code></pre>
                         
                         <h5>Production (HTTPS) - Pay Later</h5>
-                        <pre><code class="language-bash">curl -X POST "https://surgicalmartnepal.com/api/orders" \
+                        <pre><code class="language-bash">curl -X POST "https://example.com/api/orders" \
   -H "Authorization: Bearer YOUR_USER_TOKEN" \
   -F 'shippingDetails={"fullName":"John Doe","email":"john@example.com","phone":"+977-9841234567","address":"Thamel Street, House No. 123","city":"Kathmandu","province":"Bagmati"}' \
   -F 'paymentMethod=pay-later'</code></pre>
@@ -254,7 +254,7 @@
   -H "Authorization: Bearer YOUR_USER_TOKEN"</code></pre>
                         
                         <h5>Production (HTTPS)</h5>
-                        <pre><code class="language-bash">curl -X GET "https://surgicalmartnepal.com/api/orders" \
+                        <pre><code class="language-bash">curl -X GET "https://example.com/api/orders" \
   -H "Authorization: Bearer YOUR_USER_TOKEN"</code></pre>
 
                         <h4>Postman Setup:</h4>
@@ -314,7 +314,7 @@
   -H "Authorization: Bearer YOUR_USER_TOKEN"</code></pre>
                         
                         <h5>Production (HTTPS)</h5>
-                        <pre><code class="language-bash">curl -X GET "https://surgicalmartnepal.com/api/orders/64a1b2c3d4e5f6789012345" \
+                        <pre><code class="language-bash">curl -X GET "https://example.com/api/orders/64a1b2c3d4e5f6789012345" \
   -H "Authorization: Bearer YOUR_USER_TOKEN"</code></pre>
 
                         <h4>Postman Setup:</h4>
@@ -393,7 +393,7 @@
   }'</code></pre>
                         
                         <h5>Production (HTTPS)</h5>
-                        <pre><code class="language-bash">curl -X PATCH "https://surgicalmartnepal.com/api/orders/64a1b2c3d4e5f6789012345/cancel" \
+                        <pre><code class="language-bash">curl -X PATCH "https://example.com/api/orders/64a1b2c3d4e5f6789012345/cancel" \
   -H "Authorization: Bearer YOUR_USER_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -508,7 +508,7 @@
   -H "Authorization: Bearer YOUR_ADMIN_TOKEN"</code></pre>
                         
                         <h5>Production (HTTPS)</h5>
-                        <pre><code class="language-bash">curl -X GET "https://surgicalmartnepal.com/api/orders/admin/all?startDate=2024-12-01&endDate=2024-12-31" \
+                        <pre><code class="language-bash">curl -X GET "https://example.com/api/orders/admin/all?startDate=2024-12-01&endDate=2024-12-31" \
   -H "Authorization: Bearer YOUR_ADMIN_TOKEN"</code></pre>
 
                         <h4>Postman Setup:</h4>
@@ -592,7 +592,7 @@
   }'</code></pre>
                         
                         <h5>Production (HTTPS)</h5>
-                        <pre><code class="language-bash">curl -X PATCH "https://surgicalmartnepal.com/api/orders/64a1b2c3d4e5f6789012345/status" \
+                        <pre><code class="language-bash">curl -X PATCH "https://example.com/api/orders/64a1b2c3d4e5f6789012345/status" \
   -H "Authorization: Bearer YOUR_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -663,7 +663,7 @@
   }'</code></pre>
                         
                         <h5>Production (HTTPS)</h5>
-                        <pre><code class="language-bash">curl -X PATCH "https://surgicalmartnepal.com/api/orders/64a1b2c3d4e5f6789012345/payment" \
+                        <pre><code class="language-bash">curl -X PATCH "https://example.com/api/orders/64a1b2c3d4e5f6789012345/payment" \
   -H "Authorization: Bearer YOUR_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -699,7 +699,7 @@
   -H "Authorization: Bearer YOUR_VENDOR_TOKEN"</code></pre>
                         
                         <h5>Production (HTTPS)</h5>
-                        <pre><code class="language-bash">curl -X GET "https://surgicalmartnepal.com/api/orders/vendor" \
+                        <pre><code class="language-bash">curl -X GET "https://example.com/api/orders/vendor" \
   -H "Authorization: Bearer YOUR_VENDOR_TOKEN"</code></pre>
 
                         <h4>Postman Setup:</h4>
@@ -729,7 +729,7 @@
   -H "Authorization: Bearer YOUR_VENDOR_TOKEN"</code></pre>
                         
                         <h5>Production (HTTPS)</h5>
-                        <pre><code class="language-bash">curl -X GET "https://surgicalmartnepal.com/api/orders/vendor/64a1b2c3d4e5f6789012345" \
+                        <pre><code class="language-bash">curl -X GET "https://example.com/api/orders/vendor/64a1b2c3d4e5f6789012345" \
   -H "Authorization: Bearer YOUR_VENDOR_TOKEN"</code></pre>
 
                         <h4>Postman Setup:</h4>
@@ -771,7 +771,7 @@
   }'</code></pre>
                         
                         <h5>Production (HTTPS)</h5>
-                        <pre><code class="language-bash">curl -X PATCH "https://surgicalmartnepal.com/api/orders/vendor/64a1b2c3d4e5f6789012345/status" \
+                        <pre><code class="language-bash">curl -X PATCH "https://example.com/api/orders/vendor/64a1b2c3d4e5f6789012345/status" \
   -H "Authorization: Bearer YOUR_VENDOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -962,7 +962,7 @@
 const createOrder = async (shippingDetails, paymentMethod, paymentFile = null) => {
   const token = localStorage.getItem('authToken');
   const baseUrl = process.env.NODE_ENV === 'production' 
-    ? 'https://surgicalmartnepal.com/api' 
+    ? 'https://example.com/api' 
     : 'http://localhost:5000/api';
   
   const formData = new FormData();
@@ -1010,7 +1010,7 @@ const laterOrder = await createOrder(shippingDetails, 'pay-later');</code></pre>
 const getUserOrders = async () => {
   const token = localStorage.getItem('authToken');
   const baseUrl = process.env.NODE_ENV === 'production' 
-    ? 'https://surgicalmartnepal.com/api' 
+    ? 'https://example.com/api' 
     : 'http://localhost:5000/api';
     
   const response = await fetch(`${baseUrl}/orders`, {
@@ -1026,7 +1026,7 @@ const getUserOrders = async () => {
 const getOrderDetails = async (orderId) => {
   const token = localStorage.getItem('authToken');
   const baseUrl = process.env.NODE_ENV === 'production' 
-    ? 'https://surgicalmartnepal.com/api' 
+    ? 'https://example.com/api' 
     : 'http://localhost:5000/api';
     
   const response = await fetch(`${baseUrl}/orders/${orderId}`, {
@@ -1061,7 +1061,7 @@ const useOrders = () => {
         setLoading(true);
         const token = localStorage.getItem('authToken');
         const baseUrl = process.env.NODE_ENV === 'production' 
-          ? 'https://surgicalmartnepal.com/api' 
+          ? 'https://example.com/api' 
           : 'http://localhost:5000/api';
           
         const response = await fetch(`${baseUrl}/orders`, {
@@ -1091,7 +1091,7 @@ const useOrders = () => {
     try {
       const token = localStorage.getItem('authToken');
       const baseUrl = process.env.NODE_ENV === 'production' 
-        ? 'https://surgicalmartnepal.com/api' 
+        ? 'https://example.com/api' 
         : 'http://localhost:5000/api';
         
       const response = await fetch(`${baseUrl}/orders/${orderId}/cancel`, {
@@ -1224,28 +1224,28 @@ curl -X PATCH "http://localhost:5000/api/orders/vendor/64a1b2c3d4e5f6789012345/s
 
                         <h4>Production Environment (HTTPS)</h4>
                         <pre><code class="language-bash"># Create order with payment screenshot
-curl -X POST "https://surgicalmartnepal.com/api/orders" \
+curl -X POST "https://example.com/api/orders" \
   -H "Authorization: Bearer YOUR_USER_TOKEN" \
   -F 'shippingDetails={"fullName":"John Doe","email":"john@example.com","phone":"+977-9841234567","address":"Thamel Street","city":"Kathmandu","province":"Bagmati"}' \
   -F 'paymentMethod=pay-now' \
   -F 'paymentScreenshot=@payment-proof.jpg'
 
 # Get user orders
-curl -X GET "https://surgicalmartnepal.com/api/orders" \
+curl -X GET "https://example.com/api/orders" \
   -H "Authorization: Bearer YOUR_USER_TOKEN"
 
 # Cancel order
-curl -X PATCH "https://surgicalmartnepal.com/api/orders/64a1b2c3d4e5f6789012345/cancel" \
+curl -X PATCH "https://example.com/api/orders/64a1b2c3d4e5f6789012345/cancel" \
   -H "Authorization: Bearer YOUR_USER_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"cancelReason": "No longer needed"}'
 
 # Admin: Get all orders
-curl -X GET "https://surgicalmartnepal.com/api/orders/admin/all" \
+curl -X GET "https://example.com/api/orders/admin/all" \
   -H "Authorization: Bearer YOUR_ADMIN_TOKEN"
 
 # Update order status
-curl -X PATCH "https://surgicalmartnepal.com/api/orders/64a1b2c3d4e5f6789012345/status" \
+curl -X PATCH "https://example.com/api/orders/64a1b2c3d4e5f6789012345/status" \
   -H "Authorization: Bearer YOUR_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"orderStatus": "delivered"}'</code></pre>
@@ -1372,7 +1372,7 @@ curl -X PATCH "https://surgicalmartnepal.com/api/orders/64a1b2c3d4e5f6789012345/
   }'</code></pre>
                         
                         <h5>Production (HTTPS)</h5>
-                        <pre><code class="language-bash">curl -X POST "https://surgicalmartnepal.com/api/orders/test-vendor-email" \
+                        <pre><code class="language-bash">curl -X POST "https://example.com/api/orders/test-vendor-email" \
   -H "Authorization: Bearer ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{

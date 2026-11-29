@@ -50,6 +50,6 @@ jobs:
         run: npm audit --audit-level=high
       - name: Tests
         env:
-          TEST_MONGODB_URI: mongodb://127.0.0.1:27017/surgicalmart_test
+          TEST_MONGODB_URI: mongodb://127.0.0.1:27017/nooko_test
           TEST_STORAGE: ${{ matrix.storage }}
         run: npm test

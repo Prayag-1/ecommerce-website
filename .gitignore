@@ -37,8 +37,6 @@ backend/public/uploads/
 backend/private/
 
 # Local / backup folders (not part of repo)
-backend/surgicalmartnepal/
-backend/surgicalmartnepalcal-bazzar/
 
 # Binaries / installers (DO NOT TRACK)
 *.exe

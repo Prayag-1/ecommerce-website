@@ -24,6 +24,12 @@ const brand = {
   shortName: config.shortName || config.name || 'My Store',
   logoText: config.logoText || { primary: config.name || 'My Store', secondary: '' },
   url: (config.url || '').replace(/\/+$/, ''),
+  seo: {
+    siteName: (config.seo && config.seo.siteName) || config.name || 'My Store',
+    defaultTitle: (config.seo && config.seo.defaultTitle) || config.name || 'My Store'
+  },
+  // One-line description of the store (homepage text, default meta description)
+  tagline: (config.hero && config.hero.subtitle) || '',
   contact: config.contact || {},
   currencySymbol: locale.currencySymbol || locale.currency || '',
   currencyCode: locale.currency || '',

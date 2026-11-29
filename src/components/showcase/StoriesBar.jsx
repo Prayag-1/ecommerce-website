@@ -39,7 +39,7 @@ const StoriesBar = () => {
               className="flex flex-col items-center gap-1 flex-shrink-0 w-20 focus:outline-none"
               aria-label={`Open story: ${story.title}`}
             >
-              <span className={`p-[3px] rounded-full ${isSeen ? 'bg-gray-300' : 'bg-gradient-to-tr from-primary-500 to-secondary-500'}`}>
+              <span className={`p-[3px] rounded-full ${isSeen ? 'bg-gray-300' : 'bg-primary-500'}`}>
                 <span className="block w-16 h-16 rounded-full border-2 border-white overflow-hidden bg-gray-100">
                   {cover ? (
                     <img src={cover} alt="" className="w-full h-full object-cover" loading="lazy" />
@@ -118,7 +118,7 @@ const StoryViewer = ({ stories, startIndex, onSeen, onClose }) => {
         {/* Progress bars */}
         <div className="absolute top-2 left-2 right-2 z-20 flex gap-1">
           {stories.map((s, i) => (
-            <div key={s._id} className="h-1 flex-1 bg-white/30 rounded overflow-hidden">
+            <div key={s._id} className="h-1 flex-1 bg-gray-500 rounded overflow-hidden">
               <div className="h-full bg-white" style={{ width: `${i < index ? 100 : i === index ? Math.round(progress * 100) : 0}%` }} />
             </div>
           ))}
@@ -151,7 +151,7 @@ const StoryViewer = ({ stories, startIndex, onSeen, onClose }) => {
           onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerLeave={() => setPaused(false)} />
 
         {(story.caption || story.product) && (
-          <div className="absolute bottom-0 inset-x-0 z-20 p-4 bg-gradient-to-t from-black/80 to-transparent text-white space-y-3">
+          <div className="absolute bottom-0 inset-x-0 z-20 p-4 bg-gray-950 text-white space-y-3">
             {story.caption && <p className="text-sm">{story.caption}</p>}
             {story.product && (
               <Link to={`/product/${story.product.slug}`} onClick={onClose}

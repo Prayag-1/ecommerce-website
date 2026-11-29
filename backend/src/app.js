@@ -78,6 +78,21 @@ app.use('/uploads', express.static(path.join(__dirname, '../public/uploads'), {
   }
 }));
 
+// Health check for uptime monitors and the dev launcher
+const mongoose = require('mongoose');
+app.get('/api/health', (req, res) => {
+  const dbUp = mongoose.connection.readyState === 1;
+  res.status(dbUp ? 200 : 503).json({ success: dbUp, api: 'up', database: dbUp ? 'connected' : 'unavailable' });
+});
+
+// While the database is unreachable, answer API calls straight away with a
+// clear 503 instead of letting each one wait and then fail
+app.use('/api', (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  res.set('Retry-After', '5');
+  return res.status(503).json({ success: false, error: 'The store is temporarily unavailable. Please try again in a moment.' });
+});
+
 // Mount routers
 // Search engines: robots.txt and sitemap.xml (also under /api/seo for
 // hosts that only forward /api to this server)

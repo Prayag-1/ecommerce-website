@@ -1,4 +1,4 @@
-# Surgical Mart
+# Nooko
 
 Multi-vendor e-commerce store: React + Vite storefront and admin/vendor panels (this folder), Express + MongoDB API (`backend/`).
 
@@ -19,6 +19,10 @@ npm install
 npm run dev                 # http://localhost:5173, proxies /api to port 5000
 ```
 
+Or start both at once from the project root with `npm run dev:all` (Ctrl+C stops both). On your own machine `backend/.env` is optional: without it the API uses MongoDB at `mongodb://127.0.0.1:27017/nooko` and a development-only login secret, and says so when it starts. In production (`NODE_ENV=production`) it refuses to start until `MONGODB_URI` and `JWT_SECRET` are set.
+
+If MongoDB isn't reachable, the API keeps running, answers `503 The store is temporarily unavailable`, and reconnects by itself; `GET /api/health` shows whether the database is connected. If the API itself isn't running, the Vite dev server prints one line saying so instead of a stack trace per request.
+
 On a new store, open `/setup` in the browser to create the first admin. It asks for the setup code that the backend prints in its log when it starts, or the `SETUP_TOKEN` value in `backend/.env`. The page closes once an admin exists. `node backend/scripts/createAdmin.js` still works from the command line.
 
 ## Rebranding
@@ -27,8 +31,9 @@ Store identity lives in one file, [store.config.json](store.config.json):
 
 - name, short name and logo text
 - SEO site name and default title
-- logo and favicon file names (the files go in `src/assets/brand/`)
-- colour palettes (one hex colour each, or a full shade map)
+- logo and favicon file names (the files go in `src/assets/brand/`); the logo is a small square mark shown next to the store name
+- homepage headline (`hero`) and the About page text (`about`)
+- colour palettes (one hex colour each, or a full shade map): `primary` is the accent used for buttons, `secondary` and `accent` are supporting colours; greys are fixed warm neutrals
 - fonts
 - currency symbol and code, number format
 - default contact details
@@ -40,7 +45,13 @@ Store identity lives in one file, [store.config.json](store.config.json):
 
 Edit it, replace the images in `src/assets/brand/`, and rebuild both apps. The build also publishes those images at `/brand/<file>`, which is where emails load the logo from. Contact, social and SEO values saved in Admin > Settings still override the defaults at runtime. Analytics IDs are build settings in `.env.production` (see `.env.example`).
 
-Still store-specific: the About page and other marketing copy (only the store name is filled in), the Fonepay QR image on the pay-now step, and the homepage hero images. See [docs/THEMEABILITY.md](docs/THEMEABILITY.md).
+Handing the app to a new store whose database was used before? Run `npm run reset-store-settings` in `backend/` once (with `MONGODB_URI` set). It clears contact details, SEO text and homepage titles saved by the previous setup so the values in `store.config.json` show again. Products, orders and customers are not touched.
+
+The default brand is **Nooko Store**. Online QR payment is off until you add the store's own QR image (see Payments below).
+
+### Design rules
+
+The look follows a few fixed rules so it stays consistent: one type scale (page titles 32px, section titles 20px, body 15px), one card style (12px radius, 1px `#E5E5E0` border on `#F9F9F7`), one accent colour plus neutrals, no gradients or see-through panels, a top navigation bar in the shop and customer account (sidebars only in admin and seller areas), and the main action always visible (sticky on phones). Shared pieces live in `src/index.css` (`.card`, `.btn-primary`, `.section-title`, ...) and `src/components/ui/` (`SectionHeader`, `EmptyState`, `TileRow`, `ProductCard`).
 
 ## Payments
 
@@ -103,7 +114,7 @@ The backend checks run against a throwaway database. The database name must cont
 
 ```bash
 cd backend
-TEST_MONGODB_URI=mongodb://127.0.0.1:27017/surgicalmart_test npm test
+TEST_MONGODB_URI=mongodb://127.0.0.1:27017/nooko_test npm test
 ```
 
 They start the API, seed sample users, vendors and products, and re-run the security, checkout and file-storage checks (`backend/tests/security`). Add `TEST_STORAGE=s3` to run them against an in-memory fake S3 server instead of the local disk. Outgoing email is blocked during the run. CI (`.github/workflows/ci.yml`) runs them on every push, together with the frontend build, lint and `npm audit`.

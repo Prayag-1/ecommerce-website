@@ -1,515 +1,188 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, Check, Heart, Loader2, ShoppingBag, Star } from 'lucide-react';
 import { useWishlist } from '../../contexts/WishlistContext';
 import { useCart } from '../../contexts/CartContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { toast } from 'react-hot-toast';
-import { Button } from './button';
-import { Badge } from './badge-new';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, TooltipArrow } from './tooltip';
-import { HoverCard, HoverCardContent, HoverCardTrigger, HoverCardArrow } from './hover-card';
-import { AspectRatio } from './aspect-ratio';
-import { Avatar, AvatarImage, AvatarFallback } from './avatar';
 import { cn } from '../../lib/utils';
-import { 
-  Heart, 
-  HeartIcon, 
-  ShoppingCart, 
-  Star, 
-  StarIcon,
-  Eye,
-  ShoppingBag,
-  Zap
-} from 'lucide-react';
-import { currencySymbol } from '../../config/brand';
+import { formatMoney } from '../../config/brand';
 import noImage from '../../assets/no-image.svg';
 
-// The null check lives in this wrapper so the hooks in ProductCardContent
-// always run in the same order (React rules of hooks)
-const ProductCard = (props) => {
-  if (!props.product || !props.product._id) {
-    return null;
+// Price shown on the card: flash/effective price, then special offer, then
+// a configured discount, then the regular price
+const priceOf = (p) => {
+  if (p.effectivePrice !== undefined) return p.effectivePrice;
+  const regular = p.regularPrice || p.price || 0;
+  if (p.specialOfferPrice && p.specialOfferPrice < regular) return p.specialOfferPrice;
+  if (p.discountValue > 0 && p.regularPrice) {
+    return p.discountType === 'percentage'
+      ? p.regularPrice * (1 - p.discountValue / 100)
+      : p.regularPrice - p.discountValue;
   }
+  return regular;
+};
+
+// "Add to cart" button: on hover (mouse only) the label slides to "Let's go";
+// after a successful add it shows "Added!" with a check for a moment.
+export const AddToCartButton = ({ onAdd, inCart, className, size = 'md' }) => {
+  const [state, setState] = useState('idle'); // idle | busy | done
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const click = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (state !== 'idle') return;
+    setState('busy');
+    const ok = await onAdd();
+    if (ok === false) {
+      setState('idle');
+      return;
+    }
+    setState('done');
+    timer.current = setTimeout(() => setState('idle'), 1200);
+  };
+
+  const label = inCart ? 'Add one more' : 'Add to cart';
+  const height = size === 'sm' ? 'h-9 text-[13px]' : 'h-10 text-sm';
+
+  return (
+    <button
+      type="button"
+      onClick={click}
+      aria-live="polite"
+      className={cn(
+        'group/btn relative w-full overflow-hidden rounded-lg font-semibold text-white transition-colors duration-200',
+        height,
+        state === 'done' ? 'bg-secondary-600' : 'bg-gray-900 hover:bg-primary-500 active:bg-primary-600',
+        className
+      )}
+    >
+      {state === 'busy' && (
+        <span className="absolute inset-0 flex items-center justify-center">
+          <Loader2 className="h-4 w-4 animate-spin" aria-label="Adding" />
+        </span>
+      )}
+      {state === 'done' && (
+        <span className="absolute inset-0 flex items-center justify-center gap-1.5 animate-[pop_220ms_ease-out]">
+          <Check className="h-4 w-4" strokeWidth={3} /> Added!
+        </span>
+      )}
+      {state === 'idle' && (
+        <>
+          <span className="absolute inset-0 flex items-center justify-center gap-1.5 transition-transform duration-200 [@media(hover:hover)]:group-hover/btn:-translate-y-full">
+            <ShoppingBag className="h-4 w-4" /> {label}
+          </span>
+          <span aria-hidden="true" className="absolute inset-0 hidden items-center justify-center gap-1.5 translate-y-full transition-transform duration-200 [@media(hover:hover)]:flex [@media(hover:hover)]:group-hover/btn:translate-y-0">
+            Let&apos;s go <ArrowRight className="h-4 w-4 -translate-x-1 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+          </span>
+        </>
+      )}
+    </button>
+  );
+};
+
+// The null check lives in this wrapper so the hooks below always run in the
+// same order
+const ProductCard = (props) => {
+  if (!props.product || !props.product._id) return null;
   return <ProductCardContent {...props} />;
 };
 
 const ProductCardContent = ({ product, className }) => {
-
-  const [isImageLoaded, setIsImageLoaded] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isWishlistActionLoading, setIsWishlistActionLoading] = useState(false);
-  const [isCartActionLoading, setIsCartActionLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [wishBusy, setWishBusy] = useState(false);
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist();
   const { addToCart, isInCart } = useCart();
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // Helper function to check if product is out of stock (always returns false now)
-  const isOutOfStock = () => {
-    // Removed stock check as per requirements - users can order even if out of stock
-    return false;
-  };
+  const id = product._id || product.id;
+  const href = `/product/${product.slug}`;
+  const price = priceOf(product);
+  const regular = product.regularPrice || product.price || 0;
+  const discount = regular > price ? Math.round(((regular - price) / regular) * 100) : 0;
+  const image = product.images?.[0] || product.image || noImage;
+  const wished = isInWishlist(id);
+  const reviews = product.reviewCount || 0;
 
-  // Display stars based on rating with modern design
-  const renderStars = (rating = 0) => {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 !== 0;
-
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(
-        <Star 
-          key={`full-${i}`} 
-          className="h-3.5 w-3.5 fill-amber-400 text-amber-400" 
-        />
-      );
-    }
-
-    if (hasHalfStar) {
-      stars.push(
-        <div key="half" className="relative">
-          <StarIcon className="h-3.5 w-3.5 text-gray-300" />
-          <Star className="absolute inset-0 h-3.5 w-3.5 fill-amber-400 text-amber-400 overflow-hidden" style={{ clipPath: 'inset(0 50% 0 0)' }} />
-        </div>
-      );
-    }
-
-    const emptyStars = 5 - stars.length;
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(
-        <StarIcon 
-          key={`empty-${i}`} 
-          className="h-3.5 w-3.5 text-gray-300" 
-        />
-      );
-    }
-
-    return <div className="flex items-center gap-0.5">{stars}</div>;
-  };
-
-  // Helper function to calculate display price
-  const getDisplayPrice = () => {
-    if (product.effectivePrice !== undefined) {
-      return product.effectivePrice;
-    }
-    
-    if (product.specialOfferPrice && product.specialOfferPrice < (product.regularPrice || product.price)) {
-      return product.specialOfferPrice;
-    }
-    
-    if (product.discountValue > 0 && product.regularPrice) {
-      if (product.discountType === 'percentage') {
-        return product.regularPrice * (1 - product.discountValue / 100);
-      } else {
-        return product.regularPrice - product.discountValue;
-      }
-    }
-    
-    return product.regularPrice || product.price || 0;
-  };
-
-  // Calculate discount percentage for display
-  const getDiscountPercentage = () => {
-    // First check if there's an explicit discount percentage
-    if (product.discountType === 'percentage' && product.discountValue > 0) {
-      return product.discountValue;
-    }
-    
-    // Check if there's a fixed discount amount
-    if (product.discountType === 'fixed' && product.discountValue > 0 && product.regularPrice > 0) {
-      return Math.round((product.discountValue / product.regularPrice) * 100);
-    }
-    
-    // Calculate discount from specialOfferPrice vs regularPrice
-    if (product.specialOfferPrice && product.regularPrice && product.specialOfferPrice < product.regularPrice) {
-      const discountAmount = product.regularPrice - product.specialOfferPrice;
-      return Math.round((discountAmount / product.regularPrice) * 100);
-    }
-    
-    // Calculate discount from price difference (fallback)
-    const regularPrice = product.regularPrice || product.price;
-    const displayPrice = getDisplayPrice();
-    if (regularPrice && displayPrice && regularPrice > displayPrice) {
-      const discountAmount = regularPrice - displayPrice;
-      return Math.round((discountAmount / regularPrice) * 100);
-    }
-    
-    // Return explicit discount field as last resort
-    return product.discount > 0 ? product.discount : 0;
-  };
-
-  // Check if product has a discount
-  const hasDiscount = () => {
-    const discountPercentage = getDiscountPercentage();
-    
-    return (
-      discountPercentage > 0 &&
-      (
-        (product.discountValue > 0) || 
-        (product.specialOfferPrice && product.regularPrice && product.specialOfferPrice < product.regularPrice) ||
-        (product.discount > 0) ||
-        (product.regularPrice && getDisplayPrice() < product.regularPrice)
-      )
-    );
-  };
-
-  // Get product ID safely (handling different ID formats)
-  const getProductId = () => {
-    return product._id || product.id;
-  };
-  
-  // Safe access to product image
-  const productImage = () => {
-    if (product.images && product.images.length > 0) {
-      return product.images[0];
-    }
-    return product.image || noImage;
-  };
-  
-  // Generate brand avatar initials
-  const getBrandInitials = (brandName) => {
-    if (!brandName) return 'BR';
-    return brandName
-      .split(' ')
-      .map(word => word[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
-  // Handle wishlist action
-  const handleWishlistAction = async (e) => {
+  const toggleWishlist = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    
-    if (isWishlistActionLoading) return;
-    
-    setIsWishlistActionLoading(true);
+    if (wishBusy) return;
+    setWishBusy(true);
     try {
-      if (isInWishlist(getProductId())) {
-        await removeFromWishlist(getProductId());
-      } else {
-        await addToWishlist(product);
-      }
-    } catch (error) {
-      console.error('Wishlist action failed:', error);
+      if (wished) await removeFromWishlist(id);
+      else await addToWishlist(product);
     } finally {
-      setIsWishlistActionLoading(false);
+      setWishBusy(false);
     }
   };
 
-  // Handle add to cart action
-  const handleAddToCart = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    
-    if (isCartActionLoading) return;
-    
-    // Check if user is authenticated
+  const add = async () => {
     if (!isAuthenticated) {
-      navigate('/login', { state: { from: { pathname: window.location.pathname } } });
-      return;
+      navigate('/login', { state: { from: { pathname: location.pathname } } });
+      return false;
     }
-    
-    setIsCartActionLoading(true);
-    try {
-      await addToCart(getProductId(), 1);
-    } catch (error) {
-      console.error('Error adding to cart:', error);
-      toast.error('Failed to add item to cart');
-    } finally {
-      setIsCartActionLoading(false);
-    }
+    return addToCart(id, 1);
   };
-
-  // Handle card click for product details
-  const handleCardClick = (e) => {
-    // Don't navigate if clicking on action buttons
-    if (e.target.closest('button') || e.target.closest('[role="button"]')) {
-      return;
-    }
-    navigate(`/product/${product.slug}`);
-  };
-
-  // Safe number formatting
-  const formatPrice = (price) => {
-    return (price || 0).toLocaleString();
-  };
-
-  const displayPrice = getDisplayPrice();
-  const discountPercentage = getDiscountPercentage();
-  const hasDiscountBadge = hasDiscount();
-  const productId = getProductId();
-  const isWishlisted = isInWishlist(productId);
-  const isInCartState = isInCart(productId);
 
   return (
-    <TooltipProvider>
-      <HoverCard openDelay={300} closeDelay={100}>
-                 <div 
-           className={cn(
-             "group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 h-full flex flex-col border border-gray-100 hover:border-gray-200 cursor-pointer",
-             className
-           )}
-           onMouseEnter={() => setIsHovered(true)}
-           onMouseLeave={() => setIsHovered(false)}
-           onClick={handleCardClick}
-         >
-          {/* Product Image Container */}
-          <div className="relative overflow-hidden">
-            <AspectRatio ratio={1} className="bg-gray-50">
-              {!isImageLoaded && (
-                <div className="absolute inset-0 bg-gray-200 animate-pulse rounded-t-2xl" />
-              )}
-              
-                             <HoverCardTrigger asChild>
-                 <div className="block relative h-full">
-                   <div className="absolute inset-0">
-                     <span className="sr-only">View {product.name}</span>
-                   </div>
-                  <img 
-                    src={productImage()} 
-                    alt={product.name} 
-                    className={cn(
-                      "w-full h-full object-contain transition-all duration-500 ease-out",
-                      isHovered ? "scale-105" : "scale-100",
-                      isImageLoaded ? "opacity-100" : "opacity-0"
-                    )}
-                    onLoad={() => setIsImageLoaded(true)}
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = noImage;
-                      setIsImageLoaded(true);
-                    }}
-                    loading="lazy"
-                  />
-                  
-                  {/* Hover Overlay */}
-                  <div className={cn(
-                    "absolute inset-0 bg-black/20 backdrop-blur-[1px] transition-all duration-300 flex items-center justify-center pointer-events-none",
-                    isHovered ? "opacity-100" : "opacity-0"
-                  )}>
-                    <div className="flex items-center gap-2 text-white text-sm font-medium">
-                      <Eye className="h-4 w-4" />
-                      Quick View
-                    </div>
-                  </div>
-                </div>
-              </HoverCardTrigger>
-              
-              {/* Badges and Actions */}
-              <div className="absolute top-3 left-3 right-3 flex justify-between items-start">
-                <div className="flex flex-col gap-2">
-                  {hasDiscountBadge && discountPercentage > 0 && (
-                    <Badge variant="destructive" className="text-xs font-bold shadow-sm">
-                      <Zap className="h-3 w-3 mr-1" />
-                      {discountPercentage}% OFF
-                    </Badge>
-                  )}
-                  
-                  {product.isNew && (
-                    <Badge variant="success" className="text-xs font-bold shadow-sm">
-                      NEW
-                    </Badge>
-                  )}
-                </div>
-                
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      className={cn(
-                        "h-8 w-8 rounded-full shadow-md backdrop-blur-sm transition-all duration-200 flex items-center justify-center",
-                        isWishlisted 
-                          ? "bg-red-500 hover:bg-red-600 text-white" 
-                          : "bg-white/90 hover:bg-white text-gray-700 hover:text-red-500"
-                      )}
-                      onClick={handleWishlistAction}
-                      disabled={isWishlistActionLoading}
-                    >
-                      {isWishlistActionLoading ? (
-                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                      ) : isWishlisted ? (
-                        <Heart className="h-4 w-4 fill-current" />
-                      ) : (
-                        <HeartIcon className="h-4 w-4" />
-                      )}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{isWishlisted ? "Remove from wishlist" : "Add to wishlist"}</p>
-                    <TooltipArrow />
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-            </AspectRatio>
-          </div>
+    <div className={cn('group relative flex h-full flex-col overflow-hidden rounded-card border border-gray-200 bg-white transition-colors hover:border-gray-300', className)}>
+      <Link to={href} className="relative block aspect-square bg-gray-50" aria-label={product.name}>
+        {!loaded && <div className="absolute inset-0 bg-gray-100" />}
+        <img
+          src={image}
+          alt=""
+          loading="lazy"
+          onLoad={() => setLoaded(true)}
+          onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = noImage; setLoaded(true); }}
+          className={cn('h-full w-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.03]', loaded ? 'opacity-100' : 'opacity-0')}
+        />
+        {discount > 0 && (
+          <span className="absolute left-3 top-3 rounded-md bg-primary-500 px-2 py-0.5 text-xs font-semibold text-white">
+            -{discount}%
+          </span>
+        )}
+      </Link>
 
-          {/* Product Information */}
-          <div className="p-4 flex-grow flex flex-col">
-            {/* Brand Avatar and Name */}
-            {product.brand?.name && (
-              <div className="flex items-center gap-2 mb-3">
-                <Avatar className="h-6 w-6 border border-gray-200">
-                  <AvatarImage 
-                    src={product.brand.logo} 
-                    alt={product.brand.name}
-                  />
-                  <AvatarFallback className="text-xs font-medium bg-gray-100">
-                    {getBrandInitials(product.brand.name)}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="text-xs text-gray-600 font-medium">
-                  {product.brand.name}
-                </span>
-              </div>
-            )}
-            
-                         {/* Product Name */}
-             <Tooltip>
-               <TooltipTrigger asChild>
-                 <div>
-                   <h3 className="text-sm font-semibold text-gray-900 mb-2 line-clamp-2 min-h-[2.5rem] leading-tight hover:text-primary-600 transition-colors">
-                     {product.name}
-                   </h3>
-                 </div>
-               </TooltipTrigger>
-               <TooltipContent className="max-w-xs">
-                 <p>{product.name}</p>
-                 <TooltipArrow />
-               </TooltipContent>
-             </Tooltip>
-            
-            {/* Rating and Reviews */}
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                {renderStars(product.rating)}
-                <span className="text-xs text-gray-500 font-medium">
-                  ({product.reviews || 0})
-                </span>
-              </div>
-              {product.rating > 4.5 && (
-                <Badge variant="outline" className="text-2xs px-1.5 py-0.5">
-                  ⭐ Bestseller
-                </Badge>
-              )}
-            </div>
-            
-            {/* Price Section */}
-            <div className="mt-auto">
-              <div className="flex items-baseline gap-2 mb-3">
-                <span className="text-lg font-bold text-gray-900">
-                  {currencySymbol} {formatPrice(displayPrice)}
-                </span>
-                {hasDiscountBadge && discountPercentage > 0 && (
-                  <span className="text-sm text-gray-500 line-through">
-                    {currencySymbol} {formatPrice(product.regularPrice || product.price)}
-                  </span>
-                )}
-              </div>
-              
-              {/* Add to Cart Button */}
-              <Button 
-                className={cn(
-                  "w-full transition-all duration-200 font-medium",
-                  isInCartState 
-                    ? "bg-green-600 hover:bg-green-700 text-white" 
-                    : "bg-primary-600 hover:bg-primary-700 text-white"
-                )}
-                onClick={handleAddToCart}
-                disabled={isOutOfStock() || isCartActionLoading}
-                size="sm"
-              >
-                {isCartActionLoading ? (
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                    <span>Adding...</span>
-                  </div>
-                ) : isInCartState ? (
-                  <div className="flex items-center gap-2">
-                    <ShoppingBag className="h-4 w-4" />
-                    <span>Added to Cart</span>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <ShoppingCart className="h-4 w-4" />
-                    <span>Add to Cart</span>
-                  </div>
-                )}
-              </Button>
-            </div>
+      <button
+        type="button"
+        onClick={toggleWishlist}
+        aria-pressed={wished}
+        aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
+        className={cn(
+          'absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full border bg-white transition-colors',
+          wished ? 'border-primary-200 text-primary-500' : 'border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-900'
+        )}
+      >
+        <Heart className={cn('h-4 w-4', wished && 'fill-current')} />
+      </button>
+
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        {product.brand?.name && (
+          <p className="mb-1 truncate text-xs font-medium text-gray-500">{product.brand.name}</p>
+        )}
+        <Link to={href} className="line-clamp-2 text-sm font-medium leading-snug text-gray-900 hover:text-primary-600">
+          {product.name}
+        </Link>
+        {reviews > 0 && (
+          <div className="mt-1.5 flex items-center gap-1 text-xs text-gray-600">
+            <Star className="h-3.5 w-3.5 fill-accent-400 text-accent-400" />
+            <span className="font-medium text-gray-900">{Number(product.rating || 0).toFixed(1)}</span>
+            <span>({reviews})</span>
           </div>
+        )}
+        <div className="mt-auto pt-3">
+          <div className="mb-3 flex flex-wrap items-baseline gap-x-2">
+            <span className="text-base font-semibold text-gray-900">{formatMoney(price)}</span>
+            {discount > 0 && <span className="text-xs text-gray-500 line-through">{formatMoney(regular)}</span>}
+          </div>
+          <AddToCartButton onAdd={add} inCart={isInCart(id)} size="sm" />
         </div>
-
-        {/* Hover Card for Quick Preview */}
-        <HoverCardContent 
-          className="w-80 p-0 overflow-hidden" 
-          side="right" 
-          sideOffset={10}
-        >
-          <div className="p-4 border-b border-gray-100">
-            <h4 className="font-semibold text-gray-900 mb-1">{product.name}</h4>
-            {product.brand?.name && (
-              <p className="text-sm text-gray-600">by {product.brand.name}</p>
-            )}
-          </div>
-          
-          <div className="p-4 space-y-3">
-            {/* Quick stats */}
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-600">Rating:</span>
-              <div className="flex items-center gap-1">
-                {renderStars(product.rating)}
-                <span className="text-gray-600">({product.reviews || 0})</span>
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-600">Price:</span>
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-primary-600">
-                  {currencySymbol} {formatPrice(displayPrice)}
-                </span>
-                {hasDiscountBadge && discountPercentage > 0 && (
-                  <span className="text-xs text-gray-500 line-through">
-                    {currencySymbol} {formatPrice(product.regularPrice || product.price)}
-                  </span>
-                )}
-              </div>
-            </div>
-            
-            {product.shortDescription && (
-              <p className="text-sm text-gray-600 line-clamp-3">
-                {product.shortDescription}
-              </p>
-            )}
-            
-                         <div className="flex gap-2 pt-2">
-               <Button 
-                 size="sm" 
-                 className="w-full"
-                 onClick={() => navigate(`/product/${product.slug}`)}
-               >
-                 View Details
-               </Button>
-              <Button 
-                size="sm" 
-                variant="outline" 
-                onClick={handleAddToCart}
-                disabled={isCartActionLoading}
-                className="flex-1"
-              >
-                {isCartActionLoading ? (
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                ) : (
-                  <ShoppingCart className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
-          </div>
-          <HoverCardArrow />
-        </HoverCardContent>
-      </HoverCard>
-    </TooltipProvider>
+      </div>
+    </div>
   );
 };
 

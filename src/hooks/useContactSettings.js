@@ -9,8 +9,8 @@ export const useContactSettings = () => {
     streetAddress: brand.contact.address?.street || '',
     city: brand.contact.address?.city || '',
     province: brand.contact.address?.province || '',
-    weekdaysHours: '9:00 AM - 5:00 PM',
-    weekendsHours: 'Closed'
+    weekdaysHours: '',
+    weekendsHours: ''
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

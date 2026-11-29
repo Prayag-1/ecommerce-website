@@ -105,7 +105,7 @@ const sendVerificationOTP = async (email, otp) => {
         <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
           <h2 style="color: #333; margin-bottom: 20px;">Verify Your Email Address</h2>
           <p style="color: #666; line-height: 1.6;">
-            Thank you for registering with ${brand.name}. To complete your registration and access our medical supplies platform, please use the following OTP code:
+            Thank you for registering with ${brand.name}. To finish creating your account, please use the following OTP code:
           </p>
           <div style="text-align: center; margin: 30px 0;">
             <div style="background: #f8f8f8; padding: 20px; border-radius: 8px; display: inline-block;">
@@ -287,7 +287,7 @@ const sendOrderNotificationToAdmins = async (order, adminEmails) => {
             <p style="margin: 5px 0;"><strong>Address:</strong> ${order.shippingDetails.address}</p>
             <p style="margin: 5px 0;"><strong>City:</strong> ${order.shippingDetails.city}</p>
             <p style="margin: 5px 0;"><strong>Province:</strong> ${order.shippingDetails.province}</p>
-            ${order.shippingDetails.clinicName ? `<p style="margin: 5px 0;"><strong>Clinic Name:</strong> ${order.shippingDetails.clinicName}</p>` : ''}
+            ${order.shippingDetails.clinicName ? `<p style="margin: 5px 0;"><strong>Company:</strong> ${order.shippingDetails.clinicName}</p>` : ''}
           </div>
 
           <h3 style="color: #333; margin-bottom: 15px;">Order Items</h3>
@@ -691,7 +691,7 @@ const sendOrderConfirmationToCustomer = async (order, userEmail) => {
                   </div>
                   ${order.shippingDetails?.clinicName ? `
                     <div class="email-info-row">
-                      <span class="email-info-label">Clinic:</span>
+                      <span class="email-info-label">Company:</span>
                       <span class="email-info-value">${order.shippingDetails.clinicName}</span>
                     </div>
                   ` : ''}
@@ -912,7 +912,7 @@ const sendOrderNotificationToVendors = async (order, vendorProducts) => {
               <p style="margin: 5px 0;"><strong>Address:</strong> ${order.shippingDetails.address}</p>
               <p style="margin: 5px 0;"><strong>City:</strong> ${order.shippingDetails.city}</p>
               <p style="margin: 5px 0;"><strong>Province:</strong> ${order.shippingDetails.province}</p>
-              ${order.shippingDetails.clinicName ? `<p style="margin: 5px 0;"><strong>Clinic Name:</strong> ${order.shippingDetails.clinicName}</p>` : ''}
+              ${order.shippingDetails.clinicName ? `<p style="margin: 5px 0;"><strong>Company:</strong> ${order.shippingDetails.clinicName}</p>` : ''}
             </div>
 
             <h3 style="color: #333; margin-bottom: 15px;">Your Products in This Order</h3>

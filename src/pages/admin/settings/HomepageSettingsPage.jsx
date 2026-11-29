@@ -13,10 +13,10 @@ const HomepageSettingsPage = () => {
   const [activeSlideIndex, setActiveSlideIndex] = useState(null);
   const [featuredCategories, setFeaturedCategories] = useState([]);
   const [settings, setSettings] = useState({
-    featuredProductsTitle: 'Featured Medical Devices',
-    featuredProductsSubtitle: 'Top-rated medical equipment and supplies',
-    newArrivalsTitle: 'New Medical Supplies',
-    newArrivalsSubtitle: 'Latest additions to our medical inventory',
+    featuredProductsTitle: 'Featured',
+    featuredProductsSubtitle: 'Hand-picked by the store',
+    newArrivalsTitle: 'New arrivals',
+    newArrivalsSubtitle: 'Just added',
     showNewsletter: true,
     showTestimonials: true,
     showBrands: true,
@@ -503,7 +503,7 @@ const HomepageSettingsPage = () => {
                             alt={`Slide ${index + 1}`}
                             className="w-full h-full object-cover rounded-md"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end justify-center p-2 rounded-md">
+                          <div className="absolute inset-0 opacity-0 hover:opacity-100 transition-opacity flex items-end justify-center p-2 rounded-md">
                             <button
                               onClick={() => openMediaLibrary(index)}
                               className="bg-admin-ucla-500 text-white text-xs px-2 py-1 rounded-md hover:bg-admin-ucla-600 transition-colors"
@@ -638,7 +638,7 @@ const HomepageSettingsPage = () => {
                             alt="Banner Preview"
                             className="w-full h-full object-cover"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end justify-center p-2 rounded-lg">
+                          <div className="absolute inset-0 opacity-0 hover:opacity-100 transition-opacity flex items-end justify-center p-2 rounded-lg">
                             <button
                               onClick={openBannerMediaLibrary}
                               className="bg-admin-ucla-500 text-white text-xs px-2 py-1 rounded-md hover:bg-admin-ucla-600 transition-colors"

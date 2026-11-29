@@ -313,7 +313,7 @@ const UserEmailInvoice = ({ order }) => {
               </div>
               {order.shippingDetails?.clinicName && (
                 <div className="email-info-row">
-                  <span className="email-info-label">Clinic:</span>
+                  <span className="email-info-label">Company:</span>
                   <span className="email-info-value">{order.shippingDetails.clinicName}</span>
                 </div>
               )}
