@@ -8,6 +8,7 @@ import Badge from "../../components/ui/Badge";
 import ErrorDisplay from "../../components/error/ErrorDisplay";
 import { ErrorFallback } from "../../components/ui/SuspenseComponents";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import ResubmitPaymentProof from "../../components/orders/ResubmitPaymentProof";
 import { toast } from "react-hot-toast";
 import { getImageUrl } from "../../lib/utils";
 import { currencySymbol } from '../../config/brand';
@@ -112,6 +113,7 @@ const OrderDetailContent = () => {
     const statusMap = {
       pending: "yellow",
       paid: "green",
+      processing: "blue",
       failed: "red",
       refunded: "blue",
     };
@@ -337,6 +339,11 @@ const OrderDetailContent = () => {
                 </a>
               </div>
             )}
+            {currentOrder.paymentMethod === "pay-now" &&
+              currentOrder.paymentStatus === "failed" &&
+              !["cancelled", "delivered"].includes(currentOrder.orderStatus) && (
+                <ResubmitPaymentProof order={currentOrder} />
+              )}
           </div>
         </div>
 

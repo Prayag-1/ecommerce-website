@@ -57,7 +57,7 @@ const SubOrderSchema = new mongoose.Schema(
     },
     cancelledBy: {
       type: String,
-      enum: ['customer', 'vendor', 'admin']
+      enum: ['customer', 'vendor', 'admin', 'system']
     },
     trackingNumber: {
       type: String
@@ -206,7 +206,7 @@ const OrderSchema = new mongoose.Schema(
     },
     cancelledBy: {
       type: String,
-      enum: ['customer', 'vendor', 'admin']
+      enum: ['customer', 'vendor', 'admin', 'system']
     },
     trackingNumber: {
       type: String

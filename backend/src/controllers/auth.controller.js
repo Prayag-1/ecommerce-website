@@ -202,77 +202,65 @@ const verifyEmail = async (req, res) => {
 const resendVerification = async (req, res) => {
   try {
     const { email } = req.body;
-
-    const user = await User.findOne({ email });
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        error: 'User not found'
-      });
+    if (typeof email !== 'string' || !email.trim()) {
+      return res.status(400).json({ success: false, error: 'Please enter your email address' });
     }
 
-    if (user.isEmailVerified) {
-      return res.status(400).json({
-        success: false,
-        error: 'Email already verified'
-      });
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
+
+    // Only unverified accounts get a new code, but the answer is the same
+    // either way so it doesn't reveal which emails have accounts
+    if (user && !user.isEmailVerified) {
+      user.emailVerificationOTP = undefined;
+      user.emailVerificationOTPExpire = undefined;
+      const verificationOTP = user.generateEmailVerificationOTP();
+      await user.save();
+      try {
+        await sendVerificationOTP(user.email, verificationOTP);
+      } catch (sendError) {
+        console.error('Verification email could not be sent:', sendError.message);
+      }
     }
-
-    // Clear any existing OTP before generating new one
-    user.emailVerificationOTP = undefined;
-    user.emailVerificationOTPExpire = undefined;
-
-    // Generate new OTP
-    const verificationOTP = user.generateEmailVerificationOTP();
-    await user.save();
-
-    // Send verification email
-    await sendVerificationOTP(user.email, verificationOTP);
 
     res.status(200).json({
       success: true,
-      message: 'New OTP sent to your email'
+      message: 'If this email needs verifying, we have sent a new code.'
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message
-    });
+    console.error('Resend verification error:', error.message);
+    res.status(500).json({ success: false, error: 'Something went wrong. Please try again.' });
   }
 };
 
 // @desc    Forgot password
 // @route   POST /api/auth/forgot-password
+// Same answer whether or not an account exists, so this can't be used to
+// find out who is a customer
+const RESET_SENT_MESSAGE = 'If an account exists for this email, we have sent a password reset link.';
+
 const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
-
-    const user = await User.findOne({ email });
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        error: 'User not found'
-      });
+    if (typeof email !== 'string' || !email.trim()) {
+      return res.status(400).json({ success: false, error: 'Please enter your email address' });
     }
 
-    // Generate reset token
-    const resetToken = user.generateResetPasswordToken();
-    await user.save();
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
 
-    // Send reset email
-    await sendPasswordResetEmail(user.email, resetToken);
+    if (user) {
+      const resetToken = user.generateResetPasswordToken();
+      await user.save();
+      try {
+        await sendPasswordResetEmail(user.email, resetToken);
+      } catch (sendError) {
+        console.error('Password reset email could not be sent:', sendError.message);
+      }
+    }
 
-    res.status(200).json({
-      success: true,
-      message: 'Password reset email sent'
-    });
+    res.status(200).json({ success: true, message: RESET_SENT_MESSAGE });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message
-    });
+    console.error('Forgot password error:', error.message);
+    res.status(500).json({ success: false, error: 'Something went wrong. Please try again.' });
   }
 };
 

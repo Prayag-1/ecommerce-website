@@ -129,7 +129,8 @@
       "provider": "Fonepay",
       "qrImage": "payment-qr.jpeg",
       "referenceLabel": "Transaction ID",
-      "referenceHint": "The transaction or reference ID shown in your banking app after paying"
+      "referenceHint": "The transaction or reference ID shown in your banking app after paying",
+      "autoCancelAfterDays": 3
     }
   }
 }

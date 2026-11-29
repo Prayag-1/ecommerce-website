@@ -86,7 +86,8 @@ export const payNow = {
   provider: payNowConfig.provider || 'QR',
   qrImage: brandImage(payNowConfig.qrImage),
   referenceLabel: payNowConfig.referenceLabel || 'Transaction ID',
-  referenceHint: payNowConfig.referenceHint || ''
+  referenceHint: payNowConfig.referenceHint || '',
+  autoCancelAfterDays: Number(payNowConfig.autoCancelAfterDays) || 0
 };
 
 export const currencySymbol = config.locale.currencySymbol || config.locale.currency;

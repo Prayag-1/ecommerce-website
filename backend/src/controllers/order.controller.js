@@ -20,6 +20,7 @@ const path = require('path');
 const { bufferMatchesName } = require('../utils/fileSignature');
 const { withSignedPaymentProof, verifyPaymentProofSignature } = require('../config/paymentUploads');
 const storage = require('../services/storage.service');
+const { sendPaymentStatusEmail, sendPaymentResubmittedToAdmins } = require('../services/paymentEmails');
 const { sendOrderNotificationToAdmins, sendOrderConfirmationToCustomer, sendOrderNotificationToVendors } = require('../services/email.service');
 
 // Helper function to calculate order totals
@@ -50,6 +51,44 @@ const deriveParentOrderStatus = (subOrders) => {
   if (any('shipped') || any('delivered')) return 'shipped';
   if (any('processing')) return 'processing';
   return 'pending';
+};
+
+// Checks pay-now proof sent by a customer: a real JPG/PNG screenshot plus the
+// transaction ID from their banking app. The image is re-encoded (removes
+// location/device metadata and anything hidden in the file) and both are
+// checked for reuse on other live orders. Used at checkout and when the
+// customer re-sends proof after a rejection.
+const checkPaymentProof = async (req, excludeOrderId) => {
+  if (!req.file) {
+    throw new ApiError(400, 'Please upload a screenshot of your payment');
+  }
+  if (!bufferMatchesName(req.file.buffer, req.file.originalname)) {
+    throw new ApiError(400, 'Payment screenshot must be a JPG or PNG image');
+  }
+  const paymentReference = normalizeReference(req.body.paymentReference);
+  if (!PAYMENT_REFERENCE_PATTERN.test(paymentReference)) {
+    throw new ApiError(400, `Please enter the ${brand.payNow.referenceLabel} from your payment (4-64 letters or numbers)`);
+  }
+  const proofHash = crypto.createHash('sha256').update(req.file.buffer).digest('hex');
+  let proofBody;
+  let proofType;
+  try {
+    const isPng = path.extname(req.file.originalname).toLowerCase() === '.png';
+    const image = sharp(req.file.buffer, { failOn: 'error' }).rotate();
+    proofBody = isPng ? await image.png().toBuffer() : await image.jpeg({ quality: 90 }).toBuffer();
+    proofType = isPng ? 'image/png' : 'image/jpeg';
+  } catch {
+    throw new ApiError(400, 'Payment screenshot must be a JPG or PNG image');
+  }
+  const reused = await Order.findOne({
+    ...(excludeOrderId ? { _id: { $ne: excludeOrderId } } : {}),
+    orderStatus: { $ne: 'cancelled' },
+    $or: [{ paymentProofHash: proofHash }, { paymentReference }]
+  }).select('_id');
+  if (reused) {
+    throw new ApiError(409, 'This payment has already been used for another order. If you think this is a mistake, please contact support.');
+  }
+  return { paymentReference, proofHash, proofBody, proofType };
 };
 
 // @desc    Create a new order
@@ -110,31 +149,7 @@ exports.createOrder = catchAsync(async (req, res) => {
     if (!brand.payNow.enabled) {
       throw new ApiError(400, 'Online payment is not available. Please choose pay later.');
     }
-    if (!req.file) {
-      throw new ApiError(400, 'Please upload a screenshot of your payment');
-    }
-    paymentReference = normalizeReference(req.body.paymentReference);
-    if (!PAYMENT_REFERENCE_PATTERN.test(paymentReference)) {
-      throw new ApiError(400, `Please enter the ${brand.payNow.referenceLabel} from your payment (4-64 letters or numbers)`);
-    }
-    proofHash = crypto.createHash('sha256').update(req.file.buffer).digest('hex');
-    // Re-encode the image: removes metadata (location, device) and anything
-    // else hidden in the file
-    try {
-      const isPng = path.extname(req.file.originalname).toLowerCase() === '.png';
-      const image = sharp(req.file.buffer, { failOn: 'error' }).rotate();
-      proofBody = isPng ? await image.png().toBuffer() : await image.jpeg({ quality: 90 }).toBuffer();
-      proofType = isPng ? 'image/png' : 'image/jpeg';
-    } catch {
-      throw new ApiError(400, 'Payment screenshot must be a JPG or PNG image');
-    }
-    const reused = await Order.findOne({
-      orderStatus: { $ne: 'cancelled' },
-      $or: [{ paymentProofHash: proofHash }, { paymentReference }]
-    }).select('_id');
-    if (reused) {
-      throw new ApiError(409, 'This payment has already been used for another order. If you think this is a mistake, please contact support.');
-    }
+    ({ paymentReference, proofHash, proofBody, proofType } = await checkPaymentProof(req));
   }
 
   // Validate required shipping fields
@@ -776,7 +791,12 @@ exports.updatePaymentStatus = catchAsync(async (req, res) => {
   }
   order.paymentHistory.push({ status: paymentStatus, from: previous, note, by: req.user._id, byRole: 'admin' });
   await order.save();
-  
+
+  // Tell the customer (confirmed / rejected / refunded). Email problems must
+  // not undo the status change.
+  sendPaymentStatusEmail(order, paymentStatus, note)
+    .catch(err => console.error('Payment status email could not be sent:', err.message));
+
   // Populate product details before sending response
   await order.populate({
     path: 'items.product',
@@ -793,6 +813,81 @@ exports.updatePaymentStatus = catchAsync(async (req, res) => {
       'Payment status updated successfully'
     )
   );
+});
+
+// @desc    Send new payment proof after the payment was rejected
+// @route   POST /api/orders/:id/payment-proof
+// @access  Private (the customer who placed the order)
+exports.resubmitPaymentProof = catchAsync(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    throw new ApiError(404, 'Order not found');
+  }
+  const order = await Order.findById(req.params.id).select('+paymentProofHash');
+  if (!order || order.user.toString() !== req.user._id.toString()) {
+    throw new ApiError(404, 'Order not found');
+  }
+  if (order.paymentMethod !== 'pay-now') {
+    throw new ApiError(400, 'This order is paid on delivery');
+  }
+  if (['cancelled', 'delivered'].includes(order.orderStatus)) {
+    throw new ApiError(400, `This order is ${order.orderStatus}`);
+  }
+  if (order.paymentStatus !== 'failed') {
+    throw new ApiError(400, 'New payment proof can only be sent after a payment was not confirmed');
+  }
+
+  const { paymentReference, proofHash, proofBody, proofType } = await checkPaymentProof(req, order._id);
+  if (proofHash === order.paymentProofHash) {
+    throw new ApiError(400, 'This is the same screenshot we already checked. Please upload a clearer or different one.');
+  }
+
+  const saved = await storage.save({
+    key: storage.uniqueName(req.file.originalname, 'payments/'),
+    body: proofBody,
+    contentType: proofType,
+    visibility: 'private'
+  });
+
+  // Only switch to "processing" if the order is still rejected and live, so
+  // this can't race with the auto-cancel job or an admin change
+  const updated = await Order.findOneAndUpdate(
+    { _id: order._id, paymentStatus: 'failed', orderStatus: { $nin: ['cancelled', 'delivered'] } },
+    {
+      $set: {
+        paymentStatus: 'processing',
+        paymentScreenshot: saved.key,
+        paymentReference,
+        paymentProofHash: proofHash
+      },
+      $push: {
+        paymentHistory: {
+          status: 'processing',
+          from: 'failed',
+          note: 'New payment proof sent by customer',
+          by: req.user._id,
+          byRole: 'customer',
+          at: new Date()
+        }
+      }
+    },
+    { new: true }
+  );
+  if (!updated) {
+    await storage.remove({ key: saved.key, visibility: 'private' }).catch(() => {});
+    throw new ApiError(409, 'This order changed while you were uploading. Please refresh and try again.');
+  }
+  // The rejected screenshot is no longer needed (older orders stored
+  // "/uploads/payments/<file>", newer ones "payments/<file>")
+  if (order.paymentScreenshot && order.paymentScreenshot !== saved.key) {
+    await storage.remove({ key: `payments/${path.basename(order.paymentScreenshot)}`, visibility: 'private' }).catch(() => {});
+  }
+
+  User.find({ role: 'admin' }).select('email')
+    .then(admins => sendPaymentResubmittedToAdmins(updated, admins.map(a => a.email)))
+    .catch(err => console.error('Admin notification could not be sent:', err.message));
+
+  await updated.populate({ path: 'items.product', select: 'name slug images regularPrice specialOfferPrice' });
+  res.status(200).json(new ApiResponse(200, withSignedPaymentProof(updated), 'Thanks, we will check your new payment proof'));
 });
 
 // @desc    Get all orders (Admin only)

@@ -50,20 +50,18 @@ export const AdminSearchProvider = ({ children }) => {
   const adminSearchableData = useRef([
     // Navigation items
     { name: 'Dashboard', path: '/admin', category: 'navigation', description: 'Go to Dashboard section', importance: 10 },
-    { name: 'Analytics', path: '/admin/analytics', category: 'navigation', description: 'View detailed site analytics', importance: 9 },
     { name: 'Products', path: '/admin/products', category: 'navigation', description: 'Manage product inventory', importance: 10 },
     { name: 'Orders', path: '/admin/orders', category: 'navigation', description: 'View and manage customer orders', importance: 10 },
     { name: 'Customers', path: '/admin/customers', category: 'navigation', description: 'Manage customer accounts', importance: 9 },
     { name: 'Categories', path: '/admin/categories', category: 'navigation', description: 'Manage product categories', importance: 9 },
     { name: 'Brands', path: '/admin/brands', category: 'navigation', description: 'Manage product brands', importance: 9 },
     { name: 'Media', path: '/admin/media', category: 'navigation', description: 'Manage media library', importance: 8 },
-    { name: 'Blog', path: '/admin/blog', category: 'navigation', description: 'Manage blog posts', importance: 8 },
     { name: 'Admin Users', path: '/admin/users', category: 'navigation', description: 'Manage admin user accounts and permissions', importance: 7 },
     { name: 'Vendors', path: '/admin/vendors', category: 'navigation', description: 'Manage vendor accounts', importance: 8 },
-    { name: 'Push Notifications', path: '/admin/notifications', category: 'navigation', description: 'Manage system notifications', importance: 7 },
     { name: 'Settings', path: '/admin/settings', category: 'navigation', description: 'Configure site settings', importance: 8 },
     { name: 'Reviews', path: '/admin/reviews', category: 'navigation', description: 'View and manage product reviews', importance: 8 },
     { name: 'Carts', path: '/admin/carts', category: 'navigation', description: 'View active customer shopping carts', importance: 7 },
+    { name: 'Stories & Videos', path: '/admin/showcase', category: 'navigation', description: 'Homepage stories and the video feed', importance: 7 },
     
     // Dashboard sections
     { name: 'Revenue Overview', path: '/admin', category: 'dashboard', description: 'View revenue metrics and trends', importance: 9 },
@@ -106,11 +104,9 @@ export const AdminSearchProvider = ({ children }) => {
     
     // Settings pages
     { name: 'Homepage Settings', path: '/admin/settings/homepage', category: 'settings', description: 'Configure homepage content and layout', importance: 8 },
-    { name: 'Navigation Settings', path: '/admin/settings/navigation', category: 'settings', description: 'Configure site navigation', importance: 8 },
     { name: 'SEO Settings', path: '/admin/settings/seo', category: 'settings', description: 'Configure SEO parameters', importance: 7 },
     { name: 'Social Media Settings', path: '/admin/settings/social', category: 'settings', description: 'Configure social media links', importance: 7 },
     { name: 'Contact Settings', path: '/admin/settings/contact', category: 'settings', description: 'Configure contact information', importance: 7 },
-    { name: 'Email Settings', path: '/admin/settings/email', category: 'settings', description: 'Configure email notifications', importance: 7 },
     { name: 'Attributes Settings', path: '/admin/settings/attributes', category: 'settings', description: 'Configure product attributes', importance: 7 },
     { name: 'User Permissions', path: '/admin/users', category: 'settings', description: 'Manage user roles and permissions', importance: 7 },
     
@@ -125,10 +121,6 @@ export const AdminSearchProvider = ({ children }) => {
     { name: 'Upload Files', path: '/admin/media', category: 'media', description: 'Upload new media files', importance: 8 },
     { name: 'Delete Media', path: '/admin/media', category: 'media', description: 'Remove unused media files', importance: 7 },
     
-    // Blog management
-    { name: 'All Posts', path: '/admin/blog', category: 'blog', description: 'View all blog posts', importance: 8 },
-    { name: 'Create Post', path: '/admin/blog', category: 'blog', description: 'Write a new blog post', importance: 8 },
-    { name: 'Draft Posts', path: '/admin/blog', category: 'blog', description: 'View unpublished blog posts', importance: 7 },
     
     // Review management
     { name: 'All Reviews', path: '/admin/reviews', category: 'reviews', description: 'View all product reviews', importance: 8 },
@@ -139,14 +131,7 @@ export const AdminSearchProvider = ({ children }) => {
     { name: 'Active Carts', path: '/admin/carts', category: 'carts', description: 'View all active shopping carts', importance: 8 },
     { name: 'Abandoned Carts', path: '/admin/carts', category: 'carts', description: 'View abandoned shopping carts', importance: 8 },
     
-    // Analytics
-    { name: 'Sales Analytics', path: '/admin/analytics', category: 'analytics', description: 'View sales performance metrics', importance: 9 },
-    { name: 'Customer Analytics', path: '/admin/analytics', category: 'analytics', description: 'View customer behavior data', importance: 8 },
-    { name: 'Product Analytics', path: '/admin/analytics', category: 'analytics', description: 'View product performance data', importance: 8 },
     
-    // Notification management
-    { name: 'Send Notification', path: '/admin/notifications', category: 'notifications', description: 'Send a new push notification', importance: 8 },
-    { name: 'Notification History', path: '/admin/notifications', category: 'notifications', description: 'View past notifications', importance: 7 },
     
     // User management
     { name: 'All Users', path: '/admin/users', category: 'users', description: 'View all administrator users', importance: 8 },
@@ -234,7 +219,7 @@ export const AdminSearchProvider = ({ children }) => {
       // Create a regex that matches any of the query terms
       const regex = new RegExp(`(${queryTerms.join('|')})`, 'gi');
       return text.replace(regex, '<mark>$1</mark>');
-    } catch (error) {
+    } catch {
       return text;
     }
   }, []);

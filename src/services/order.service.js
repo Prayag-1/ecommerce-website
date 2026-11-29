@@ -213,3 +213,24 @@ export const getVendorOrders = async (queryParams = {}) => {
     };
   }
 };
+
+/**
+ * Send new payment proof (screenshot + transaction ID) after a payment was
+ * not confirmed
+ */
+export const resubmitPaymentProof = async (orderId, file, paymentReference) => {
+  try {
+    const formData = new FormData();
+    formData.append('paymentScreenshot', file);
+    formData.append('paymentReference', paymentReference);
+    const response = await api.post(`/orders/${orderId}/payment-proof`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return { success: true, data: response.data.data, message: response.data.message };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.response?.data?.message || error.response?.data?.error || 'Could not send your payment proof'
+    };
+  }
+};

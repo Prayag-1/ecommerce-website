@@ -49,7 +49,8 @@ const env = {
   TEST_API_URL: apiUrl,
   JWT_SECRET: 'test-secret-not-for-production',
   CORS_ORIGINS: 'http://localhost:5173',
-  AUTH_RATE_LIMIT: '40',
+  AUTH_RATE_LIMIT: '60',
+  PAYMENT_AUTOCANCEL_INTERVAL_MS: '1000',
   SETUP_TOKEN: 'TEST-SETUP-CODE',
   PAYMENT_UPLOAD_DIR: path.join(tmp, 'payments'),
   BREVO_API_KEY: 'test',
@@ -112,6 +113,10 @@ try {
 
   console.log('\n=== QR payment checks ===');
   failed = (await run(['tests/security/verify-payments.mjs', seedA, backendDir])).code !== 0 || failed;
+
+  // (before the setup checks, which take admin rights away from the seeded admin)
+  console.log('\n=== Go-live fixes: password reset, resent payment proof, auto-cancel ===');
+  failed = (await run(['tests/security/verify-golive.mjs', seedA, backendDir])).code !== 0 || failed;
 
   console.log('\n=== Dashboard checks ===');
   failed = (await run(['tests/security/verify-dashboard.mjs', seedA, backendDir])).code !== 0 || failed;

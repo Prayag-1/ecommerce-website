@@ -51,7 +51,9 @@ brand.phone = {
 const payNow = (config.payments && config.payments.payNow) || {};
 brand.payNow = {
   enabled: payNow.enabled === true,
-  referenceLabel: payNow.referenceLabel || 'Transaction ID'
+  referenceLabel: payNow.referenceLabel || 'Transaction ID',
+  // A rejected payment not resubmitted within this many days cancels the order
+  autoCancelAfterDays: Number(payNow.autoCancelAfterDays) > 0 ? Number(payNow.autoCancelAfterDays) : 3
 };
 
 // Vendor tax ID (e.g. Nepal VAT number)

@@ -35,6 +35,7 @@ router.get('/vendor/:id', protectVendor, authorizeVendor('vendor'), orderControl
 router.get('/:id', protect, orderController.getOrderById);
 // Payment proof image: authorised by the signed link in the order response
 router.get('/:id/payment-screenshot', orderController.getPaymentScreenshot);
+router.post('/:id/payment-proof', protect, upload.single('paymentScreenshot'), orderController.resubmitPaymentProof);
 router.patch('/:id/cancel', protect, orderController.cancelOrder);
 
 // Admin routes

@@ -138,7 +138,7 @@ for (const [p, tok] of [['/api/categories'], ['/api/brands'], ['/api/flash-deals
 }
 
 // 12. rate limit (last: it locks this IP out of auth routes for 15 min)
-const codes = {}; for (let i = 0; i < 40; i++) { const x = await login('/api/auth/login', 'admin@example.com', 'wrong' + i); codes[x.s] = (codes[x.s] || 0) + 1; }
+const codes = {}; for (let i = 0; i < 60; i++) { const x = await login('/api/auth/login', 'admin@example.com', 'wrong' + i); codes[x.s] = (codes[x.s] || 0) + 1; }
 check('#12 repeated bad logins get rate limited', (codes[429] || 0) > 0, JSON.stringify(codes));
 
 console.log(`\n${pass} passed, ${fail} failed`);

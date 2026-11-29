@@ -7,7 +7,8 @@ import {
   updateOrderStatus,
   updatePaymentStatus,
   getAllOrders,
-  getVendorOrders
+  getVendorOrders,
+  resubmitPaymentProof
 } from '../../services/order.service';
 import { toast } from 'react-hot-toast';
 
@@ -299,5 +300,25 @@ export const useVendorOrders = (queryParams = {}, options = {}) => {
     refetchOnWindowFocus: false,
     retry: 2,
     ...options
+  });
+};
+
+/**
+ * Hook for sending new payment proof after a payment was not confirmed
+ */
+export const useResubmitPaymentProof = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ orderId, file, paymentReference }) => {
+      const response = await resubmitPaymentProof(orderId, file, paymentReference);
+      if (!response.success) {
+        throw new Error(response.message);
+      }
+      return { orderId, updatedOrder: response.data };
+    },
+    onSuccess: ({ orderId, updatedOrder }) => {
+      queryClient.setQueryData(orderKeys.detail(orderId), updatedOrder);
+      queryClient.invalidateQueries({ queryKey: orderKeys.userOrders() });
+    }
   });
 };

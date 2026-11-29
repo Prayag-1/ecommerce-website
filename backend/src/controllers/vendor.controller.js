@@ -377,20 +377,24 @@ exports.changePassword = async (req, res) => {
 exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
-    if (!email) {
+    if (typeof email !== 'string' || !email.trim()) {
       return res.status(400).json({ success: false, error: 'Email is required' });
     }
+    // Same answer whether or not the vendor account exists
     const vendor = await Vendor.findOne({ email: email.toLowerCase().trim() });
-    if (!vendor) {
-      return res.status(200).json({ success: true, message: 'If that email exists, a reset link has been sent' });
+    if (vendor) {
+      const resetToken = crypto.randomBytes(32).toString('hex');
+      const hashed = crypto.createHash('sha256').update(resetToken).digest('hex');
+      vendor.resetPasswordToken = hashed;
+      vendor.resetPasswordExpire = Date.now() + 10 * 60 * 1000; // 10 minutes
+      await vendor.save({ validateBeforeSave: false });
+      try {
+        await sendVendorPasswordResetEmail(vendor.email, resetToken);
+      } catch (sendError) {
+        console.error('Vendor reset email could not be sent:', sendError.message);
+      }
     }
-    const resetToken = crypto.randomBytes(32).toString('hex');
-    const hashed = crypto.createHash('sha256').update(resetToken).digest('hex');
-    vendor.resetPasswordToken = hashed;
-    vendor.resetPasswordExpire = Date.now() + 10 * 60 * 1000; // 10 minutes
-    await vendor.save({ validateBeforeSave: false });
-    await sendVendorPasswordResetEmail(vendor.email, resetToken);
-    res.status(200).json({ success: true, message: 'Password reset email sent' });
+    res.status(200).json({ success: true, message: 'If an account exists for this email, we have sent a password reset link.' });
   } catch (error) {
     console.error('Vendor forgot password error:', error);
     res.status(500).json({ success: false, error: 'Server error' });

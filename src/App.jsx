@@ -38,11 +38,9 @@ const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
 
 // Import admin pages
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
-const BlogPage = lazy(() => import('./pages/admin/BlogPage'));
 const MediaPage = lazy(() => import('./pages/admin/MediaPage'));
 const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
 const CustomersPage = lazy(() => import('./pages/admin/CustomersPage'));
-const NotificationsPage = lazy(() => import('./pages/admin/NotificationsPage'));
 const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'));
 const AdminOrderDetailPage = lazy(() => import('./pages/admin/AdminOrderDetailPage'));
 const InvoicePrintPageWrapper = lazy(() => import('./pages/admin/InvoicePrintPage'));
@@ -67,11 +65,9 @@ const VendorProductsPage = lazy(() => import('./pages/vendor/ProductsPage'));
 const InventoryPage = lazy(() => import('./pages/vendor/InventoryPage'));
 const AdminSettings = lazy(() => import('./pages/admin/SettingsPage'));
 const HomepageSettingsPage = lazy(() => import('./pages/admin/settings/HomepageSettingsPage'));
-const NavigationSettingsPage = lazy(() => import('./pages/admin/settings/NavigationSettingsPage'));
 const SeoSettingsPage = lazy(() => import('./pages/admin/settings/SeoSettingsPage'));
 const SocialSettingsPage = lazy(() => import('./pages/admin/settings/SocialSettingsPage'));
 const ContactSettingsPage = lazy(() => import('./pages/admin/settings/ContactSettingsPage'));
-const EmailSettingsPage = lazy(() => import('./pages/admin/settings/EmailSettingsPage'));
 const AttributesSettingsPage = lazy(() => import('./pages/admin/AttributesSettingsPage'));
 const ReviewsPage = lazy(() => import('./pages/admin/ReviewsPage')); // Import ReviewsPage component
 const AdminFlashDealsPage = lazy(() => import('./pages/admin/FlashDealsPage')); // Import AdminFlashDealsPage component
@@ -260,18 +256,19 @@ function App() {
                           <Route path="orders/:id" element={<AdminOrderDetailPage />} />
                           <Route path="carts" element={<CartsPage />} />
                           <Route path="customers" element={<CustomersPage />} />
-                          <Route path="blog" element={<BlogPage />} />
+                          {/* Unfinished pages removed; old links go to the dashboard */}
+                          <Route path="blog" element={<Navigate to="/admin" replace />} />
                           <Route path="media" element={<MediaPage />} />
                           <Route path="users" element={<UsersPage />} />
-                          <Route path="notifications" element={<NotificationsPage />} />
+                          <Route path="notifications" element={<Navigate to="/admin" replace />} />
                           <Route path="settings" element={<AdminSettings />}>
                             <Route index element={<Navigate to="homepage" replace />} />
                             <Route path="homepage" element={<HomepageSettingsPage />} />
-                            <Route path="navigation" element={<NavigationSettingsPage />} />
+                            <Route path="navigation" element={<Navigate to="/admin/settings/homepage" replace />} />
                             <Route path="seo" element={<SeoSettingsPage />} />
                             <Route path="social" element={<SocialSettingsPage />} />
                             <Route path="contact" element={<ContactSettingsPage />} />
-                            <Route path="email" element={<EmailSettingsPage />} />
+                            <Route path="email" element={<Navigate to="/admin/settings/homepage" replace />} />
                             <Route path="attributes" element={<AttributesSettingsPage />} />
                           </Route>
                         </Route>

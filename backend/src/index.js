@@ -5,7 +5,11 @@ const connectDB = require('./config/db');
 const app = require('./app');
 
 // Connect to database, then print the first-run setup code if there is no admin yet
-connectDB().then(() => require('./controllers/setup.controller').announceSetupIfNeeded());
+connectDB().then(() => {
+    require('./controllers/setup.controller').announceSetupIfNeeded();
+    // Cancel orders whose rejected payment was never resubmitted
+    require('./services/paymentAutoCancel').startPaymentAutoCancel();
+});
 
 const PORT = process.env.PORT || 5000;
 const MAX_PORT_ATTEMPTS = 10;
