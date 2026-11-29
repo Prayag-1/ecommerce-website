@@ -48,7 +48,7 @@ const CountdownTimer = ({ endDate, className = "" }) => {
 
   if (timeLeft.isExpired) {
     return (
-      <div className={`text-red-600 font-semibold ${className}`}>
+      <div className={`text-gray-500 font-semibold ${className}`}>
         Deal Expired
       </div>
     );

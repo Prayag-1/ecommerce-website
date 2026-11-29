@@ -111,7 +111,7 @@ const MobileSearchBar = () => {
           
           {/* Results container */}
           <div className="fixed inset-x-0 mt-0 bg-primary-500 z-50" style={{ top: headerHeight }}>
-            <div className="container mx-auto px-4 pb-4 pt-2 relative">
+            <div className="page-wrap pb-4 pt-2 relative">
               {/* Close button for the expanded search panel */}
               <button 
                 onClick={() => {

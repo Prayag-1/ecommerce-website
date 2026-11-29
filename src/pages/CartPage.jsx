@@ -3,7 +3,7 @@ import { ShoppingBag } from 'lucide-react';
 import EmptyState from '../components/ui/EmptyState';
 import { Link } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
-import { currencySymbol } from '../config/brand';
+import { currencySymbol, formatMoney, flatShipping } from '../config/brand';
 
 const CartPage = () => {
   // Scroll to top when component mounts
@@ -83,7 +83,7 @@ const CartPage = () => {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-6 sm:py-8 md:py-10">
+      <div className="page-wrap py-6 sm:py-8 md:py-10">
         <h1 className="page-title mb-6">Your cart</h1>
         <div className="flex justify-center items-center h-60">
           <div className="animate-spin inline-block w-8 h-8 border-4 rounded-full text-primary-500 border-t-transparent" role="status">
@@ -112,7 +112,7 @@ const CartPage = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 sm:py-8 md:py-10">
+    <div className="page-wrap py-6 sm:py-8 md:py-10">
       <h1 className="page-title mb-6">Your cart</h1>
       
       {/* Deleted Products Notification */}
@@ -151,7 +151,7 @@ const CartPage = () => {
       <div className="grid grid-cols-1 gap-4 md:gap-6 md:grid-cols-3">
         <div className="md:col-span-2">
           {/* Cart items */}
-          <div className="bg-white rounded-mobile-lg shadow-mobile overflow-hidden">
+          <div className="bg-white rounded-mobile-lg border border-gray-200 overflow-hidden">
             <div className="p-3.5 md:p-4 border-b border-admin-slate-200">
               <div className="flex justify-between items-center">
                 <h2 className="text-base md:text-lg font-medium text-admin-slate-800">{itemCount} {itemCount === 1 ? "item" : "items"}</h2>
@@ -258,53 +258,49 @@ const CartPage = () => {
         
         {/* Order summary */}
         <div className="md:col-span-1">
-          <div className="bg-white rounded-mobile-lg shadow-mobile p-4 md:p-5 sticky top-4">
-            <h2 className="text-base md:text-lg font-medium text-admin-slate-800 mb-4">Order Summary</h2>
-            
-            <div className="space-y-3 mb-4">
-              <div className="flex justify-between">
-                <span className="text-sm md:text-base text-admin-slate-500">Subtotal</span>
-                <span className="text-sm md:text-base font-medium text-admin-slate-800">{currencySymbol} {formatPrice(totalValue)}</span>
-              </div>
-              
-              {/* Calculate total discount using helper function */}
-              {items.some(item => getSavings(item.product) > 0) && (
-                <div className="flex justify-between">
-                  <span className="text-sm md:text-base text-admin-slate-500">Discount</span>
-                  <span className="text-sm md:text-base font-medium text-secondary-600">
-                    - {currencySymbol} {formatPrice(items.reduce((total, item) => {
-                      return total + (getSavings(item.product) * item.quantity);
-                    }, 0))}
-                  </span>
-                </div>
-              )}
-              
-              <div className="flex justify-between">
-                <span className="text-sm md:text-base text-admin-slate-500">Shipping</span>
-                <span className="text-xs md:text-sm text-admin-slate-500">Calculated at checkout</span>
-              </div>
-              {/* You can add more details like tax, discounts etc. */}
-            </div>
-            
-            <div className="border-t border-admin-slate-200 pt-3 mb-4">
-              <div className="flex justify-between font-medium text-base md:text-lg text-admin-slate-800">
-                <span>Total</span>
-                <span>{currencySymbol} {formatPrice(totalValue)}</span>
-              </div>
-            </div>
-            
+          <div className="sticky top-36 rounded-card border border-gray-200 bg-white p-5">
+            <h2 className="mb-4 text-lg font-bold">Order summary</h2>
+            {(() => {
+              const savings = items.reduce((t, item) => t + getSavings(item.product) * item.quantity, 0);
+              const delivery = flatShipping;
+              return (
+                <>
+                  <dl className="space-y-3 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-gray-600">Items ({itemCount})</dt>
+                      <dd className="font-medium text-gray-900">{formatMoney(totalValue + savings)}</dd>
+                    </div>
+                    {savings > 0 && (
+                      <div className="flex justify-between">
+                        <dt className="text-gray-600">You save</dt>
+                        <dd className="font-medium text-secondary-700">− {formatMoney(savings)}</dd>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <dt className="text-gray-600">Delivery</dt>
+                      <dd className="font-medium text-gray-900">{delivery > 0 ? formatMoney(delivery) : 'Free'}</dd>
+                    </div>
+                  </dl>
+                  <div className="my-4 border-t border-gray-200" />
+                  <div className="mb-5 flex items-baseline justify-between">
+                    <span className="text-base font-semibold text-gray-900">Total</span>
+                    <span className="font-heading text-2xl font-bold text-gray-900">{formatMoney(totalValue + delivery)}</span>
+                  </div>
+                </>
+              );
+            })()}
             <Link 
               to="/checkout" 
-              className="flex items-center justify-center w-full bg-primary-500 hover:bg-primary-600 active:bg-primary-700 text-white font-medium py-3 px-4 rounded-mobile shadow-sm transition duration-300"
+              className="btn-primary h-12 w-full text-[15px]"
             >
-              Proceed to Checkout
+              Go to checkout
             </Link>
             
             <Link 
               to="/products" 
-              className="flex items-center justify-center w-full border border-primary-500 text-primary-600 font-medium py-2.5 px-4 rounded-mobile mt-3 hover:bg-primary-50 transition-colors"
+              className="btn-ghost mt-2 h-11 w-full"
             >
-              Continue Shopping
+              Continue shopping
             </Link>
           </div>
         </div>

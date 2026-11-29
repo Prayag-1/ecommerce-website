@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, Suspense } from "react";
+import PageHeader from '../components/ui/PageHeader';
 import { Link } from "react-router-dom";
 import { ErrorBoundary } from 'react-error-boundary';
 import { useParentCategories } from "../hooks/useCategoriesQuery";
@@ -65,7 +66,7 @@ const AllCategoriesContent = () => {
   const CategoryCard = ({ category }) => (
     <Link
       to={`/category/${category.slug}`}
-      className="bg-white rounded-mobile-lg shadow-mobile p-3 xs:p-4 flex flex-col items-center hover:shadow-mobile-lg transition-shadow duration-300"
+      className="bg-white rounded-mobile-lg border border-gray-200 p-3 xs:p-4 flex flex-col items-center hover:shadow-card-hover transition-shadow duration-300"
     >
       <div className="h-12 md:h-16 w-full aspect-square flex items-center justify-center mb-3">
         {category.image ? (
@@ -97,22 +98,17 @@ const AllCategoriesContent = () => {
   );
 
   return (
-    <div className="w-full bg-admin-slate-50">
+    <div className="w-full">
       {/* Page Header */}
-      <div className="bg-primary-500 text-white">
-        <div className="container mx-auto px-4 py-6 sm:py-8">
-          <h1 className="text-2xl md:text-3xl font-heading font-bold">
-            Main Product Categories
-          </h1>
-          <p className="text-sm md:text-base mt-2">
-            Find what you need, sorted by category
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Categories"
+        subtitle="Find what you need, sorted by category."
+        crumbs={[[null, 'Categories']]}
+      />
 
       {/* Search and A-Z Filter */}
       <div className="sticky top-[88px] bg-white shadow-md z-sticky">
-        <div className="container mx-auto px-4 py-3">
+        <div className="page-wrap py-3">
           {/* Search Input */}
           <div className="relative mb-4">
             <input
@@ -181,7 +177,7 @@ const AllCategoriesContent = () => {
       </div>
 
       {/* Categories Grid */}
-      <div className="container mx-auto px-4 py-6 sm:py-8 md:py-10">
+      <div className="page-wrap py-6 sm:py-8 md:py-10">
         {filteredCategories.length > 0 ? (
           <>
             {/* Title with Count */}
@@ -245,18 +241,13 @@ const AllCategoriesPage = () => {
   return (
     <ErrorBoundary
       FallbackComponent={({ error, resetErrorBoundary }) => (
-        <div className="w-full bg-admin-slate-50">
-          <div className="bg-primary-500 text-white">
-            <div className="container mx-auto px-4 py-6 sm:py-8">
-              <h1 className="text-2xl md:text-3xl font-heading font-bold">
-                Main Product Categories
-              </h1>
-              <p className="text-sm md:text-base mt-2">
-                Find what you need, sorted by category
-              </p>
-            </div>
-          </div>
-          <div className="container mx-auto px-4 py-8">
+        <div className="w-full">
+          <PageHeader
+        title="Categories"
+        subtitle="Find what you need, sorted by category."
+        crumbs={[[null, 'Categories']]}
+      />
+          <div className="page-wrap py-8">
             <ErrorFallback error={error} resetErrorBoundary={resetErrorBoundary} type="categories" />
           </div>
         </div>

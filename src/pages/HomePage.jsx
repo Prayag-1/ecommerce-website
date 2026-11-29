@@ -3,6 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import BrandHero from "../components/layout/BrandHero";
 import StoriesBar from "../components/showcase/StoriesBar";
+import HomeBenefits from "../components/home/HomeBenefits";
+import DealsSection from "../components/home/DealsSection";
+import EmptyState from "../components/ui/EmptyState";
+import { Store } from "lucide-react";
 import api from "../services/api";
 
 
@@ -161,6 +165,8 @@ const HomePageContent = () => {
     staleTime: 5 * 60 * 1000
   });
   const homeProducts = featuredProductIds.length > 0 ? featuredProductsData : latestProducts;
+  const catalogueEmpty = !isLoading && !isLatestLoading && !isFeaturedProductsLoading
+    && homeProducts.length === 0 && shopCategories.length === 0;
 
   // Early return for errors (optional - can be removed if you want to show fallback data even on errors)
   if (hasErrors && !isLoading) {
@@ -189,7 +195,7 @@ const HomePageContent = () => {
   // Category Skeleton Loader Component
   const CategorySkeletonLoader = () => {
     return (
-      <div className="bg-white rounded-mobile-lg shadow-mobile overflow-hidden flex flex-col items-center p-3 xs:p-4">
+      <div className="bg-white rounded-mobile-lg border border-gray-200 overflow-hidden flex flex-col items-center p-3 xs:p-4">
         <div className="w-16 h-16 xs:w-20 xs:h-20 rounded-full bg-gray-200 animate-pulse mb-3"></div>
         <div className="h-4 bg-gray-200 animate-pulse w-3/4 rounded-full mb-2"></div>
         <div className="h-3 bg-gray-200 animate-pulse w-1/2 rounded-full"></div>
@@ -245,69 +251,76 @@ const HomePageContent = () => {
             </Swiper>
           ) : (
             // No banner images yet: show the store's own branded banner
-            <BrandHero categories={shopCategories} />
+            <BrandHero products={homeProducts} categories={shopCategories} />
           )}
         </div>
+
+        {/* What the store promises (only things the app actually does) */}
+        <HomeBenefits />
 
         {/* Stories (managed in Admin > Stories & Videos) */}
         <StoriesBar />
 
-        {/* Brands Section */}
-        {homepageSettings.showBrands && (
-          <BrandsSection
-            brands={brandsData}
-            isLoading={isLoading || isBrandsLoading}
-          />
-        )}
-
-        {/* Categories Section */}
-        <FeaturedCategoriesSection
-          categories={shopCategories}
-          isLoading={isLoading || isCategoriesLoading}
-        />
-
-        {/* Flash Deals Section */}
-
-        {/* Featured Products Section */}
-        <FeaturedProductsSection
-          title={featuredProductIds.length > 0 ? homepageSettings.featuredProductsTitle : 'Just in'}
-          subtitle={featuredProductIds.length > 0 ? homepageSettings.featuredProductsSubtitle : 'The newest things in the store'}
-          products={homeProducts}
-          isLoading={isLoading || isFeaturedProductsLoading || (featuredProductIds.length === 0 && isLatestLoading)}
-        />
-
-        {/* 16:3 Banner Section */}
-        {homepageSettings.showBanner && homepageSettings.bannerImage && (
-          <section className="py-8 md:py-10">
-            <div className="page-wrap">
-              <div className="relative w-full aspect-[16/3] rounded-card overflow-hidden border border-gray-200">
-                <img
-                  src={homepageSettings.bannerImage}
-                  alt={`${brand.name} banner`}
-                  className="w-full h-full object-cover"
-                />
-              </div>
+        {catalogueEmpty ? (
+          <section className="py-14 md:py-20">
+            <div className="page-wrap max-w-2xl">
+              <EmptyState
+                icon={Store}
+                title="Our shelves are being stocked"
+                text="Products will appear here as soon as the store adds them. Please check back soon."
+              />
             </div>
           </section>
+        ) : (
+          <>
+            {/* Categories */}
+            <FeaturedCategoriesSection
+              categories={shopCategories}
+              isLoading={isLoading || isCategoriesLoading}
+            />
+
+            {/* Live flash deals (hidden when there are none) */}
+            <DealsSection />
+
+            {/* Featured products, or the newest until the admin picks some */}
+            <FeaturedProductsSection
+              title={featuredProductIds.length > 0 ? homepageSettings.featuredProductsTitle : 'Just in'}
+              subtitle={featuredProductIds.length > 0 ? homepageSettings.featuredProductsSubtitle : 'The newest things in the store'}
+              products={homeProducts}
+              isLoading={isLoading || isFeaturedProductsLoading || (featuredProductIds.length === 0 && isLatestLoading)}
+            />
+
+            {/* Wide banner from Homepage settings */}
+            {homepageSettings.showBanner && homepageSettings.bannerImage && (
+              <section className="pb-4">
+                <div className="page-wrap">
+                  <div className="relative aspect-[16/5] w-full overflow-hidden rounded-panel border border-gray-200 md:aspect-[16/4]">
+                    <img src={homepageSettings.bannerImage} alt={`${brand.name} banner`} className="h-full w-full object-cover" />
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Admin-curated category rows */}
+            <CategorySections categorySections={categorySections} isLoading={isLoading} />
+
+            {/* Brands */}
+            {homepageSettings.showBrands !== false && (
+              <BrandsSection brands={brandsData} isLoading={isLoading || isBrandsLoading} />
+            )}
+
+            {/* Admin-curated brand rows */}
+            <BrandSections brandSections={brandSections} isLoading={isLoading} />
+
+            {/* New arrivals picked in Homepage settings */}
+            <NewArrivalsSection
+              title={homepageSettings.newArrivalsTitle}
+              subtitle={homepageSettings.newArrivalsSubtitle}
+              products={newArrivalsData}
+              isLoading={isLoading || isNewArrivalsLoading}
+            />
+          </>
         )}
-
-        {/* Category Sections */}
-        <CategorySections
-          categorySections={categorySections}
-          isLoading={isLoading}
-        />
-
-        {/* Brand Sections */}
-        <BrandSections brandSections={brandSections} isLoading={isLoading} />
-
-        {/* New Arrivals Section */}
-        <NewArrivalsSection
-          title={homepageSettings.newArrivalsTitle}
-          subtitle={homepageSettings.newArrivalsSubtitle}
-          products={newArrivalsData}
-          isLoading={isLoading || isNewArrivalsLoading}
-        />
-
       </>
     );
   };

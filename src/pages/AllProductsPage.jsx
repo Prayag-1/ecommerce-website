@@ -1,7 +1,40 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import ProductCard from '../components/ui/ProductCard';
-import { FunnelIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { Link } from 'react-router-dom';
+import { FunnelIcon, XMarkIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import EmptyState from '../components/ui/EmptyState';
+import { currencySymbol } from '../config/brand';
 import { useProducts, useAllCategories, useAllBrands } from '../hooks/useAllProductsQueries';
+
+// Price filter with its own draft state, so typing doesn't reload the
+// product list (and lose focus) on every key; applied with the button
+const PriceFilter = ({ value, onApply }) => {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value.min, value.max]); // eslint-disable-line react-hooks/exhaustive-deps
+  const apply = (e) => { e?.preventDefault(); onApply(draft); };
+  return (
+    <div>
+      <h3 className="text-sm font-semibold text-gray-900">Price ({currencySymbol})</h3>
+      <div className="mt-3 flex items-center gap-2">
+        <label className="sr-only" htmlFor="price-min">Minimum price</label>
+        <input id="price-min" type="number" inputMode="numeric" min="0" placeholder="Min" className="input h-10 w-full text-sm"
+          value={draft.min} onChange={(e) => setDraft(d => ({ ...d, min: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && apply(e)} />
+        <span className="text-gray-400">–</span>
+        <label className="sr-only" htmlFor="price-max">Maximum price</label>
+        <input id="price-max" type="number" inputMode="numeric" min="0" placeholder="Max" className="input h-10 w-full text-sm"
+          value={draft.max} onChange={(e) => setDraft(d => ({ ...d, max: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && apply(e)} />
+      </div>
+      <button type="button" onClick={apply} className="btn-outline mt-3 h-9 w-full text-sm">Apply price</button>
+    </div>
+  );
+};
+
+const SORT_OPTIONS = [
+  ['newest', 'Newest first'],
+  ['price-low', 'Price: low to high'],
+  ['price-high', 'Price: high to low'],
+  ['popular', 'Most popular']
+];
 
 const AllProductsPage = () => {
   // Scroll to top when component mounts
@@ -60,10 +93,10 @@ const AllProductsPage = () => {
           aria-modal="true"
         >
           {/* Semi-transparent overlay */}
-          <div className="fixed inset-0 pt-[88px] bg-black bg-opacity-25" onClick={onClose}></div>
+          <div className="fixed inset-0 z-40 bg-gray-900/50" onClick={onClose}></div>
 
           {/* Sidebar panel */}
-          <div className="fixed inset-y-0 right-0 top-[88px] z-50 flex max-w-xs w-full bg-white shadow-mobile-lg">
+          <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xs bg-white shadow-2xl">
             <div className="w-full h-full flex flex-col overflow-y-auto bg-white py-4 pb-12 scrollbar-admin">
               <div className="flex items-center justify-between px-4">
                 <h2 className="text-lg font-heading font-medium text-admin-slate-800">Filters</h2>
@@ -79,15 +112,15 @@ const AllProductsPage = () => {
               {/* Filters */}
               <form className="mt-4 px-4">
                 {/* Categories */}
-                <div className="border-t border-admin-slate-200 pt-4">
-                  <h3 className="text-sm font-medium text-admin-slate-800">Categories</h3>
+                <div className="border-t border-gray-200 pt-4">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-3">Categories</h3>
                   <div className="space-y-2 mt-2">
                     {categories.map((category) => (
                       <div key={category._id} className="flex items-center">
                         <input
                           id={`category-${category._id}`}
                           type="checkbox"
-                          className="h-4 w-4 rounded border-admin-slate-300 text-primary-600 focus:ring-primary-500"
+                          className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
                           checked={filters.categories.includes(category._id)}
                           onChange={(e) => {
                             const newCategories = e.target.checked
@@ -96,7 +129,7 @@ const AllProductsPage = () => {
                             handleFilterChange('categories', newCategories);
                           }}
                         />
-                        <label htmlFor={`category-${category._id}`} className="ml-3 text-sm text-admin-slate-600">
+                        <label htmlFor={`category-${category._id}`} className="ml-3 text-sm text-gray-700">
                           {category.name}
                         </label>
                       </div>
@@ -104,37 +137,20 @@ const AllProductsPage = () => {
                   </div>
                 </div>
 
-                {/* Price Range */}
-                <div className="border-t border-admin-slate-200 pt-4 mt-4">
-                  <h3 className="text-sm font-medium text-admin-slate-800">Price Range</h3>
-                  <div className="mt-2 flex space-x-2">
-                    <input
-                      type="number"
-                      placeholder="Min"
-                      className="w-1/2 rounded-mobile border border-admin-slate-200 px-3 py-2 text-sm text-admin-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                      value={filters.priceRange.min}
-                      onChange={(e) => handleFilterChange('priceRange', { ...filters.priceRange, min: e.target.value })}
-                    />
-                    <input
-                      type="number"
-                      placeholder="Max"
-                      className="w-1/2 rounded-mobile border border-admin-slate-200 px-3 py-2 text-sm text-admin-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                      value={filters.priceRange.max}
-                      onChange={(e) => handleFilterChange('priceRange', { ...filters.priceRange, max: e.target.value })}
-                    />
-                  </div>
+                <div className="border-t border-gray-200 pt-5">
+                  <PriceFilter value={filters.priceRange} onApply={(v) => handleFilterChange('priceRange', v)} />
                 </div>
 
                 {/* Brands */}
-                <div className="border-t border-admin-slate-200 pt-4 mt-4">
-                  <h3 className="text-sm font-medium text-admin-slate-800">Brands</h3>
+                <div className="border-t border-gray-200 pt-4 mt-4">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-3">Brands</h3>
                   <div className="space-y-2 mt-2 max-h-48 overflow-y-auto scrollbar-admin">
                     {brands.map((brand) => (
                       <div key={brand._id} className="flex items-center">
                         <input
                           id={`brand-${brand._id}`}
                           type="checkbox"
-                          className="h-4 w-4 rounded border-admin-slate-300 text-primary-600 focus:ring-primary-500"
+                          className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
                           checked={filters.brands.includes(brand._id)}
                           onChange={(e) => {
                             const newBrands = e.target.checked
@@ -143,7 +159,7 @@ const AllProductsPage = () => {
                             handleFilterChange('brands', newBrands);
                           }}
                         />
-                        <label htmlFor={`brand-${brand._id}`} className="ml-3 text-sm text-admin-slate-600">
+                        <label htmlFor={`brand-${brand._id}`} className="ml-3 text-sm text-gray-700">
                           {brand.name}
                         </label>
                       </div>
@@ -168,33 +184,49 @@ const AllProductsPage = () => {
     );
   };
 
+  const nameOf = (list, id) => list.find(x => x._id === id)?.name || 'Selected';
+  const chips = [
+    ...filters.categories.map(id => ({ key: 'c' + id, label: nameOf(categories, id), clear: () => handleFilterChange('categories', filters.categories.filter(x => x !== id)) })),
+    ...filters.brands.map(id => ({ key: 'b' + id, label: nameOf(brands, id), clear: () => handleFilterChange('brands', filters.brands.filter(x => x !== id)) })),
+    ...((filters.priceRange.min || filters.priceRange.max)
+      ? [{ key: 'price', label: `${currencySymbol} ${filters.priceRange.min || 0} – ${filters.priceRange.max || 'any'}`, clear: () => handleFilterChange('priceRange', { min: '', max: '' }) }]
+      : [])
+  ];
+  const clearAll = () => setFilters(prev => ({ ...prev, categories: [], brands: [], priceRange: { min: '', max: '' }, page: 1 }));
+
   return (
-    <div className="bg-admin-slate-50 min-h-screen">
-      <div className="container mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 md:py-10">
+    <div className="min-h-screen">
+      <div className="page-wrap py-8 md:py-10">
         {/* Page header */}
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="mobile-h1 md:text-3xl font-heading font-bold text-admin-slate-800">All Products</h1>
+        <nav aria-label="Breadcrumb" className="text-sm text-gray-500">
+          <Link to="/" className="hover:text-primary-600">Home</Link>
+          <span className="mx-2 text-gray-300">/</span>
+          <span className="text-gray-700">All products</span>
+        </nav>
+        <div className="mt-2 mb-6 flex items-end justify-between gap-4">
+          <div>
+            <h1 className="page-title">All products</h1>
+            <p className="mt-1 text-sm text-gray-500">{pagination.totalItems} {pagination.totalItems === 1 ? 'product' : 'products'}</p>
+          </div>
           <button
             type="button"
-            className="lg:hidden bg-white p-2 rounded-mobile text-admin-slate-600 hover:bg-admin-slate-50 shadow-sm"
+            className="btn-outline h-10 lg:hidden"
             onClick={() => setIsFilterOpen(true)}
           >
-            <FunnelIcon className="h-5 w-5" />
-            <span className="sr-only">Filters</span>
+            <FunnelIcon className="h-4 w-4" /> Filters{chips.length > 0 && ` (${chips.length})`}
           </button>
         </div>
 
         {/* Sort dropdown - Mobile */}
         <div className="mb-4 lg:hidden">
+          <label htmlFor="sort-mobile" className="sr-only">Sort by</label>
           <select
-            className="w-full h-12 rounded-mobile border border-admin-slate-200 px-4 py-2 text-sm text-admin-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 shadow-sm"
+            id="sort-mobile"
+            className="input h-11 text-sm"
             value={filters.sortBy}
             onChange={(e) => handleFilterChange('sortBy', e.target.value)}
           >
-            <option value="newest">Newest First</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
-            <option value="popular">Most Popular</option>
+            {SORT_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </div>
 
@@ -204,20 +236,20 @@ const AllProductsPage = () => {
           
           {/* Filter sidebar - Desktop */}
           <aside className="hidden lg:block lg:col-span-1">
-            <div className="sticky top-24 bg-white rounded-mobile-lg shadow-mobile p-4">
-              <h2 className="text-lg font-heading font-medium text-admin-slate-800 mb-4">Filters</h2>
+            <div className="sticky top-36 rounded-card border border-gray-200 bg-white p-5">
+              <h2 className="mb-5 text-base font-bold">Filters</h2>
               <div className="hidden lg:block">
                 <form className="space-y-6">
                   {/* Categories */}
                   <div>
-                    <h3 className="text-sm font-medium text-admin-slate-800 mb-2">Categories</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Categories</h3>
                     <div className="space-y-2 mt-2">
                       {categories.map((category) => (
                         <div key={category._id} className="flex items-center">
                           <input
                             id={`desktop-category-${category._id}`}
                             type="checkbox"
-                            className="h-4 w-4 rounded border-admin-slate-300 text-primary-600 focus:ring-primary-500"
+                            className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
                             checked={filters.categories.includes(category._id)}
                             onChange={(e) => {
                               const newCategories = e.target.checked
@@ -226,7 +258,7 @@ const AllProductsPage = () => {
                               handleFilterChange('categories', newCategories);
                             }}
                           />
-                          <label htmlFor={`desktop-category-${category._id}`} className="ml-3 text-sm text-admin-slate-600">
+                          <label htmlFor={`desktop-category-${category._id}`} className="ml-3 text-sm text-gray-700">
                             {category.name}
                           </label>
                         </div>
@@ -234,37 +266,20 @@ const AllProductsPage = () => {
                     </div>
                   </div>
 
-                  {/* Price Range */}
-                  <div>
-                    <h3 className="text-sm font-medium text-admin-slate-800 mb-2">Price Range</h3>
-                    <div className="mt-2 flex space-x-2">
-                      <input
-                        type="number"
-                        placeholder="Min"
-                        className="w-1/2 h-12 rounded-mobile border border-admin-slate-200 px-4 py-2 text-sm text-admin-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                        value={filters.priceRange.min}
-                        onChange={(e) => handleFilterChange('priceRange', { ...filters.priceRange, min: e.target.value })}
-                      />
-                      <input
-                        type="number"
-                        placeholder="Max"
-                        className="w-1/2 h-12 rounded-mobile border border-admin-slate-200 px-4 py-2 text-sm text-admin-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                        value={filters.priceRange.max}
-                        onChange={(e) => handleFilterChange('priceRange', { ...filters.priceRange, max: e.target.value })}
-                      />
-                    </div>
+                  <div className="border-t border-gray-200 pt-5">
+                    <PriceFilter value={filters.priceRange} onApply={(v) => handleFilterChange('priceRange', v)} />
                   </div>
 
                   {/* Brands */}
                   <div>
-                    <h3 className="text-sm font-medium text-admin-slate-800 mb-2">Brands</h3>
+                    <h3 className="text-sm font-semibold text-gray-900 mb-3">Brands</h3>
                     <div className="space-y-2 mt-2 max-h-64 overflow-y-auto scrollbar-admin pr-2">
                       {brands.map((brand) => (
                         <div key={brand._id} className="flex items-center">
                           <input
                             id={`desktop-brand-${brand._id}`}
                             type="checkbox"
-                            className="h-4 w-4 rounded border-admin-slate-300 text-primary-600 focus:ring-primary-500"
+                            className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
                             checked={filters.brands.includes(brand._id)}
                             onChange={(e) => {
                               const newBrands = e.target.checked
@@ -273,7 +288,7 @@ const AllProductsPage = () => {
                               handleFilterChange('brands', newBrands);
                             }}
                           />
-                          <label htmlFor={`desktop-brand-${brand._id}`} className="ml-3 text-sm text-admin-slate-600">
+                          <label htmlFor={`desktop-brand-${brand._id}`} className="ml-3 text-sm text-gray-700">
                             {brand.name}
                           </label>
                         </div>
@@ -288,22 +303,31 @@ const AllProductsPage = () => {
           {/* Product grid */}
           <div className="lg:col-span-3">
             {/* Sort dropdown - Desktop */}
-            <div className="hidden lg:flex justify-end mb-4">
-              <select
-                className="rounded-mobile border border-admin-slate-200 h-12 px-4 py-2 text-sm text-admin-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 shadow-sm"
-                value={filters.sortBy}
-                onChange={(e) => handleFilterChange('sortBy', e.target.value)}
-              >
-                <option value="newest">Newest First</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="popular">Most Popular</option>
-              </select>
+            <div className="mb-5 flex flex-wrap items-center gap-2">
+              {chips.map(chip => (
+                <button key={chip.key} type="button" onClick={chip.clear} className="chip gap-1.5 border-primary-200 bg-primary-50 text-primary-700" aria-label={`Remove filter ${chip.label}`}>
+                  {chip.label} <XMarkIcon className="h-3.5 w-3.5" />
+                </button>
+              ))}
+              {chips.length > 0 && (
+                <button type="button" onClick={clearAll} className="text-sm font-semibold text-gray-600 underline-offset-2 hover:text-primary-600 hover:underline">Clear all</button>
+              )}
+              <div className="ml-auto hidden items-center gap-2 lg:flex">
+                <label htmlFor="sort-desktop" className="text-sm text-gray-500">Sort by</label>
+                <select
+                  id="sort-desktop"
+                  className="input h-10 w-auto pr-9 text-sm"
+                  value={filters.sortBy}
+                  onChange={(e) => handleFilterChange('sortBy', e.target.value)}
+                >
+                  {SORT_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+              </div>
             </div>
 
             {products.length > 0 ? (
               <>
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 md:gap-6">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:gap-5">
                   {products.map((product) => (
                     <ProductCard key={product._id} product={product} />
                   ))}
@@ -316,7 +340,7 @@ const AllProductsPage = () => {
                       <button
                         onClick={() => handlePageChange(pagination.currentPage - 1)}
                         disabled={pagination.currentPage === 1}
-                        className={`relative inline-flex items-center px-2 py-2 rounded-l-mobile border border-admin-slate-200 bg-white text-sm font-medium transition-colors duration-300 ${
+                        className={`relative inline-flex items-center px-2 py-2 rounded-l-mobile border border-gray-200 bg-white text-sm font-medium transition-colors duration-300 ${
                           pagination.currentPage === 1
                             ? 'text-admin-slate-300 cursor-not-allowed'
                             : 'text-admin-slate-500 hover:bg-admin-slate-50'
@@ -332,7 +356,7 @@ const AllProductsPage = () => {
                       {pagination.currentPage > 2 && (
                         <button
                           onClick={() => handlePageChange(1)}
-                          className="relative inline-flex items-center px-4 py-2 border border-admin-slate-200 bg-white text-sm font-medium text-admin-slate-800 hover:bg-admin-slate-50 transition-colors duration-300"
+                          className="relative inline-flex items-center px-4 py-2 border border-gray-200 bg-white text-sm font-medium text-admin-slate-800 hover:bg-admin-slate-50 transition-colors duration-300"
                         >
                           1
                         </button>
@@ -340,7 +364,7 @@ const AllProductsPage = () => {
                       
                       {/* Ellipsis */}
                       {pagination.currentPage > 3 && (
-                        <span className="relative inline-flex items-center px-4 py-2 border border-admin-slate-200 bg-white text-sm font-medium text-admin-slate-500">
+                        <span className="relative inline-flex items-center px-4 py-2 border border-gray-200 bg-white text-sm font-medium text-admin-slate-500">
                           ...
                         </span>
                       )}
@@ -362,7 +386,7 @@ const AllProductsPage = () => {
                               className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium transition-colors duration-300 ${
                                 pagination.currentPage === pageNumber
                                   ? 'z-10 bg-primary-500 border-primary-500 text-white'
-                                  : 'bg-white border-admin-slate-200 text-admin-slate-800 hover:bg-admin-slate-50'
+                                  : 'bg-white border-gray-200 text-admin-slate-800 hover:bg-admin-slate-50'
                               }`}
                             >
                               {pageNumber}
@@ -374,7 +398,7 @@ const AllProductsPage = () => {
                       
                       {/* Ellipsis */}
                       {pagination.currentPage < pagination.totalPages - 2 && (
-                        <span className="relative inline-flex items-center px-4 py-2 border border-admin-slate-200 bg-white text-sm font-medium text-admin-slate-500">
+                        <span className="relative inline-flex items-center px-4 py-2 border border-gray-200 bg-white text-sm font-medium text-admin-slate-500">
                           ...
                         </span>
                       )}
@@ -383,7 +407,7 @@ const AllProductsPage = () => {
                       {pagination.currentPage < pagination.totalPages - 1 && (
                         <button
                           onClick={() => handlePageChange(pagination.totalPages)}
-                          className="relative inline-flex items-center px-4 py-2 border border-admin-slate-200 bg-white text-sm font-medium text-admin-slate-800 hover:bg-admin-slate-50 transition-colors duration-300"
+                          className="relative inline-flex items-center px-4 py-2 border border-gray-200 bg-white text-sm font-medium text-admin-slate-800 hover:bg-admin-slate-50 transition-colors duration-300"
                         >
                           {pagination.totalPages}
                         </button>
@@ -392,7 +416,7 @@ const AllProductsPage = () => {
                       <button
                         onClick={() => handlePageChange(pagination.currentPage + 1)}
                         disabled={pagination.currentPage === pagination.totalPages}
-                        className={`relative inline-flex items-center px-2 py-2 rounded-r-mobile border border-admin-slate-200 bg-white text-sm font-medium transition-colors duration-300 ${
+                        className={`relative inline-flex items-center px-2 py-2 rounded-r-mobile border border-gray-200 bg-white text-sm font-medium transition-colors duration-300 ${
                           pagination.currentPage === pagination.totalPages
                             ? 'text-admin-slate-300 cursor-not-allowed'
                             : 'text-admin-slate-500 hover:bg-admin-slate-50'
@@ -408,20 +432,13 @@ const AllProductsPage = () => {
                 )}
               </>
             ) : (
-              <div className="text-center py-12 bg-white rounded-mobile-lg shadow-mobile">
-                <svg className="mx-auto h-12 w-12 text-admin-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
-                <h3 className="mt-2 text-mobile-h4 font-heading font-medium text-admin-slate-800">No products found</h3>
-                <p className="mt-1 text-mobile-small text-admin-slate-500">
-                  Try changing your filters or check back later for new products.
-                </p>
-              </div>
+              <EmptyState
+                icon={MagnifyingGlassIcon}
+                title="No products match these filters"
+                text={chips.length ? 'Try removing a filter or widening the price range.' : 'New products will appear here as soon as they are added.'}
+                onActionClick={chips.length ? clearAll : undefined}
+                actionText={chips.length ? 'Clear all filters' : undefined}
+              />
             )}
           </div>
         </div>
@@ -433,7 +450,7 @@ const AllProductsPage = () => {
 // Skeleton loading fallback for Suspense
 const LoadingFallback = () => (
   <div className="bg-admin-slate-50 min-h-screen">
-    <div className="container mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 md:py-10">
+    <div className="page-wrap sm:px-6 md:px-8 py-6 sm:py-8 md:py-10">
       {/* Page header skeleton */}
       <div className="flex items-center justify-between mb-6">
         <div className="h-8 bg-admin-slate-200 rounded w-48 animate-pulse"></div>
@@ -448,7 +465,7 @@ const LoadingFallback = () => (
       <div className="lg:grid lg:grid-cols-4 lg:gap-x-8">
         {/* Filter sidebar skeleton - Desktop */}
         <aside className="hidden lg:block lg:col-span-1">
-          <div className="sticky top-24 bg-white rounded-mobile-lg shadow-mobile p-4">
+          <div className="sticky top-24 bg-white rounded-mobile-lg border border-gray-200 p-4">
             <div className="h-6 bg-admin-slate-200 rounded w-20 mb-4 animate-pulse"></div>
             <div className="space-y-6">
               {[...Array(3)].map((_, index) => (
@@ -478,7 +495,7 @@ const LoadingFallback = () => (
           {/* Product grid skeleton */}
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 md:gap-6">
             {[...Array(9)].map((_, index) => (
-              <div key={index} className="animate-pulse bg-white rounded-mobile-lg shadow-mobile p-3">
+              <div key={index} className="animate-pulse bg-white rounded-mobile-lg border border-gray-200 p-3">
                 <div className="bg-admin-slate-200 h-40 xs:h-44 sm:h-48 md:h-52 lg:h-56 rounded-mobile mb-3"></div>
                 <div className="h-4 bg-admin-slate-200 rounded w-3/4 mb-2"></div>
                 <div className="h-4 bg-admin-slate-200 rounded w-1/2 mb-2"></div>

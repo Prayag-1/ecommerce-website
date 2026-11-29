@@ -57,7 +57,7 @@ const ResetPasswordPage = () => {
             </h1>
           </div>
 
-          <div className="bg-white py-8 px-4 shadow-mobile rounded-lg sm:px-10">
+          <div className="bg-white py-8 px-4 border border-gray-200 rounded-lg sm:px-10">
             <div className="text-center">
               <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
                 <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -85,7 +85,7 @@ const ResetPasswordPage = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full mx-auto">
-          <div className="bg-white py-8 px-4 shadow-mobile rounded-lg sm:px-10">
+          <div className="bg-white py-8 px-4 border border-gray-200 rounded-lg sm:px-10">
             <div className="text-center">
               <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-secondary-100 mb-4">
                 <svg className="h-6 w-6 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -121,7 +121,7 @@ const ResetPasswordPage = () => {
           </p>
         </div>
 
-        <div className="bg-white py-8 px-4 shadow-mobile rounded-lg sm:px-10">
+        <div className="bg-white py-8 px-4 border border-gray-200 rounded-lg sm:px-10">
           {error && (
             <div className="mb-4 p-3 bg-secondary-100 border border-secondary-200 text-secondary-800 rounded-md text-sm">
               {error}

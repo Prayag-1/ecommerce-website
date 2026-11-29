@@ -8,7 +8,7 @@ import brand from '../../config/brand';
 const BrandLogo = ({ to = '/', tone = 'dark', size = 'md', className = '' }) => {
   const mark = size === 'sm' ? 'h-7 w-7' : 'h-8 w-8';
   const text = size === 'sm' ? 'text-lg' : 'text-[1.375rem]';
-  const color = tone === 'light' ? 'text-white' : 'text-gray-900';
+  const color = tone === 'light' ? 'text-white' : 'text-gray-900 dark:text-white';
   const content = (
     <>
       {brand.logo.header && <img src={brand.logo.header} alt="" className={`${mark} shrink-0`} />}

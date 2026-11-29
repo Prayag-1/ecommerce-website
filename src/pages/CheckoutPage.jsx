@@ -14,7 +14,7 @@ import { currencySymbol, flatShipping } from '../config/brand';
 // Loading components for Suspense
 const CheckoutSkeleton = () => (
   <div className="min-h-screen bg-gray-50 py-8">
-    <div className="container mx-auto px-4 max-w-3xl">
+    <div className="page-wrap max-w-3xl">
       {/* Stepper Skeleton */}
       <div className="mb-8">
         <div className="flex items-center justify-between">
@@ -28,7 +28,7 @@ const CheckoutSkeleton = () => (
       </div>
       
       {/* Content Skeleton */}
-      <div className="bg-white rounded-lg shadow-mobile p-6">
+      <div className="bg-white rounded-lg border border-gray-200 p-6">
         <div className="space-y-4">
           <div className="h-6 bg-gray-200 rounded animate-pulse w-1/3" />
           <div className="h-4 bg-gray-200 rounded animate-pulse w-2/3" />
@@ -254,7 +254,7 @@ const CheckoutPage = () => {
       }}
     >
       <div className="min-h-screen bg-gray-50 py-8">
-        <div className="container mx-auto px-4 max-w-3xl">
+        <div className="page-wrap max-w-3xl">
           {/* Progress Stepper */}
           <div className="mb-8">
             <StepperComponent currentStep={currentStep} />
@@ -262,7 +262,7 @@ const CheckoutPage = () => {
 
           {/* Processing Progress Bar */}
           {processingProgress > 0 && processingProgress < 100 && (
-            <div className="mb-6 bg-white rounded-lg p-4 shadow-mobile">
+            <div className="mb-6 bg-white rounded-lg p-4 border border-gray-200">
               <div className="flex justify-between text-sm text-gray-600 mb-2">
                 <span>Processing your order...</span>
                 <span>{Math.round(processingProgress)}%</span>

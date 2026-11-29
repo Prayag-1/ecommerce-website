@@ -27,7 +27,7 @@ const StoriesBar = () => {
 
   return (
     <section className="bg-white border-b border-gray-100" aria-label="Stories">
-      <div className="md:container mx-auto px-4 py-4 flex gap-4 overflow-x-auto scrollbar-hide">
+      <div className="md:page-wrap py-4 flex gap-4 overflow-x-auto scrollbar-hide">
         {stories.map((story, index) => {
           const cover = getImageUrl(story.thumbnailUrl || (story.mediaType === 'image' ? story.mediaUrl : ''));
           const isSeen = seen.includes(story._id);

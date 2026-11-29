@@ -19,7 +19,8 @@ import { useCart } from '../contexts/CartContext';
 import { useProductDetail, useRelatedProducts, useProductReviews } from '../hooks/useProductDetail';
 import { SEOHead } from '../components/seo';
 import { trackViewContent, formatProductData } from '../utils/metaPixel';
-import brand, { currencyCode, currencySymbol, formatMoney } from '../config/brand';
+import brand, { currencyCode, currencySymbol, formatMoney, flatShipping, payNow } from '../config/brand';
+import { Truck, Wallet } from 'lucide-react';
 import { AddToCartButton } from '../components/ui/ProductCard';
 import { getImageUrl } from '../lib/utils';
 
@@ -564,27 +565,30 @@ const ProductDetail = () => {
                     </Link>
                   </div>
                 )}
-                <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-1 sm:mb-2">{product.name}</h1>
+                <h1 className="mb-2 font-heading text-2xl font-bold leading-tight text-gray-900 md:text-3xl">{product.name}</h1>
                 {product.sku && (
                   <div className="text-2xs sm:text-xs text-gray-500 mb-2 sm:mb-3">
                     SKU: {product.sku}
                   </div>
                 )}
                 <div className="flex items-center mb-2 sm:mb-4">
-                  <span className="text-xl sm:text-2xl font-bold text-gray-900">
-                    {currencySymbol} {getDisplayPrice().toLocaleString()}
+                  <span className="font-heading text-3xl font-bold text-gray-900">
+                    {formatMoney(getDisplayPrice())}
                   </span>
                   {hasDiscount() && (
-                    <span className="ml-2 sm:ml-3 text-sm sm:text-base text-gray-500 line-through">
-                      {currencySymbol} {product.regularPrice.toLocaleString()}
-                    </span>
+                    <>
+                      <span className="ml-3 text-base text-gray-500 line-through">{formatMoney(product.regularPrice)}</span>
+                      <span className="badge-deal ml-3">
+                        Save {Math.round(((product.regularPrice - getDisplayPrice()) / product.regularPrice) * 100)}%
+                      </span>
+                    </>
                   )}
                 </div>
                 {product.stock !== undefined && (
                   <div className="mb-2 sm:mb-4">
                     {product.stock > 0 ? (
-                      <span className="inline-flex items-center px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full text-2xs sm:text-xs font-medium bg-green-100 text-green-800">
-                        <svg className="mr-0.5 h-1.5 w-1.5 sm:mr-1 sm:h-2 sm:w-2 text-green-400" fill="currentColor" viewBox="0 0 8 8">
+                      <span className="inline-flex items-center px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md text-xs font-semibold bg-secondary-50 text-secondary-700">
+                        <svg className="mr-0.5 h-2 w-2 sm:mr-1 text-secondary-500" fill="currentColor" viewBox="0 0 8 8">
                           <circle cx="4" cy="4" r="3" />
                         </svg>
                         In Stock ({product.stock} available)
@@ -733,11 +737,26 @@ const ProductDetail = () => {
                       </div>
                     </div>
                   )}
-                  {product.estimatedDeliveryTime && (
-                    <div className="mt-2 sm:mt-4 text-xs sm:text-sm text-gray-600">
-                      <span className="font-medium">Estimated Delivery:</span> {product.estimatedDeliveryTime}
-                    </div>
-                  )}
+                  {/* Delivery and payment: only what the store actually offers */}
+                  <ul className="mt-6 divide-y divide-gray-200 rounded-card border border-gray-200 text-sm">
+                    <li className="flex items-start gap-3 p-4">
+                      <Truck className="mt-0.5 h-5 w-5 shrink-0 text-secondary-600" />
+                      <div>
+                        <p className="font-semibold text-gray-900">
+                          {flatShipping > 0 ? `${formatMoney(flatShipping)} delivery` : 'Delivery'}
+                          {product.estimatedDeliveryTime ? ` · ${product.estimatedDeliveryTime}` : ''}
+                        </p>
+                        <p className="text-gray-500">One flat fee, shown again before you pay</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-3 p-4">
+                      <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-secondary-600" />
+                      <div>
+                        <p className="font-semibold text-gray-900">Pay on delivery{payNow.enabled ? ` or by ${payNow.provider} QR` : ''}</p>
+                        <p className="text-gray-500">Track your order from your account</p>
+                      </div>
+                    </li>
+                  </ul>
                 </div>
               </div>
             </div>

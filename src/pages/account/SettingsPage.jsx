@@ -48,7 +48,7 @@ const SettingsPage = () => {
 
 
       {/* Danger Zone */}
-      <Card className="border-red-200 shadow-mobile hover:shadow-mobile-lg transition-all duration-200">
+      <Card className="border-red-200 border border-gray-200 hover:shadow-card-hover transition-all duration-200">
         <CardHeader className="pb-4">
           <CardTitle className="text-base sm:text-lg font-medium text-red-600 flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5" />

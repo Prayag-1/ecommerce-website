@@ -20,7 +20,7 @@ const OrderDetailSkeleton = () => {
         <div className="h-8 bg-gray-200 rounded w-48 animate-pulse"></div>
       </div>
 
-      <div className="bg-white rounded-lg shadow-mobile">
+      <div className="bg-white rounded-lg border border-gray-200">
         {/* Order Header Skeleton */}
         <div className="p-5 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between">
@@ -157,7 +157,7 @@ const OrderDetailContent = () => {
         <h2 className="text-2xl font-semibold text-gray-900">Order Details</h2>
       </div>
 
-      <div className="bg-white rounded-lg shadow-mobile">
+      <div className="bg-white rounded-lg border border-gray-200">
         {/* Order Header */}
         <div className="p-5 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between">

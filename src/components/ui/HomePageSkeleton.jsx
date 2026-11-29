@@ -14,7 +14,7 @@ const HomePageSkeleton = () => {
         aria-hidden="true"
       >
         <div className="absolute inset-0 flex items-center">
-          <div className="container mx-auto px-4 sm:px-6 md:px-8">
+          <div className="page-wrap sm:px-6 md:px-8">
             <div className="max-w-lg">
               <div className="h-8 bg-gray-300 rounded mb-4 w-3/4"></div>
               <div className="h-4 bg-gray-300 rounded mb-6 w-1/2"></div>

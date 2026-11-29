@@ -33,7 +33,7 @@ const ForgotPasswordPage = () => {
             </h1>
           </div>
 
-          <div className="bg-white py-8 px-4 shadow-mobile rounded-lg sm:px-10">
+          <div className="bg-white py-8 px-4 border border-gray-200 rounded-lg sm:px-10">
             <div className="text-center">
               <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-primary-100 mb-4">
                 <svg className="h-6 w-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -87,7 +87,7 @@ const ForgotPasswordPage = () => {
           </p>
         </div>
 
-        <div className="bg-white py-8 px-4 shadow-mobile rounded-lg sm:px-10">
+        <div className="bg-white py-8 px-4 border border-gray-200 rounded-lg sm:px-10">
           {error && (
             <div className="mb-4 p-3 bg-secondary-100 border border-secondary-200 text-secondary-800 rounded-md text-sm">
               {error}

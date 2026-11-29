@@ -249,7 +249,10 @@ const AdminLayout = () => {
   ];
 
   useEffect(() => {
-    document.documentElement.classList.add('dark');
+    // Light by default; the dark theme stays available (set localStorage adminTheme = 'dark')
+    let dark = false;
+    try { dark = localStorage.getItem('adminTheme') === 'dark'; } catch { /* storage unavailable */ }
+    document.documentElement.classList.toggle('dark', dark);
     return () => {
       document.documentElement.classList.remove('dark');
     };
@@ -299,8 +302,8 @@ const AdminLayout = () => {
           {/* Logo Header */}
           <div className="flex h-16 items-center justify-between px-5 border-b border-admin-slate-200 dark:border-admin-slate-800 text-admin-slate-900 dark:text-white flex-shrink-0">
             <div className="flex items-center gap-2.5">
-              <BrandLogo to="/admin" size="sm" tone="light" />
-              <span className="rounded-md bg-admin-slate-800 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-admin-slate-300">Admin</span>
+              <BrandLogo to="/admin" size="sm" />
+              <span className="rounded-md bg-primary-50 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-primary-600 dark:bg-admin-slate-800 dark:text-admin-slate-300">Admin</span>
             </div>
             <button
               onClick={() => setIsSidebarOpen(false)}
@@ -373,7 +376,7 @@ const AdminLayout = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
                   </svg>
                 </button>
-                <a href="/" target="_blank" rel="noopener noreferrer" className="ml-4 lg:ml-0 hidden md:inline-flex items-center gap-1.5 text-sm font-medium text-admin-slate-400 hover:text-white">
+                <a href="/" target="_blank" rel="noopener noreferrer" className="ml-4 lg:ml-0 hidden md:inline-flex items-center gap-1.5 text-sm font-medium text-admin-slate-500 hover:text-primary-600 dark:text-admin-slate-400 dark:hover:text-white">
                   View store <span aria-hidden="true">↗</span>
                 </a>
               </div>
