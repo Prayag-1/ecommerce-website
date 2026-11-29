@@ -381,7 +381,7 @@ const BrandDetailPage = () => {
           <h2 className="text-xl md:text-2xl font-bold mb-4">About {brand?.name}</h2>
           <div className="text-sm md:text-base text-gray-700 space-y-4">
             <p>
-              {brand?.description || `${brand?.name} is a trusted provider of quality medical supplies and equipment. Browse our selection of high-quality products from ${brand?.name}.`}
+              {brand?.description || `${brand?.name} is available at our store. Browse our selection of high-quality products from ${brand?.name}.`}
             </p>
             {brand?.tags && brand.tags.length > 0 && (
               <div className="mt-4">

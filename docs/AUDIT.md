@@ -1,11 +1,11 @@
-# AUDIT: Surgical Mart Nepal e-commerce codebase
+# AUDIT: Nooko Store e-commerce codebase
 
 Audit date: 2026-11-26. Read-only audit; nothing in the project was changed except the three new files `docs/AUDIT.md`, `docs/THEMEABILITY.md` and `docs/GAPS.md`. Companion docs: [THEMEABILITY.md](THEMEABILITY.md), [GAPS.md](GAPS.md).
 
 ## 0. Ground rules and caveats (read first)
 
-- **Not its own git repo.** `git rev-parse --show-toplevel` prints `C:/Users/nepal`, so the git repository is the user's home folder. This project shows there as one untracked directory (`?? ./`), so it has **no history of its own**. A captured `git log` sits in the stray root file `tatus`; it shows the project was originally a `main` branch with "Initial clean commit for SurgicalMartNepal".
-- **The code changed during the audit.** Another Claude session on this machine, `surgical-mart-main-d1`, was editing the project while this audit ran:
+- **Not its own git repo.** `git rev-parse --show-toplevel` prints `C:/Users/nepal`, so the git repository is the user's home folder. This project shows there as one untracked directory (`?? ./`), so it has **no history of its own**. A captured `git log` sits in the stray root file `tatus`; it shows the project was originally a `main` branch with "Initial clean commit for Nooko".
+- **The code changed during the audit.** Another Claude session on this machine, `nooko-main-d1`, was editing the project while this audit ran:
   - 13:18 `package.json`: removed `aws-sdk`, `firebase`, `sequelize`, `typeorm`, `uuid`; bumped `swiper` to ^12.2.0.
   - 13:22–13:23 `src/App.jsx` (route-level `lazy()`), five layout files, `src/index.css`, `src/pages/admin/SettingsPage.jsx`, and a new 9.7 KB `src/assets/SMlogo-336.jpg` replacing the 1.4 MB header logo.
   - 13:24 `vite.config.js` (`manualChunks`), `package-lock.json` (13:24:57), and a `dist/` build in the project root.
@@ -143,7 +143,7 @@ Live sweep: 107 endpoints × 4 roles (anonymous, customer, vendor, admin). Every
 |---|---|---|
 | Media library (products, brands, categories, hero) | `backend/public/uploads/` (`media.controller.js`) | `express.static('/uploads')` (`index.js:30`) |
 | Flash-deal images | `backend/public/uploads/flash-deals/` (`flashDeal.routes.js`) | same |
-| Payment screenshots | **`/var/www/surgicalmartnepal/public/uploads/payments`, hard-coded** (`order.routes.js:12`); on Windows this resolves to `C:\var\www\…` | Apache alias in `apache-config.txt`; *not* served by Express unless the paths coincide |
+| Payment screenshots | **`/var/www/nooko/public/uploads/payments`, hard-coded** (`order.routes.js:12`); on Windows this resolves to `C:\var\www\…` | Apache alias in `apache-config.txt`; *not* served by Express unless the paths coincide |
 | Committed in repo | `public/uploads/` (13 product images, a `permission_form.pdf`, 2 logos) and `backend/public/uploads/payments/` (**3 customer payment screenshots**: personal/financial data in source control) | |
 
 ## 7. Deployment (as found)
@@ -151,7 +151,7 @@ Live sweep: 107 endpoints × 4 roles (anonymous, customer, vendor, admin). Every
 Three mutually inconsistent targets:
 - **Netlify** (`netlify.toml`): frontend only, SPA redirect.
 - **Vercel** (`vercel.json`): frontend static build + `backend/src/index.js` as a serverless function. This cannot work as written: local-disk uploads on a read-only filesystem, `app.listen` with a port-retry loop, and a mongoose connection per cold start.
-- **VPS + Apache** (`apache-config.txt`): SPA from `/var/www/medical-bazzar/dist`, API proxied to `localhost:3001`, `/uploads` from `/var/www/surgicalmartnepal/public/uploads`. `fix-uploads.sh` copies uploads between `medical-bazzar` paths. `docs/vps_hosting.md` is an nginx + pm2 guide for a *different* site (dentalkartnepal) and includes sample DB credentials.
+- **VPS + Apache** (`apache-config.txt`): SPA from `/var/www/nooko/dist`, API proxied to `localhost:3001`, `/uploads` from `/var/www/nooko/public/uploads`. `fix-uploads.sh` copies uploads between `nooko` paths. `docs/vps_hosting.md` is an nginx + pm2 guide for a *different* site (nooko) and includes sample DB credentials.
 - No Dockerfile, no CI, no process manager config in the repo, no backups.
 - **Env vars actually read** by the backend: `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRE`, `PORT`, `NODE_ENV`, `CLIENT_URL`, `PRODUCTION_URL`, `NETLIFY_URL`, `VERCEL_URL`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, plus `MONGO_URI` / `DATABASE_URL` in `backend/scripts/`. `.env.example` lists only `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `CLIENT_URL`. The frontend reads only `VITE_API_URL` (must include `/api`), and there is no frontend `.env.example`. If `VITE_API_URL` is unset, `getImageUrl()` throws (`src/lib/utils.js:36`).
 - **Fresh-install blockers (confirmed):** without `JWT_EXPIRE` every login returns 400 `"expiresIn" should be a number of seconds or string representing a timespan`. `GET /api/admin/settings/homepage` returns 500 on an empty DB.
@@ -236,7 +236,7 @@ Severity: **C** critical, **H** high, **M** medium. "Live" = reproduced against 
 | # | Finding | Verdict | Evidence |
 |---|---|---|---|
 | 1 | Stack, ~205 files, 72 routes; backend ~64 files, 15 models, 19 groups | CONFIRMED | React 19.0.0, Vite 6.4.6, Tailwind 3.4.17, TanStack 5.83. 217 files originally (206 `.js`/`.jsx`), 72 `path` routes. Backend 65 files, 15 models, 19 mounts |
-| 2 | Local disk, three multer configs, sharp, express.static, hard-coded payments path | CHANGED (detail) | Three configs and `/var/www/surgicalmartnepal/public/uploads/payments` confirmed (`order.routes.js:12`). Only `media.controller.js` uses sharp; flash-deal and payment uploads are not resized. Payment files are not under the static root |
+| 2 | Local disk, three multer configs, sharp, express.static, hard-coded payments path | CHANGED (detail) | Three configs and `/var/www/nooko/public/uploads/payments` confirmed (`order.routes.js:12`). Only `media.controller.js` uses sharp; flash-deal and payment uploads are not resized. Payment files are not under the static root |
 | 3 | 13 packages never imported | CONFIRMED, then CHANGED | 0 imports each in original and current `src`. Another session removed `aws-sdk`, `firebase`, `sequelize`, `typeorm` (and `uuid`) at 13:18, so 9 of the 13 remain. Also unused: 6 Radix packages, `date-fns`, `lodash` (direct), `react-dnd` ×2, `slugify` |
 | 4 | GA, Pixel, site-verification in `index.html`; Pixel ID in `metaPixel.js` | CONFIRMED | `index.html:7,11,17,30,38`; `src/config/metaPixel.js:15,53` (whose `isPixelEnabled()` returns false for that exact ID) |
 | 5 | `cors()` open, no helmet/rate-limit/compression, `/api/test` always mounted | CONFIRMED | `index.js:22,51`; live `Access-Control-Allow-Origin: *`, `X-Powered-By: Express`, 40 bad logins all 401 |
@@ -246,4 +246,4 @@ Severity: **C** critical, **H** high, **M** medium. "Live" = reproduced against 
 | 9 | Inter/Poppins declared, never loaded | CONFIRMED | `tailwind.config.js:153-154`; the only `@font-face` in the built CSS is swiper-icons |
 | 10 | Admin palette names don't match values; scrollbar `#00111e` fallback | CONFIRMED (+) | `tailwind.config.js:58-116`; scrollbar plugin also falls back to `#2a6f97`/`#3a93c7` (lines 287-298) |
 | 11 | Colour class counts | CONFIRMED (±5%) | current `src`: admin-* 5,240 (4,429 are `admin-slate`), primary-* 868, secondary-* 73, accent-* 23, generic 3,089, blue-* 178 (190 with sky/indigo), 33 distinct hex (27 in JS/JSX) |
-| 12 | Old-business traces | CONFIRMED (+) | `email.service.js:25` medicalbazarnepal.com; `API_DOCUMENTATION.md:488`; `Hero.jsx:9-17` dentalkart images; `package.json` "mbnepal"; clinicName (9 files) / panNumber (3). Also: `support@medicalbazzar.com` and `info@medicalbazzar.com.np` in UI, `MB` order prefix, `docs/vps_hosting.md` is a dentalkartnepal guide, `tatus` is a captured `git log`, 3 customer payment screenshots committed |
+| 12 | Old-business traces | CONFIRMED (+) | `email.service.js:25` example.com; `API_DOCUMENTATION.md:488`; `Hero.jsx:9-17` nooko images; `package.json` "mbnepal"; clinicName (9 files) / panNumber (3). Also: `support@example.com` and `info@example.com` in UI, `MB` order prefix, `docs/vps_hosting.md` is a nooko guide, `tatus` is a captured `git log`, 3 customer payment screenshots committed |

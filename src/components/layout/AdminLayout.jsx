@@ -9,6 +9,7 @@ import { AdminSearchProvider, useAdminSearch } from '../../contexts/AdminSearchC
 import AdminSearchResults from '../ui/AdminSearchResults';
 import AdminNotificationsPanel from '../ui/AdminNotificationsPanel';
 import brand from '../../config/brand';
+import BrandLogo from './BrandLogo';
 
 const AdminSearch = () => {
   const { 
@@ -290,21 +291,17 @@ const AdminLayout = () => {
       <div className="flex h-screen overflow-hidden bg-admin-slate-100 dark:bg-admin-slate-900">
         {/* Sidebar */}
         <aside className={`
-          fixed top-0 left-0 z-40 h-full w-72 bg-admin-slate-50 dark:bg-admin-slate-800 border-r border-admin-slate-200 dark:border-admin-slate-700
+          fixed top-0 left-0 z-40 h-full w-64 bg-admin-slate-50 dark:bg-admin-slate-950 border-r border-admin-slate-200 dark:border-admin-slate-800
           transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static
           flex flex-col
           ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
         `}>
           {/* Logo Header */}
-          <div className="flex h-16 items-center justify-between px-6 bg-admin-slate-800 dark:bg-admin-slate-900 text-white flex-shrink-0">
-            <Link to="/admin" className="flex items-center gap-2">
-              <img 
-                src={brand.logo.light} 
-                alt={brand.name} 
-                className="h-8 w-auto object-contain brightness-0 invert"
-              />
-              <span className="text-lg font-bold">Admin</span>
-            </Link>
+          <div className="flex h-16 items-center justify-between px-5 border-b border-admin-slate-200 dark:border-admin-slate-800 text-admin-slate-900 dark:text-white flex-shrink-0">
+            <div className="flex items-center gap-2.5">
+              <BrandLogo to="/admin" size="sm" tone="light" />
+              <span className="rounded-md bg-admin-slate-800 px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-admin-slate-300">Admin</span>
+            </div>
             <button
               onClick={() => setIsSidebarOpen(false)}
               className="lg:hidden -mr-2 p-2 hover:bg-admin-slate-700 rounded-md"
@@ -376,11 +373,9 @@ const AdminLayout = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
                   </svg>
                 </button>
-                <div className="ml-4 lg:ml-0">
-                  <h2 className="text-lg font-medium text-admin-slate-900 dark:text-admin-slate-100 hidden md:block truncate">
-                    Welcome, {currentUser?.name?.split(" ")[0] || "Admin"}
-                  </h2>
-                </div>
+                <a href="/" target="_blank" rel="noopener noreferrer" className="ml-4 lg:ml-0 hidden md:inline-flex items-center gap-1.5 text-sm font-medium text-admin-slate-400 hover:text-white">
+                  View store <span aria-hidden="true">↗</span>
+                </a>
               </div>
 
               <div className="flex items-center gap-x-4 lg:gap-x-6">

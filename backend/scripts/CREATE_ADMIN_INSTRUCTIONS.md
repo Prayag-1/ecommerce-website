@@ -18,7 +18,7 @@ Then follow the prompts:
 ```
 🔐 Creating Admin User in MongoDB
 
-Admin Email: admin@surgicalmartnepal.com
+Admin Email: admin@example.com
 Admin Password (min 6 characters): admin123
 Admin Name: Admin User
 
@@ -28,14 +28,14 @@ Admin Name: Admin User
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Name: Admin User
-Email: admin@surgicalmartnepal.com
+Email: admin@example.com
 Role: admin
 Email Verified: Yes
 ID: 507f1f77bcf86cd799439011
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 🔐 Login Credentials:
-   Email: admin@surgicalmartnepal.com
+   Email: admin@example.com
    Password: admin123
 
 📝 Login at: http://localhost:5173/login
@@ -48,7 +48,7 @@ ID: 507f1f77bcf86cd799439011
 
 ```bash
 cd backend
-node scripts/createAdminDirect.js admin@surgicalmartnepal.com admin123 "Admin User"
+node scripts/createAdminDirect.js admin@example.com admin123 "Admin User"
 ```
 
 Arguments:
@@ -82,7 +82,7 @@ After creating the admin user:
    - URL: http://localhost:5173/login
 
 3. **Login with your credentials**:
-   - Email: `admin@surgicalmartnepal.com`
+   - Email: `admin@example.com`
    - Password: `admin123` (or whatever you set)
 
 4. **Access Admin Panel**:
@@ -144,7 +144,7 @@ db.users.updateOne(
 // Or insert new admin user directly
 db.users.insertOne({
   name: "Admin User",
-  email: "admin@surgicalmartnepal.com",
+  email: "admin@example.com",
   password: "$2a$10$...", // bcrypt hashed password
   role: "admin",
   isEmailVerified: true,

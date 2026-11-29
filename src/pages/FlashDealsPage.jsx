@@ -41,7 +41,7 @@ const FlashDealsPage = () => {
       <div className="bg-primary-600 text-white py-12">
         <div className="container mx-auto px-4">
           <h1 className="text-4xl md:text-5xl font-bold mb-3">Flash Deals</h1>
-          <p className="text-lg text-primary-100">Limited time offers on quality medical supplies</p>
+          <p className="text-lg text-primary-100">Limited-time prices. When they are gone, they are gone.</p>
         </div>
       </div>
 

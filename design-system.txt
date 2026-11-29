@@ -1,6 +1,6 @@
-# Surgical Mart Nepal Design Language Guide
+# Nooko Store Design Language Guide
 
-This document outlines the design language and theme for the Surgical Mart Nepal medical supplies e-commerce platform. Use this guide to maintain visual consistency across all pages and components.
+This document outlines the design language and theme for the Nooko Store medical supplies e-commerce platform. Use this guide to maintain visual consistency across all pages and components.
 
 ## Design Philosophy
 **Mobile-First Approach**: Always design for mobile screens first, then scale up to larger screens. Mobile experience should feel like a native app rather than a responsive website.

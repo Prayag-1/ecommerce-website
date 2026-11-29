@@ -74,9 +74,9 @@ const BrandsContent = () => {
       {/* Page Header */}
       <div className="bg-primary-500 text-white">
         <div className="container mx-auto px-4 py-6">
-          <h1 className="text-2xl md:text-3xl font-heading font-bold">Medical Brands</h1>
+          <h1 className="text-2xl md:text-3xl font-heading font-bold">Brands</h1>
           <p className="text-sm md:text-base mt-2">
-            Browse quality healthcare products from trusted medical brands
+            Every brand in the store, A to Z
           </p>
         </div>
       </div>
@@ -252,28 +252,6 @@ const BrandsContent = () => {
         )}
       </div>
 
-      {/* SEO Content Section */}
-      <div className="container mx-auto px-4 py-8 border-t border-gray-200">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-xl md:text-2xl font-bold mb-4">Medical Brands in Nepal</h2>
-          <div className="text-sm md:text-base text-gray-700 space-y-4">
-            <p>
-              {brand.name} partners with leading international and local medical brands to provide healthcare 
-              professionals and facilities with high-quality medical supplies and equipment. Our carefully curated selection 
-              represents the best in medical technology, ensuring reliability and effectiveness for all your healthcare needs.
-            </p>
-            <p>
-              From diagnostic equipment to surgical instruments, from pharmaceutical products to medical consumables, 
-              our brand partners maintain the highest standards of quality and innovation. Browse our extensive catalog to find 
-              trusted brands that healthcare professionals rely on daily.
-            </p>
-            <p>
-              All products available through {brand.name} are authentic and sourced directly from authorized 
-              distributors, ensuring you receive genuine products backed by manufacturer warranties and support.
-            </p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
@@ -286,9 +264,9 @@ const BrandsPage = () => {
         <div className="w-full bg-gray-50">
           <div className="bg-primary-500 text-white">
             <div className="container mx-auto px-4 py-6">
-              <h1 className="text-2xl md:text-3xl font-heading font-bold">Medical Brands</h1>
+              <h1 className="text-2xl md:text-3xl font-heading font-bold">Brands</h1>
               <p className="text-sm md:text-base mt-2">
-                Browse quality healthcare products from trusted medical brands
+                Every brand in the store, A to Z
               </p>
             </div>
           </div>

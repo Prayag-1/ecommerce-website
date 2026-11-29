@@ -70,7 +70,7 @@ const LoginPage = () => {
 
   if (needsVerification) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-[calc(100vh-4rem)] bg-white flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full mx-auto">
           <div className="text-center mb-8">
             <h1 className="text-mobile-h1 md:text-3xl lg:text-4xl font-bold font-heading text-gray-900">
@@ -111,11 +111,11 @@ const LoginPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[calc(100vh-4rem)] bg-white flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-mobile-h1 md:text-3xl lg:text-4xl font-bold font-heading text-gray-900">Welcome Back</h1>
-          <p className="mt-3 text-gray-600 text-sm md:text-base">Sign in to access your {brand.name} account</p>
+          <h1 className="text-mobile-h1 md:text-3xl lg:text-4xl font-bold font-heading text-gray-900">Sign in</h1>
+          <p className="mt-3 text-gray-600 text-sm md:text-base">Welcome to {brand.name}. Sign in to see your orders and check out.</p>
           {needsSetup && (
             <p className="mt-3 text-sm rounded-md bg-yellow-50 border border-yellow-200 text-yellow-900 px-3 py-2">
               This store has no administrator yet. <Link to="/setup" className="font-medium underline">Set it up</Link>.

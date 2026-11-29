@@ -18,6 +18,11 @@ const brandPalette = (name) => {
   return Object.fromEntries(Object.entries(SHADES).map(([k, [t, a]]) => [k, mix(value, t, a)]));
 };
 
+const neutral = {
+  50: '#F9F9F7', 100: '#F3F3F0', 200: '#E5E5E0', 300: '#D4D3CC', 400: '#A3A29A',
+  500: '#6F6E67', 600: '#57564F', 700: '#3F3E39', 800: '#262626', 900: '#1A1A1A', 950: '#0F0F0F'
+};
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./src/**/*.{html,js,jsx,ts,tsx}"],
@@ -39,99 +44,29 @@ export default {
         secondary: brandPalette('secondary'),
         accent: brandPalette('accent'),
         // New admin color scheme
+        // Warm neutrals used everywhere (page #FFFFFF, cards #F9F9F7, borders
+        // #E5E5E0; dark: page #0F0F0F, cards #1A1A1A, borders #262626)
+        gray: neutral,
+        slate: neutral,
+        neutral,
+        stone: neutral,
+        zinc: neutral,
+        // No purple: anything that asked for purple/indigo/violet/pink gets
+        // the secondary (pine) colour
+        purple: brandPalette('secondary'),
+        violet: brandPalette('secondary'),
+        indigo: brandPalette('secondary'),
+        pink: brandPalette('primary'),
+        fuchsia: brandPalette('primary'),
+        // Admin and vendor areas use the same neutrals and brand colours
         admin: {
-          prussian: {
-            DEFAULT: '#b5b682',
-            100: '#fafaf5',
-            200: '#f4f4ea',
-            300: '#eeeedd',
-            400: '#d6d3a8',
-            500: '#b5b682', // Desert Sand
-            600: '#c2c090',
-            700: '#a8a574',
-            800: '#8e8b61',
-            900: '#74714e',
-            950: '#5a573b'
-          },
-          indigo: {
-            DEFAULT: '#fedc97',
-            100: '#fffcf7',
-            200: '#fef8ed',
-            300: '#fef0d2',
-            400: '#fee4b0',
-            500: '#fedc97', // Warm Cream
-            600: '#fed07d',
-            700: '#fcc254',
-            800: '#e5a83c',
-            900: '#cc9132',
-            950: '#b37a28'
-          },
-          ucla: {
-            DEFAULT: '#033f63',
-            100: '#f7fafe',
-            200: '#e6f2fc',
-            300: '#cce5f8',
-            400: '#99ccf0',
-            500: '#033f63', // Deep Ocean
-            600: '#1a5a84',
-            700: '#0f4670',
-            800: '#06355c',
-            900: '#032a4a',
-            950: '#011f38'
-          },
-          cerulean: {
-            DEFAULT: '#28666e',
-            100: '#f5f9f9',
-            200: '#e6f1f2',
-            300: '#cce3e5',
-            400: '#99c7ca',
-            500: '#28666e', // Teal Harbor
-            600: '#4a8189',
-            700: '#3a6d74',
-            800: '#2e5960',
-            900: '#22454b',
-            950: '#163237'
-          },
-          sky: {
-            DEFAULT: '#7c9885',
-            100: '#f9fbf9',
-            200: '#f1f6f2',
-            300: '#e3ede5',
-            400: '#c7daca',
-            500: '#7c9885', // Sage Green
-            600: '#95b39e',
-            700: '#6b8974',
-            800: '#5a7462',
-            900: '#495f50',
-            950: '#384a3e'
-          },
-          light: {
-            DEFAULT: '#fedc97',
-            100: '#fffdf9',
-            200: '#fffaf0',
-            300: '#fef4dc',
-            400: '#feecbb',
-            500: '#fedc97', // Warm Cream
-            600: '#fed685',
-            700: '#fdc960',
-            800: '#f5b742',
-            900: '#e6a332',
-            950: '#d18f22'
-          },
-          slate: {
-            DEFAULT: '#475569',
-            50: '#f8f9fa',
-            100: '#f1f3f4',
-            200: '#e3e6e8',
-            300: '#ced4d8',
-            400: '#9ca8b2',
-            500: '#6a7a8a',
-            600: '#475569',
-            700: '#3d4a58',
-            800: '#2e3a47',
-            900: '#1f2a36',
-            950: '#141d26'
-          }
+          slate: { DEFAULT: neutral[500], ...neutral },
+          ucla: { DEFAULT: brandPalette('primary')[500], ...brandPalette('primary') },
+          cerulean: { DEFAULT: brandPalette('secondary')[500], ...brandPalette('secondary') },
+          prussian: { DEFAULT: neutral[900], ...neutral },
+          indigo: { DEFAULT: brandPalette('accent')[500], ...brandPalette('accent') },
+          sky: { DEFAULT: brandPalette('secondary')[300], ...brandPalette('secondary') },
+          light: { DEFAULT: brandPalette('accent')[100], ...brandPalette('accent') },
         }
       },
       fontFamily: {
@@ -139,25 +74,27 @@ export default {
         heading: [store.fonts?.heading || store.fonts?.body || 'Poppins', 'sans-serif'],
       },
       // Enhanced typography scale for mobile-first design
+      // One type scale: page titles 32px, section titles 20px, body 15px.
+      // Larger utility sizes all map to the page-title size so stray
+      // headings stay on the scale.
       fontSize: {
-        '2xs': ['0.625rem', { lineHeight: '0.875rem' }],  // 10px for very small text
-        'xs': ['0.75rem', { lineHeight: '1rem' }],        // 12px
-        'sm': ['0.875rem', { lineHeight: '1.25rem' }],    // 14px
-        'base': ['1rem', { lineHeight: '1.5rem' }],       // 16px
-        'lg': ['1.125rem', { lineHeight: '1.75rem' }],    // 18px
-        'xl': ['1.25rem', { lineHeight: '1.75rem' }],     // 20px
-        '2xl': ['1.5rem', { lineHeight: '2rem' }],        // 24px
-        '3xl': ['1.875rem', { lineHeight: '2.25rem' }],   // 30px
-        '4xl': ['2.25rem', { lineHeight: '2.5rem' }],     // 36px
-        '5xl': ['3rem', { lineHeight: '1.16' }],          // 48px
-        // Mobile-specific heading sizes
-        'mobile-h1': ['2rem', { lineHeight: '1.2' }],     // 32px
-        'mobile-h2': ['1.5rem', { lineHeight: '1.3' }],   // 24px
-        'mobile-h3': ['1.25rem', { lineHeight: '1.4' }],  // 20px
-        'mobile-h4': ['1.125rem', { lineHeight: '1.5' }], // 18px
-        // Mobile-specific body sizes
-        'mobile-body': ['1rem', { lineHeight: '1.5' }],   // 16px
-        'mobile-small': ['0.875rem', { lineHeight: '1.4' }], // 14px
+        '2xs': ['0.6875rem', { lineHeight: '1rem' }],     // 11px labels
+        'xs': ['0.75rem', { lineHeight: '1.125rem' }],    // 12px
+        'sm': ['0.875rem', { lineHeight: '1.375rem' }],   // 14px
+        'base': ['0.9375rem', { lineHeight: '1.6' }],     // 15px body
+        'lg': ['1.0625rem', { lineHeight: '1.55' }],      // 17px
+        'xl': ['1.25rem', { lineHeight: '1.4', letterSpacing: '-0.01em' }],   // 20px section title
+        '2xl': ['1.25rem', { lineHeight: '1.4', letterSpacing: '-0.01em' }],  // 20px
+        '3xl': ['2rem', { lineHeight: '1.2', letterSpacing: '-0.02em' }],     // 32px page title
+        '4xl': ['2rem', { lineHeight: '1.2', letterSpacing: '-0.02em' }],
+        '5xl': ['2.5rem', { lineHeight: '1.1', letterSpacing: '-0.025em' }],  // homepage headline only
+        '6xl': ['2.5rem', { lineHeight: '1.1', letterSpacing: '-0.025em' }],
+        'mobile-h1': ['1.75rem', { lineHeight: '1.2', letterSpacing: '-0.02em' }],
+        'mobile-h2': ['1.25rem', { lineHeight: '1.4' }],
+        'mobile-h3': ['1.0625rem', { lineHeight: '1.45' }],
+        'mobile-h4': ['0.9375rem', { lineHeight: '1.5' }],
+        'mobile-body': ['0.9375rem', { lineHeight: '1.6' }],
+        'mobile-small': ['0.8125rem', { lineHeight: '1.45' }],
       },
       // Enhanced spacing system for mobile-first design
       spacing: {
@@ -197,28 +134,32 @@ export default {
         'safe-right': 'env(safe-area-inset-right)',
       },
       // Enhanced border radius for mobile UI
+      // One card radius (12px); controls and buttons 10px
       borderRadius: {
-        'sm': '0.125rem',
-        DEFAULT: '0.25rem',
-        'md': '0.375rem',
-        'lg': '0.5rem',
+        'sm': '0.25rem',
+        DEFAULT: '0.375rem',
+        'md': '0.5rem',
+        'lg': '0.625rem',
         'xl': '0.75rem',
-        '2xl': '1rem',
-        'mobile': '0.5rem',    // Standard mobile corner radius
-        'mobile-lg': '1rem',   // Large mobile corner radius
-        'mobile-full': '9999px', // Full rounded for mobile buttons
+        '2xl': '0.75rem',
+        '3xl': '0.75rem',
+        'card': '0.75rem',
+        'mobile': '0.625rem',
+        'mobile-lg': '0.75rem',
+        'mobile-full': '9999px',
       },
       // Mobile-optimized shadows
+      // Quiet, low shadows: cards are separated by a 1px border, not glow
       boxShadow: {
-        'sm': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-        DEFAULT: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
-        'md': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-        'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-        // Mobile-specific shadows
-        'mobile': '0 2px 8px rgba(0, 0, 0, 0.12)',
-        'mobile-lg': '0 4px 12px rgba(0, 0, 0, 0.15)',
-        'bottom-nav': '0 -2px 10px rgba(0, 0, 0, 0.1)',
+        'sm': '0 1px 2px 0 rgba(26, 26, 26, 0.04)',
+        DEFAULT: '0 1px 2px 0 rgba(26, 26, 26, 0.05), 0 1px 3px 0 rgba(26, 26, 26, 0.04)',
+        'md': '0 2px 6px -1px rgba(26, 26, 26, 0.07)',
+        'lg': '0 8px 24px -8px rgba(26, 26, 26, 0.12)',
+        'xl': '0 12px 32px -12px rgba(26, 26, 26, 0.16)',
+        '2xl': '0 16px 40px -16px rgba(26, 26, 26, 0.2)',
+        'mobile': '0 1px 3px rgba(26, 26, 26, 0.06)',
+        'mobile-lg': '0 8px 24px -8px rgba(26, 26, 26, 0.12)',
+        'bottom-nav': '0 -1px 0 #E5E5E0',
       },
       // Container configurations for mobile
       container: {
@@ -269,18 +210,18 @@ export default {
             height: '12px',
           },
           '&::-webkit-scrollbar-track': {
-            backgroundColor: 'var(--admin-prussian-200, #00111e)',
+            backgroundColor: '#0F0F0F',
           },
           '&::-webkit-scrollbar-thumb': {
-            backgroundColor: 'var(--admin-ucla-500, #2a6f97)',
+            backgroundColor: '#3F3E39',
             borderRadius: '6px',
-            border: '3px solid var(--admin-prussian-200, #00111e)',
+            border: '3px solid #0F0F0F',
           },
           '&::-webkit-scrollbar-thumb:hover': {
-            backgroundColor: 'var(--admin-ucla-600, #3a93c7)',
+            backgroundColor: '#57564F',
           },
           scrollbarWidth: 'auto',
-          scrollbarColor: 'var(--admin-ucla-500, #2a6f97) var(--admin-prussian-200, #00111e)',
+          scrollbarColor: '#3F3E39 #0F0F0F',
         },
       };
       addUtilities(scrollbarUtilities, ['dark']);

@@ -22,10 +22,10 @@ exports.testOrderConfirmationEmail = async (req, res) => {
         fullName: 'Dr. John Doe',
         email: req.body.testEmail || 'test@example.com',
         phone: '+977-9841234567',
-        address: '123 Medical Street',
+        address: '123 Example Street',
         city: 'Kathmandu',
         province: 'Bagmati',
-        clinicName: 'City Medical Center'
+        clinicName: 'Example Company'
       },
       items: [
         {
@@ -42,7 +42,7 @@ exports.testOrderConfirmationEmail = async (req, res) => {
         },
         {
           product: {
-            name: 'Surgical Mask',
+            name: 'Sample product',
             images: ['/uploads/test-product-2.jpg']
           },
           quantity: 5,

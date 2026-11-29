@@ -6,16 +6,34 @@ const brand = require('../config/brand');
 // Defaults used until an admin saves each settings page, so a fresh install
 // works without 404s. Contact details come from store.config.json.
 const DEFAULT_HOMEPAGE_DATA = {
-  featuredProductsTitle: 'Featured Medical Devices',
-  featuredProductsSubtitle: 'Top-rated medical equipment and supplies',
-  newArrivalsTitle: 'New Medical Supplies',
-  newArrivalsSubtitle: 'Latest additions to our medical inventory',
-  showNewsletter: true,
+  featuredProductsTitle: 'Featured',
+  featuredProductsSubtitle: 'Hand-picked by the store',
+  newArrivalsTitle: 'New arrivals',
+  newArrivalsSubtitle: 'Just added',
+  showNewsletter: false,
   showTestimonials: true,
   showBrands: true,
-  newsletterTitle: 'Subscribe for Health Updates',
-  newsletterSubtitle: 'Get the latest health tips, product updates and special offers directly to your inbox'
+  newsletterTitle: '',
+  newsletterSubtitle: ''
 };
+// Homepage category/brand sections with each one's slug: the shop's
+// category and brand pages are found by slug, not id
+const sectionsWithSlugs = async (settings) => {
+  const plain = (list) => (list || []).map(s => (typeof s.toObject === 'function' ? s.toObject() : s));
+  const categorySections = plain(settings.categorySections);
+  const brandSections = plain(settings.brandSections);
+  const [cats, brands] = await Promise.all([
+    Category.find({ _id: { $in: categorySections.map(s => s.categoryId).filter(Boolean) } }).select('slug'),
+    Brand.find({ _id: { $in: brandSections.map(s => s.brandId).filter(Boolean) } }).select('slug')
+  ]);
+  const catSlug = new Map(cats.map(d => [String(d._id), d.slug]));
+  const brandSlug = new Map(brands.map(d => [String(d._id), d.slug]));
+  return {
+    categorySections: categorySections.map(s => ({ ...s, categorySlug: catSlug.get(String(s.categoryId)) })),
+    brandSections: brandSections.map(s => ({ ...s, brandSlug: brandSlug.get(String(s.brandId)) }))
+  };
+};
+
 const defaultContactData = () => {
   const c = brand.contact || {};
   const address = c.address && typeof c.address === 'object' ? c.address : {};
@@ -25,8 +43,8 @@ const defaultContactData = () => {
     streetAddress: address.street || '',
     city: address.city || '',
     province: address.province || '',
-    weekdaysHours: '9:00 AM - 5:00 PM',
-    weekendsHours: 'Closed'
+    weekdaysHours: '',
+    weekendsHours: ''
   };
 };
 
@@ -67,8 +85,7 @@ exports.getHomepageSettings = async (req, res) => {
       heroSlides: settings.heroSlides,
       featuredCategories: settings.featuredCategories || [],
       selectedProducts: settings.selectedProducts || { featured: [], newArrivals: [] },
-      categorySections: settings.categorySections || [],
-      brandSections: settings.brandSections || []
+      ...(await sectionsWithSlugs(settings))
     });
   } catch (error) {
     console.error('Error fetching homepage settings:', error);
@@ -223,8 +240,7 @@ exports.getPublicHomepageSettings = async (req, res) => {
       heroSlides: settings.heroSlides,
       featuredCategories: settings.featuredCategories || [],
       selectedProducts: settings.selectedProducts || { featured: [], newArrivals: [] },
-      categorySections: settings.categorySections || [],
-      brandSections: settings.brandSections || []
+      ...(await sectionsWithSlugs(settings))
     });
   } catch (error) {
     console.error('Error fetching public homepage settings:', error);
@@ -246,8 +262,8 @@ exports.getPublicSeoSettings = async (req, res) => {
       settings = await Settings.create({
         key: 'seo',
         data: {
-          defaultMetaTitle: 'Medical Devices Nepal | Quality Healthcare Equipment',
-          defaultMetaDescription: 'Your trusted source for medical devices and healthcare equipment in Nepal. Quality products from leading manufacturers.',
+          defaultMetaTitle: brand.seo.defaultTitle,
+          defaultMetaDescription: brand.tagline,
           defaultSocialImage: '',
           googleAnalyticsId: '',
           googleSearchConsoleId: '',
@@ -282,8 +298,8 @@ exports.getSeoSettings = async (req, res) => {
       settings = await Settings.create({
         key: 'seo',
         data: {
-          defaultMetaTitle: 'Medical Devices Nepal | Quality Healthcare Equipment',
-          defaultMetaDescription: 'Your trusted source for medical devices and healthcare equipment in Nepal. Quality products from leading manufacturers.',
+          defaultMetaTitle: brand.seo.defaultTitle,
+          defaultMetaDescription: brand.tagline,
           defaultSocialImage: '',
           googleAnalyticsId: '',
           googleSearchConsoleId: '',
@@ -548,8 +564,8 @@ exports.updateContactSettings = async (req, res) => {
       streetAddress: streetAddress ? streetAddress.trim() : '',
       city: city ? city.trim() : '',
       province: province ? province.trim() : '',
-      weekdaysHours: weekdaysHours ? weekdaysHours.trim() : '9:00 AM - 5:00 PM',
-      weekendsHours: weekendsHours ? weekendsHours.trim() : 'Closed'
+      weekdaysHours: weekdaysHours ? weekdaysHours.trim() : '',
+      weekendsHours: weekendsHours ? weekendsHours.trim() : ''
     };
     
     contactSettings.updatedBy = req.user._id;

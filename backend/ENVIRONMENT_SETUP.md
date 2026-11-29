@@ -94,13 +94,13 @@ PORT=5000
 **.env.production**
 ```env
 NODE_ENV=production
-CLIENT_URL=https://medicalbazarnepal.com
+CLIENT_URL=https://example.com
 PORT=5000
 ```
 
 **.env.staging**
 ```env
 NODE_ENV=development
-CLIENT_URL=https://staging-medicalbazarnepal.com
+CLIENT_URL=https://staging.example.com
 PORT=5000
 ```

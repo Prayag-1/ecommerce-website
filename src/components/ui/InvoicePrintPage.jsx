@@ -283,7 +283,7 @@ const InvoicePrintPage = ({ order }) => {
               </div>
               {order.shippingDetails.clinicName && (
                 <div className="invoice-info-row">
-                  <span className="invoice-info-label">Clinic:</span>
+                  <span className="invoice-info-label">Company:</span>
                   <span className="invoice-info-value">{order.shippingDetails.clinicName}</span>
                 </div>
               )}

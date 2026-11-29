@@ -906,7 +906,7 @@ function NewCategoryModal({ open, onClose, onCreate, parentOptions, error, setEr
                   setQuery(name);
                   if (error) setError('');
                 }}
-                placeholder="e.g., Surgical Instruments"
+                placeholder="e.g., Home & Kitchen"
                 className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
               {query && (
@@ -1017,7 +1017,7 @@ function NewCategoryModal({ open, onClose, onCreate, parentOptions, error, setEr
                 placeholder="Enter tags separated by commas"
                 className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
-              <p className="mt-1 text-xs text-gray-500">Separate tags with commas (e.g., medical, dental, equipment)</p>
+              <p className="mt-1 text-xs text-gray-500">Separate tags with commas (e.g., summer, gifts, bestseller)</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">Keywords</label>

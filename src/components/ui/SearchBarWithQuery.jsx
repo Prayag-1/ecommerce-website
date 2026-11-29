@@ -92,10 +92,9 @@ const SearchBarWithQuery = ({ className, placeholder }) => {
             value={localQuery}
             onChange={handleInputChange}
             onFocus={handleFocus}
-            className={`w-full py-2 pl-10 pr-4 rounded-md text-gray-700 
-                      focus:outline-none focus:ring-2 focus:ring-primary-400 
-                      border border-gray-300 bg-white
-                      ${isFocused ? 'ring-2 ring-primary-400' : ''}`}
+            className={`w-full h-10 pl-10 pr-4 rounded-lg text-sm text-gray-900 placeholder:text-gray-500
+                      border bg-gray-100 transition-colors focus:outline-none
+                      ${isFocused ? 'border-gray-900 bg-white' : 'border-transparent'}`}
           />
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <svg

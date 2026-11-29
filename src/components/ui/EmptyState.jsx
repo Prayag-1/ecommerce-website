@@ -1,44 +1,50 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
+// One empty-state style: icon, a plain sentence, and the next step.
+// Accepts the newer props (text, actionTo/actionLabel, secondaryTo/Label,
+// icon as a component) and the older ones (description, actionText/
+// actionLink, onActionClick, icon as an element).
 const EmptyState = ({
-  title,
-  description,
   icon,
+  title,
+  text,
+  description,
+  actionTo,
+  actionLabel,
   actionText,
   actionLink,
-  onActionClick
+  onActionClick,
+  secondaryTo,
+  secondaryLabel
 }) => {
+  const body = text ?? description;
+  const to = actionTo ?? actionLink;
+  const label = actionLabel ?? actionText;
+  let iconNode = null;
+  if (React.isValidElement(icon)) {
+    iconNode = <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 [&_*]:!bg-transparent [&_svg]:!h-5 [&_svg]:!w-5 [&_svg]:!text-gray-700">{icon}</span>;
+  } else if (icon) {
+    const Icon = icon;
+    iconNode = (
+      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700">
+        <Icon className="h-5 w-5" />
+      </span>
+    );
+  }
+
   return (
-    <div className="text-center py-12">
-      <div className="mx-auto h-24 w-24 flex items-center justify-center">
-        {icon || (
-          <svg className="h-16 w-16 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-          </svg>
-        )}
-      </div>
-      <h3 className="mt-2 text-lg font-medium text-gray-900">{title}</h3>
-      {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
-      
-      {actionText && (
-        <div className="mt-6">
-          {actionLink ? (
-            <Link
-              to={actionLink}
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-            >
-              {actionText}
-            </Link>
-          ) : onActionClick ? (
-            <button
-              type="button"
-              onClick={onActionClick}
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-            >
-              {actionText}
-            </button>
-          ) : null}
+    <div className="card flex flex-col items-center px-6 py-14 text-center">
+      {iconNode}
+      <h2 className="mt-4 section-title">{title}</h2>
+      {body && <p className="mt-1.5 max-w-sm text-sm text-gray-600">{body}</p>}
+      {(to || onActionClick || secondaryTo) && (
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          {to && label && <Link to={to} className="btn-primary">{label}</Link>}
+          {!to && onActionClick && label && (
+            <button type="button" onClick={onActionClick} className="btn-primary">{label}</button>
+          )}
+          {secondaryTo && <Link to={secondaryTo} className="btn-outline">{secondaryLabel}</Link>}
         </div>
       )}
     </div>

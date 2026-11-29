@@ -1,8 +1,8 @@
-# Medical Bazaar API Documentation
+# Nooko Store API Documentation
 
 ## Overview
 
-The Medical Bazaar API is a comprehensive e-commerce platform for medical supplies and equipment. It supports multiple user roles: customers, vendors, and administrators.
+The Nooko Store API is a comprehensive e-commerce platform for medical supplies and equipment. It supports multiple user roles: customers, vendors, and administrators.
 
 ## Base URL
 ```
@@ -484,8 +484,8 @@ curl -X GET http://localhost:5000/api/products \
 ## Support
 
 For API support:
-- **Email**: support@medicalbazaar.com
-- **Documentation**: https://docs.medicalbazaar.com
+- **Email**: support@example.com
+- **Documentation**: https://docs.example.com
 
 ---
 

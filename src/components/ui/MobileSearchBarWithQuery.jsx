@@ -87,7 +87,7 @@ const MobileSearchBarWithQuery = () => {
           onChange={handleInputChange}
           onClick={() => setIsSearchOpen(true)}
           onFocus={() => setShowResults(true)}
-          className="w-full py-2 pl-10 pr-8 rounded-md text-gray-700 focus:outline-none text-sm"
+          className="w-full h-10 pl-10 pr-8 rounded-lg bg-gray-100 border border-transparent text-gray-900 placeholder:text-gray-500 focus:outline-none focus:bg-white focus:border-gray-900 text-base"
         />
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
           <svg
@@ -122,7 +122,7 @@ const MobileSearchBarWithQuery = () => {
         <>
           {/* Overlay - positioned below the header */}
           <div 
-            className="fixed inset-x-0 bottom-0 bg-black bg-opacity-40 z-40" 
+            className="fixed inset-x-0 bottom-0 bg-gray-900/40 z-40" 
             style={{ top: headerHeight }}
             onClick={() => {
               setIsSearchOpen(false);
@@ -131,7 +131,7 @@ const MobileSearchBarWithQuery = () => {
           ></div>
           
           {/* Results container */}
-          <div className="fixed inset-x-0 mt-0 bg-primary-500 z-50" style={{ top: headerHeight }}>
+          <div className="fixed inset-x-0 mt-0 bg-white border-b border-gray-200 z-50" style={{ top: headerHeight }}>
             <div className="container mx-auto px-4 pb-4 pt-2 relative">
               {/* Close button for the expanded search panel */}
               <button 
@@ -139,7 +139,7 @@ const MobileSearchBarWithQuery = () => {
                   setIsSearchOpen(false);
                   setShowResults(false);
                 }}
-                className="absolute top-2 right-4 text-white p-1 rounded-full hover:bg-primary-600"
+                className="absolute top-2 right-4 text-gray-600 p-1 rounded-full hover:bg-gray-100"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />

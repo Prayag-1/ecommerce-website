@@ -38,7 +38,7 @@ async function createAdmin() {
     // Connect to MongoDB
     console.log('\n📝 Creating Admin User...\n');
     
-    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/surgical-mart', {
+    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/nooko', {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });

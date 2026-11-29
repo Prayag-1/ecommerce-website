@@ -7,9 +7,9 @@ import brand from '../../config/brand';
 // their own data (home, product, category, brand) set their own SEOHead and
 // are not listed here. Private pages are marked "noindex".
 const PAGES = {
-  '/products': { title: 'All products', description: `Browse all medical and surgical supplies from ${brand.name}.` },
+  '/products': { title: 'All products', description: `Browse everything sold at ${brand.name}.` },
   '/categories': { title: 'Product categories', description: `Shop ${brand.name} by category.` },
-  '/brands': { title: 'Brands', description: `Medical and healthcare brands available at ${brand.name}.` },
+  '/brands': { title: 'Brands', description: `Brands available at ${brand.name}.` },
   '/flash-deals': { title: 'Flash deals', description: `Limited-time offers from ${brand.name}.` },
   '/videos': { title: 'Videos', description: `Product videos from ${brand.name}.` },
   '/about': { title: 'About us', description: `About ${brand.name}.` },

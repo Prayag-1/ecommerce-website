@@ -1,12 +1,12 @@
 # MERN Stack Deployment Guide - Without Docker
 ## Hosting Multiple MERN Apps on Hostinger VPS with SSL
 
-This guide will help you deploy **dentalkartnepal** and **surgicalmartnepal** on a single Hostinger VPS using traditional deployment methods with Nginx reverse proxy and SSL certificates.
+This guide will help you deploy **nooko** and **nooko** on a single Hostinger VPS using traditional deployment methods with Nginx reverse proxy and SSL certificates.
 
 ## Prerequisites
 
 - Hostinger VPS (Ubuntu 20.04 or later)
-- Two domain names: `dentalkartnepal.com` and `surgicalmartnepal.com`
+- Two domain names: `example.com` and `example.com`
 - Basic knowledge of Linux commands and server management
 - SSH access to your VPS
 
@@ -90,17 +90,17 @@ db.createUser({
 })
 
 # Create databases and users for each project
-use dentalkartnepal
+use nooko
 db.createUser({
-  user: "dentalkart_user",
-  pwd: "dentalkart_password",
+  user: "nooko_user",
+  pwd: "nooko_password",
   roles: ["readWrite"]
 })
 
-use surgicalmartnepal
+use nooko
 db.createUser({
-  user: "surgicalmart_user",
-  pwd: "surgicalmart_password",
+  user: "nooko_user",
+  pwd: "nooko_password",
   roles: ["readWrite"]
 })
 
@@ -155,21 +155,21 @@ sudo mkdir -p /var/www
 cd /var/www
 
 # Create directories for each project
-sudo mkdir -p dentalkartnepal surgicalmartnepal
+sudo mkdir -p nooko nooko
 
 # Change ownership
-sudo chown -R $USER:$USER /var/www/dentalkartnepal
-sudo chown -R $USER:$USER /var/www/surgicalmartnepal
+sudo chown -R $USER:$USER /var/www/nooko
+sudo chown -R $USER:$USER /var/www/nooko
 ```
 
-## Step 8: Deploy Project 1 - Dental Kart Nepal
+## Step 8: Deploy Project 1 - Nooko Store Nepal
 
 ### Clone and Setup Backend
 ```bash
-cd /var/www/dentalkartnepal
+cd /var/www/nooko
 
 # Clone your project
-git clone https://github.com/your-username/dentalkartnepal.git .
+git clone https://github.com/your-username/nooko.git .
 
 # Install backend dependencies
 cd server
@@ -183,13 +183,13 @@ Add environment variables:
 ```env
 NODE_ENV=production
 PORT=5001
-MONGODB_URI=mongodb://dentalkart_user:dentalkart_password@localhost:27017/dentalkartnepal
+MONGODB_URI=mongodb://nooko_user:nooko_password@localhost:27017/nooko
 JWT_SECRET=your_jwt_secret_here
 ```
 
 ### Build and Setup Frontend
 ```bash
-cd /var/www/dentalkartnepal/client
+cd /var/www/nooko/client
 
 # Install dependencies
 npm install
@@ -200,7 +200,7 @@ nano .env.production
 
 Add production environment:
 ```env
-REACT_APP_API_URL=https://dentalkartnepal.com/api
+REACT_APP_API_URL=https://example.com/api
 ```
 
 ```bash
@@ -208,16 +208,16 @@ REACT_APP_API_URL=https://dentalkartnepal.com/api
 npm run build
 
 # Copy build files to nginx directory
-sudo mkdir -p /var/www/html/dentalkartnepal.com
-sudo cp -r build/* /var/www/html/dentalkartnepal.com/
+sudo mkdir -p /var/www/html/example.com
+sudo cp -r build/* /var/www/html/example.com/
 ```
 
 ### Start Backend with PM2
 ```bash
-cd /var/www/dentalkartnepal/server
+cd /var/www/nooko/server
 
 # Start with PM2
-pm2 start server.js --name dentalkart-backend --env production
+pm2 start server.js --name nooko-backend --env production
 
 # Save PM2 configuration
 pm2 save
@@ -226,14 +226,14 @@ pm2 save
 pm2 startup
 ```
 
-## Step 9: Deploy Project 2 - Surgical Mart Nepal
+## Step 9: Deploy Project 2 - Nooko Store
 
 ### Clone and Setup Backend
 ```bash
-cd /var/www/surgicalmartnepal
+cd /var/www/nooko
 
 # Clone your project
-git clone https://github.com/your-username/surgicalmartnepal.git .
+git clone https://github.com/your-username/nooko.git .
 
 # Install backend dependencies
 cd server
@@ -247,13 +247,13 @@ Add environment variables:
 ```env
 NODE_ENV=production
 PORT=5002
-MONGODB_URI=mongodb://surgicalmart_user:surgicalmart_password@localhost:27017/surgicalmartnepal
+MONGODB_URI=mongodb://nooko_user:nooko_password@localhost:27017/nooko
 JWT_SECRET=your_jwt_secret_here
 ```
 
 ### Build and Setup Frontend
 ```bash
-cd /var/www/surgicalmartnepal/client
+cd /var/www/nooko/client
 
 # Install dependencies
 npm install
@@ -264,7 +264,7 @@ nano .env.production
 
 Add production environment:
 ```env
-REACT_APP_API_URL=https://surgicalmartnepal.com/api
+REACT_APP_API_URL=https://example.com/api
 ```
 
 ```bash
@@ -272,16 +272,16 @@ REACT_APP_API_URL=https://surgicalmartnepal.com/api
 npm run build
 
 # Copy build files to nginx directory
-sudo mkdir -p /var/www/html/surgicalmartnepal.com
-sudo cp -r build/* /var/www/html/surgicalmartnepal.com/
+sudo mkdir -p /var/www/html/example.com
+sudo cp -r build/* /var/www/html/example.com/
 ```
 
 ### Start Backend with PM2
 ```bash
-cd /var/www/surgicalmartnepal/server
+cd /var/www/nooko/server
 
 # Start with PM2
-pm2 start server.js --name surgicalmart-backend --env production
+pm2 start server.js --name nooko-backend --env production
 
 # Save PM2 configuration
 pm2 save
@@ -294,18 +294,18 @@ pm2 save
 sudo rm /etc/nginx/sites-enabled/default
 ```
 
-### Create Configuration for Dental Kart Nepal
+### Create Configuration for Nooko Store Nepal
 ```bash
-sudo nano /etc/nginx/sites-available/dentalkartnepal.com
+sudo nano /etc/nginx/sites-available/example.com
 ```
 
 Add configuration:
 ```nginx
 server {
     listen 80;
-    server_name dentalkartnepal.com www.dentalkartnepal.com;
+    server_name example.com www.example.com;
 
-    root /var/www/html/dentalkartnepal.com;
+    root /var/www/html/example.com;
     index index.html;
 
     # Frontend routes
@@ -340,18 +340,18 @@ server {
 }
 ```
 
-### Create Configuration for Surgical Mart Nepal
+### Create Configuration for Nooko Store
 ```bash
-sudo nano /etc/nginx/sites-available/surgicalmartnepal.com
+sudo nano /etc/nginx/sites-available/example.com
 ```
 
 Add configuration:
 ```nginx
 server {
     listen 80;
-    server_name surgicalmartnepal.com www.surgicalmartnepal.com;
+    server_name example.com www.example.com;
 
-    root /var/www/html/surgicalmartnepal.com;
+    root /var/www/html/example.com;
     index index.html;
 
     # Frontend routes
@@ -389,8 +389,8 @@ server {
 ### Enable Sites
 ```bash
 # Create symbolic links
-sudo ln -s /etc/nginx/sites-available/dentalkartnepal.com /etc/nginx/sites-enabled/
-sudo ln -s /etc/nginx/sites-available/surgicalmartnepal.com /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/
 
 # Test configuration
 sudo nginx -t

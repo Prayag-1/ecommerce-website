@@ -239,9 +239,9 @@ const OrdersContent = () => {
           <CardContent className="py-12">
             <EmptyState
               title="No orders yet"
-              description="You haven't placed any orders yet. Start shopping to see your order history here."
-              actionText="Start Shopping"
-              actionLink="/"
+              description="When you place an order, you can follow it here."
+              actionText="Start shopping"
+              actionLink="/products"
               icon={
                 <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-gray-100">
                   <ShoppingBag className="h-8 w-8 text-gray-400" />

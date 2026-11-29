@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "test": "node tests/run.mjs"
+    "test": "node tests/run.mjs",
+    "reset-store-settings": "node scripts/reset-store-settings.js"
   },
   "keywords": [],
   "author": "",

@@ -1,6 +1,6 @@
-# Surgical Mart Nepal - API Documentation
+# Nooko Store - API Documentation
 
-This documentation provides details about the REST APIs available for the Surgical Mart Nepal platform. These APIs can be used to build mobile applications or any other client applications.
+This documentation provides details about the REST APIs available for the Nooko Store platform. These APIs can be used to build mobile applications or any other client applications.
 
 Base URL: `http://localhost:5000/api` (Development)
 

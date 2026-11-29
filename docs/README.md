@@ -1,4 +1,4 @@
-# Surgical Mart Nepal API v2 Documentation Website
+# Nooko Store API v2 Documentation Website
 
 A modern, responsive documentation website for the SM Nepal API v2, built with HTML, CSS, and JavaScript.
 
@@ -258,7 +258,7 @@ The documentation uses Font Awesome 6.0.0. Add new icons by:
 
 ## 📄 License
 
-This documentation website is part of the Surgical Mart Nepal project.
+This documentation website is part of the Nooko Store project.
 
 ## 🆘 Support
 

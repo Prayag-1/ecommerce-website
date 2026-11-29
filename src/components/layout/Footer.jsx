@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Clock } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 import { useContactSettings } from '../../hooks/useContactSettings';
 import { useSocialSettings } from '../../hooks/useSocialSettings';
 import brand from '../../config/brand';
 import { useAuth } from '../../contexts/AuthContext';
 
 const SocialIcon = ({ platform }) => {
-  const common = "h-6 w-6";
+  const common = "h-5 w-5";
   switch (platform) {
     case 'facebook':
       return (
@@ -56,9 +57,21 @@ const SocialIcon = ({ platform }) => {
       return null;
   }
 };
+const FooterLinks = ({ title, links }) => (
+  <div>
+    <h3 className="text-sm font-semibold text-gray-900 font-sans">{title}</h3>
+    <ul className="mt-3 space-y-2.5">
+      {links.map(([to, label]) => (
+        <li key={to}>
+          <Link to={to} className="text-sm text-gray-600 hover:text-gray-900 transition-colors">{label}</Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 const Footer = () => {
-  const { contactSettings } = useContactSettings();
+  const { contactSettings: c } = useContactSettings();
   const { isAuthenticated } = useAuth();
   const { socialSettings } = useSocialSettings();
 
@@ -72,127 +85,28 @@ const Footer = () => {
     { name: 'WhatsApp', key: 'whatsapp', href: socialSettings.whatsapp },
   ].filter(link => Boolean(link.href));
 
+  const address = [c.streetAddress, c.city, c.province].filter(Boolean).join(', ');
+  const hours = [c.weekdaysHours && `Weekdays ${c.weekdaysHours}`, c.weekendsHours && `Weekends ${c.weekendsHours}`].filter(Boolean);
+  const hasContact = c.email || c.phone || address || hours.length;
+
   return (
-    <footer className="bg-gray-900 text-white pt-12 pb-8">
-      <div className="container mx-auto px-4">
-        {/* Back to top button */}
-        <div className="text-center mb-10">
-          <button 
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="bg-primary-500 hover:bg-primary-600 text-white font-medium py-2 px-6 rounded-md transition duration-300"
-          >
-            Back to top
-          </button>
-        </div>
-
-        {/* Main footer sections */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-          {/* Company Info */}
-          <div>
-            <div className="flex items-center mb-4">
-              <img 
-                src={brand.logo.light} 
-                alt={brand.name} 
-                className="h-10 w-auto object-contain brightness-0 invert mr-3"
-              />
-              <div className="flex flex-col">
-                <span className="text-lg font-bold text-primary-400 leading-tight">{brand.logoText.primary}</span>
-                <span className="text-primary-300/80 text-xs leading-tight">{brand.logoText.secondary}</span>
-              </div>
-            </div>
-            <p className="text-gray-400 text-sm mb-4">
-              Your trusted partner for quality medical supplies and equipment in Nepal.
-            </p>
-            
-            {/* Contact Information */}
-            <div className="space-y-2">
-              <a 
-                href={`mailto:${contactSettings.email}`}
-                className="flex items-center text-sm text-gray-400 hover:text-primary-400 transition-colors"
-              >
-                <Mail className="w-4 h-4 mr-2" />
-                {contactSettings.email}
-              </a>
-              <a 
-                href={`tel:${contactSettings.phone}`}
-                className="flex items-center text-sm text-gray-400 hover:text-primary-400 transition-colors"
-              >
-                <Phone className="w-4 h-4 mr-2" />
-                {contactSettings.phone}
-              </a>
-              <div className="flex items-start text-sm text-gray-400">
-                <MapPin className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
-                <span>
-                  {contactSettings.streetAddress && `${contactSettings.streetAddress},`}
-                  {contactSettings.city && <><br />{contactSettings.city},</>}
-                  {contactSettings.province && <><br />{contactSettings.province}</>}
-                </span>
-              </div>
-              <div className="flex items-start text-sm text-gray-400">
-                <Clock className="w-4 h-4 mr-2 mt-0.5 flex-shrink-0" />
-                <div>
-                  <div>Weekdays: {contactSettings.weekdaysHours}</div>
-                  <div>Weekends: {contactSettings.weekendsHours}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Shop */}
-          <div>
-            <h3 className="text-lg font-bold mb-4 text-primary-400">Shop</h3>
-            <ul className="space-y-2">
-              <li><Link to="/products" className="hover:text-primary-400 transition-colors">All Products</Link></li>
-              <li><Link to="/categories" className="hover:text-primary-400 transition-colors">Categories</Link></li>
-              <li><Link to="/brands" className="hover:text-primary-400 transition-colors">Brands</Link></li>
-            </ul>
-          </div>
-
-          {/* My Account */}
-          <div>
-            <h3 className="text-lg font-bold mb-4 text-primary-400">My Account</h3>
-            <ul className="space-y-2">
-              {!isAuthenticated && (
-                <>
-                  <li><Link to="/login" className="hover:text-primary-400 transition-colors">Login</Link></li>
-                  <li><Link to="/signup" className="hover:text-primary-400 transition-colors">Sign Up</Link></li>
-                </>
-              )}
-              <li><Link to="/account" className="hover:text-primary-400 transition-colors">Dashboard</Link></li>
-              <li><Link to="/account/orders" className="hover:text-primary-400 transition-colors">My Orders</Link></li>
-              <li><Link to="/account/wishlist" className="hover:text-primary-400 transition-colors">My Wishlist</Link></li>
-              <li><Link to="/cart" className="hover:text-primary-400 transition-colors">Shopping Cart</Link></li>
-            </ul>
-          </div>
-
-          {/* Newsletter */}
-          <div>
-            <h3 className="text-lg font-bold mb-4 text-primary-400">Stay Connected</h3>
-            <p className="mb-4">Subscribe to receive updates, access to exclusive deals, and more.</p>
-            <form className="mb-4">
-              <div className="flex">
-                <input
-                  type="email"
-                  placeholder="Your email address"
-                  className="px-4 py-2 w-full border border-gray-700 bg-gray-800 rounded-l focus:outline-none focus:border-primary-500"
-                />
-                <button
-                  type="submit"
-                  className="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-r transition duration-300"
-                >
-                  Subscribe
-                </button>
-              </div>
-            </form>
+    <footer className="mt-16 border-t border-gray-200 bg-gray-50">
+      <div className="page-wrap py-12">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-12">
+          <div className="col-span-2 md:col-span-4">
+            <BrandLogo />
+            {brand.hero.subtitle && (
+              <p className="mt-4 max-w-xs text-sm text-gray-600">{brand.hero.subtitle}</p>
+            )}
             {socialSettings.followButtonsEnabled && socialLinks.length > 0 && (
-              <div className="flex space-x-4">
-                {socialLinks.map((link) => (
+              <div className="mt-5 flex gap-2">
+                {socialLinks.map(link => (
                   <a
                     key={link.key}
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-primary-400"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:text-gray-900 hover:border-gray-900 transition-colors"
                   >
                     <span className="sr-only">{link.name}</span>
                     <SocialIcon platform={link.key} />
@@ -201,13 +115,50 @@ const Footer = () => {
               </div>
             )}
           </div>
+
+          <div className="md:col-span-2">
+            <FooterLinks title="Shop" links={[
+              ['/products', 'All products'],
+              ['/categories', 'Categories'],
+              ['/brands', 'Brands'],
+              ['/flash-deals', 'Deals'],
+              ['/videos', 'Videos']
+            ]} />
+          </div>
+
+          <div className="md:col-span-2">
+            <FooterLinks title="Your account" links={[
+              ...(isAuthenticated ? [['/account', 'Overview']] : [['/login', 'Sign in'], ['/signup', 'Create account']]),
+              ['/account/orders', 'Orders'],
+              ['/account/wishlist', 'Wishlist'],
+              ['/cart', 'Cart']
+            ]} />
+          </div>
+
+          <div className="col-span-2 md:col-span-4">
+            <FooterLinks title="Company" links={[['/about', `About ${brand.shortName}`]]} />
+            {hasContact ? (
+              <ul className="mt-5 space-y-2.5 text-sm text-gray-600">
+                {c.email && (
+                  <li><a href={`mailto:${c.email}`} className="inline-flex items-center gap-2 hover:text-gray-900"><Mail className="h-4 w-4" />{c.email}</a></li>
+                )}
+                {c.phone && (
+                  <li><a href={`tel:${c.phone.replace(/[^\d+]/g, '')}`} className="inline-flex items-center gap-2 hover:text-gray-900"><Phone className="h-4 w-4" />{c.phone}</a></li>
+                )}
+                {address && (
+                  <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{address}</li>
+                )}
+                {hours.length > 0 && (
+                  <li className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0" /><span>{hours.join(' · ')}</span></li>
+                )}
+              </ul>
+            ) : null}
+          </div>
         </div>
 
-        {/* Copyright and Legal */}
-        <div className="border-t border-gray-800 pt-8">
-          <div className="text-center text-sm text-gray-400">
-            <p>&copy; {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
-          </div>
+        <div className="mt-10 flex flex-col gap-2 border-t border-gray-200 pt-6 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
+          <p>Prices in {brand.locale.currency}. Pay on delivery available.</p>
         </div>
       </div>
     </footer>

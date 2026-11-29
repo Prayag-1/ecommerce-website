@@ -78,7 +78,7 @@ const VideoSlide = ({ video, muted, onToggleMute }) => {
       >
         {muted ? 'Tap for sound' : 'Mute'}
       </button>
-      <div className="absolute bottom-0 inset-x-0 max-w-md mx-auto p-4 bg-gradient-to-t from-black/80 to-transparent text-white space-y-2">
+      <div className="absolute bottom-0 inset-x-0 max-w-md mx-auto p-4 bg-gray-950 text-white space-y-2">
         <h2 className="font-semibold">{video.title}</h2>
         {video.caption && <p className="text-sm text-white/85">{video.caption}</p>}
         {video.product && (

@@ -198,7 +198,7 @@ const AdminDialog = ({
   return (
     <div className="fixed inset-0 z-overlay overflow-y-auto">
       <div className="flex min-h-screen items-center justify-center p-4 text-center sm:p-0">
-        <div className="fixed inset-0 bg-admin-slate-800/75 dark:bg-admin-slate-900/90 transition-opacity backdrop-blur-sm" onClick={onClose} />
+        <div className="fixed inset-0 bg-admin-slate-800/75 dark:bg-admin-slate-900/90 transition-opacity" onClick={onClose} />
         
         <div className="relative transform overflow-hidden rounded-lg bg-white dark:bg-admin-slate-800 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
           <div className="px-5 pb-4 pt-5 sm:p-6">
@@ -561,7 +561,7 @@ const AdminOrderDetailPage = () => {
                 </div>
                 {currentOrder.shippingDetails.clinicName && (
                   <div className="flex justify-between">
-                    <span className="text-sm text-admin-slate-600 dark:text-admin-slate-400">Clinic:</span>
+                    <span className="text-sm text-admin-slate-600 dark:text-admin-slate-400">Company:</span>
                     <span className="text-sm font-medium text-admin-slate-900 dark:text-admin-slate-200">{currentOrder.shippingDetails.clinicName}</span>
                   </div>
                 )}

@@ -5,7 +5,7 @@ Audit date: 2026-11-26. Counts are from `grep` over `src/`, `backend/src/`, `ind
 > **Status, 2026-11-28 (branch `feat/phase5-store-config`):** steps 1–4 of §4 are done, plus the hard-coded contact defaults from step 7.
 > - **Name, logos, palette, fonts, currency, contact defaults, order prefix and shipping** come from `store.config.json`, through `src/config/brand.js` and `backend/src/config/brand.js`.
 > - **Analytics IDs** are build settings (`VITE_GA_ID` and so on) and are left out when empty.
-> - **Verification:** a test build with a different name, one hex colour and USD produced the new title, palette, name and symbol, with no "Surgical Mart" left in the bundle. The current config builds byte-identical CSS.
+> - **Verification:** a test build with a different name, one hex colour and USD produced the new title, palette, name and symbol, with no "Nooko" left in the bundle. The current config builds byte-identical CSS.
 > - **Emails and invoices (step 5):** they now use the brand accent colour and logo (`email.accentColor`, `email.logo`) instead of the previous business's orange `#f97316` and its "MB" logo, `logo-orange.png`. The other inline colours are neutral greys and status colours and are left as they are.
 > - **Phone, region and tax formats (step 6):** these come from `phone`, `address` and `tax` in the config. Today's Nepal values are the defaults, so validation behaves as before.
 > - **Left:** marketing copy, the Fonepay QR image and the hero images (§2.10–2.11). Step 8 (generic Tailwind colours) is optional.
@@ -42,16 +42,16 @@ A rebrand today means editing **about 130 files by hand**. Brand identity is spr
 - `src/assets/favicon.png`: `index.html:5`.
 
 ### 2.4 Business name (33 files, 83 occurrences)
-"Surgical Mart Nepal", "SM Nepal", "Medical Devices Nepal", "medicalbazzar", "mbnepal":
-`index.html`, `src/components/AboutSection.jsx`, `src/components/error/PaymentErrorBoundary.jsx`, `src/components/layout/{AdminLayout,Footer,Header,VendorLayout}.jsx`, `src/components/seo/SEOHead.jsx`, `src/components/ui/{InvoicePrintPage,UserEmailInvoice,VendorEmailInvoice}.jsx`, `src/components/ui/admin-design-system.txt`, `src/contexts/{AdminSearchContext,CacheContext}.jsx`, `src/hooks/useContactSettings.js`, `src/pages/{AboutPage,AllCategoriesPage,BrandsPage,CategoryDetailPage,HomePage,LoginPage,ProductDetailPage,SignupPage}.jsx`, `src/pages/admin/AdminOrderDetailPage.jsx`, `src/pages/admin/settings/ContactSettingsPage.jsx`, `src/pages/vendor/LoginPage.jsx`, `backend/src/controllers/{product,settings,vendor}.controller.js`, `backend/src/models/product.model.js`, `backend/src/routes/{order,product}.routes.js`, `backend/src/services/email.service.js` (default `EMAIL_FROM_NAME`, every subject line, and the fallback site URL `https://medicalbazarnepal.com`).
+"Nooko Store", "SM Nepal", "Medical Devices Nepal", "nooko", "mbnepal":
+`index.html`, `src/components/AboutSection.jsx`, `src/components/error/PaymentErrorBoundary.jsx`, `src/components/layout/{AdminLayout,Footer,Header,VendorLayout}.jsx`, `src/components/seo/SEOHead.jsx`, `src/components/ui/{InvoicePrintPage,UserEmailInvoice,VendorEmailInvoice}.jsx`, `src/components/ui/admin-design-system.txt`, `src/contexts/{AdminSearchContext,CacheContext}.jsx`, `src/hooks/useContactSettings.js`, `src/pages/{AboutPage,AllCategoriesPage,BrandsPage,CategoryDetailPage,HomePage,LoginPage,ProductDetailPage,SignupPage}.jsx`, `src/pages/admin/AdminOrderDetailPage.jsx`, `src/pages/admin/settings/ContactSettingsPage.jsx`, `src/pages/vendor/LoginPage.jsx`, `backend/src/controllers/{product,settings,vendor}.controller.js`, `backend/src/models/product.model.js`, `backend/src/routes/{order,product}.routes.js`, `backend/src/services/email.service.js` (default `EMAIL_FROM_NAME`, every subject line, and the fallback site URL `https://example.com`).
 Also `package.json` `"name": "mbnepal"`, backend description "SM Nepal Backend API", and the order-number prefix `MB` (`backend/src/models/order.model.js`, `backend/src/controllers/order.controller.js:162`).
 
 ### 2.5 Phone numbers and phone format (11 files, 53 occurrences)
-- **Real numbers in code:** WhatsApp `9779851169537` in `src/components/flashDeals/FlashDealCard.jsx:26`; default `+977 980-123-4567` in `src/hooks/useContactSettings.js:7` and `src/pages/admin/settings/ContactSettingsPage.jsx:115`.
+- **Real numbers in code:** WhatsApp `97798XXXXXXXX` in `src/components/flashDeals/FlashDealCard.jsx:26`; default `+977 98XXXXXXXX` in `src/hooks/useContactSettings.js:7` and `src/pages/admin/settings/ContactSettingsPage.jsx:115`.
 - **Nepal-only validation** `/^(\+977-?)?[0-9]{10}$/`: `backend/src/models/user.model.js`, `backend/src/models/vendor.model.js` (×2), `backend/src/controllers/vendor.controller.js` (×2), plus client-side copies in `src/components/checkout/ShippingDetailsStep.jsx`, `src/pages/SignupPage.jsx`, `src/pages/account/ProfilePage.jsx`, `src/pages/admin/CreateVendorPage.jsx`.
 
 ### 2.6 Email addresses (5 files)
-`support@medicalbazzar.com` (`src/pages/vendor/LoginPage.jsx` ×4), `info@medicalbazzar.com.np` (`src/hooks/useContactSettings.js:6`, `src/pages/admin/settings/ContactSettingsPage.jsx:101`), `support@mbnepal.com` (`src/components/error/PaymentErrorBoundary.jsx:72`), `admin@mbnepal.com` (`src/components/layout/AdminLayout.jsx:348`).
+`support@example.com` (`src/pages/vendor/LoginPage.jsx` ×4), `info@example.com` (`src/hooks/useContactSettings.js:6`, `src/pages/admin/settings/ContactSettingsPage.jsx:101`), `support@mbnepal.com` (`src/components/error/PaymentErrorBoundary.jsx:72`), `admin@mbnepal.com` (`src/components/layout/AdminLayout.jsx:348`).
 
 ### 2.7 Address (7 files, 76 matches including province lists)
 `src/hooks/useContactSettings.js` ("Kathmandu Medical College Road, Kathmandu"), `src/pages/admin/settings/ContactSettingsPage.jsx`, `src/pages/AboutPage.jsx`, `src/components/checkout/ShippingDetailsStep.jsx` (the seven Nepal provinces as the only options), `src/pages/account/ProfilePage.jsx`, `src/pages/admin/VendorEditPage.jsx:102` (Kathmandu/Lalitpur/Bhaktapur city list), `backend/src/controllers/test.controller.js`.
@@ -68,7 +68,7 @@ Shipping of "Rs. 100" is a numeric constant in `backend/src/controllers/order.co
 `src/assets/fonepay-qr.jpeg`, a real merchant QR code bundled into the app and shown on the "pay now" step (`src/components/checkout/PaymentStep*.jsx`).
 
 ### 2.11 Hot-linked third-party images
-`src/components/layout/Hero.jsx:9-17`: three hero images from `images.dentalkart.com`.
+`src/components/layout/Hero.jsx:9-17`: three hero images from `images.example.com`.
 
 ## 3. Edit count
 
@@ -97,7 +97,7 @@ The aim is a single `store.config.json` at the repo root, with no new framework,
 ```jsonc
 // store.config.json
 {
-  "name": "Surgical Mart Nepal",
+  "name": "Nooko Store",
   "shortName": "SM Nepal",
   "legalName": "…",
   "url": "https://example.com",
@@ -144,7 +144,7 @@ These must become configuration, or be removed, before the product is general-pu
 | `product.model.js` `expiryDate`, `packageDocument`, `packagingDescription` | Medical/consumable goods |
 | `flashDeal.model.js` `expiryDate`, categories `'New Product' \| 'Limited Stock' \| 'Seasonal Sale'` | Fixed enum |
 | `order.model.js` `paymentMethod: 'pay-later' \| 'pay-now'` | Manual payment only |
-| `order.model.js` / `order.controller.js:162` order number `MB<date><6 digits>` | Prefix from "Medical Bazaar" |
+| `order.model.js` / `order.controller.js:162` order number `MB<date><6 digits>` | Prefix from "Nooko Store" |
 | `user.model.js` `state`, `zipCode`; orders have neither | Profile and order addresses disagree |
 
 ### Copy
@@ -155,7 +155,7 @@ These must become configuration, or be removed, before the product is general-pu
 - Page titles: "Medical Devices Nepal | Quality Healthcare Equipment" (`SEOHead`).
 
 ### Categories and catalogue
-- No categories are hard-coded in the database layer, but `public/uploads` ships dental product images (Endomotor, Gingifast, Restorative, Prosthodontics) and the hero hot-links dental equipment from `images.dentalkart.com`.
+- No categories are hard-coded in the database layer, but `public/uploads` ships dental product images (Endomotor, Gingifast, Restorative, Prosthodontics) and the hero hot-links dental equipment from `images.example.com`.
 
 ### Currency, phone and address formats
 - Currency "Rs." in 42 files, `en-IN` number formatting, flat shipping Rs 100.

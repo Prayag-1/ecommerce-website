@@ -12,13 +12,15 @@ import { formatMoney } from '../../config/brand';
 // (real orders, products and customers). Costs and expenses are not
 // recorded by the store, so there is no profit figure.
 
+// Palette colours (see store.config.json / tailwind.config.js)
 const STATUS_COLORS = {
-  pending: '#f59e0b',
-  processing: '#3b82f6',
-  shipped: '#8b5cf6',
-  delivered: '#10b981',
-  cancelled: '#ef4444'
+  pending: '#C79A55',
+  processing: '#4F9383',
+  shipped: '#225E51',
+  delivered: '#2D7565',
+  cancelled: '#A3A29A'
 };
+const CHART_COLOR = '#C8471D';
 const STATUS_LABELS = {
   pending: 'Pending',
   processing: 'Processing',
@@ -79,12 +81,9 @@ const AdminDashboard = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-admin-slate-800 to-admin-slate-700 dark:from-admin-slate-900 dark:to-admin-slate-800 p-8">
-        <div className="relative z-10">
-          <h1 className="text-2xl font-bold text-white mb-2">Dashboard</h1>
-          <p className="text-admin-slate-200">Sales and orders from your store</p>
-        </div>
-        <div className="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-primary-500/20 to-transparent rounded-full transform translate-x-32 -translate-y-32"></div>
+      <div className="pb-2">
+          <h1 className="font-heading text-3xl font-bold text-admin-slate-900 dark:text-white mb-2">Dashboard</h1>
+          <p className="text-admin-slate-500 dark:text-admin-slate-400">Sales and orders from your store</p>
       </div>
 
       {data.awaitingVerification > 0 && (
@@ -97,7 +96,7 @@ const AdminDashboard = () => {
       )}
 
       {/* Key figures */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-admin-slate-200 dark:divide-admin-slate-800 rounded-xl border border-admin-slate-200 dark:border-admin-slate-800 bg-white dark:bg-admin-slate-900">
         <MetricCard title="Sales (all time)" value={formatMoney(totals.sales)} details={`${totals.orders} orders, cancelled orders excluded`} />
         <MetricCard title="Payments received" value={formatMoney(totals.paymentsReceived)} details="Orders marked as paid" />
         <MetricCard title="This month" value={formatMoney(thisMonth.sales)} details={`${thisMonth.orders} ${thisMonth.orders === 1 ? 'order' : 'orders'}`} />
@@ -106,7 +105,7 @@ const AdminDashboard = () => {
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-admin-slate-800 rounded-xl p-6 shadow-sm">
+        <div className="lg:col-span-2 bg-white dark:bg-admin-slate-900 rounded-xl p-6 border border-admin-slate-200 dark:border-admin-slate-800">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-medium text-admin-slate-900 dark:text-admin-slate-100">Last 6 months</h2>
             <div className="flex items-center space-x-2">
@@ -119,15 +118,15 @@ const AdminDashboard = () => {
               <AreaChart data={monthly}>
                 <defs>
                   <linearGradient id="dashboardArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    <stop offset="0%" stopColor={CHART_COLOR} stopOpacity={0.18} />
+                    <stop offset="100%" stopColor={CHART_COLOR} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid stroke="#262626" vertical={false} />
                 <XAxis dataKey="label" />
                 <YAxis allowDecimals={metric === 'sales'} />
                 <Tooltip formatter={(value) => (metric === 'sales' ? formatMoney(value) : value)} />
-                <Area type="monotone" dataKey={metric} name={metric === 'sales' ? 'Sales' : 'Orders'} stroke="#3b82f6" fill="url(#dashboardArea)" />
+                <Area type="monotone" dataKey={metric} name={metric === 'sales' ? 'Sales' : 'Orders'} stroke={CHART_COLOR} strokeWidth={2} fill="url(#dashboardArea)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -138,7 +137,7 @@ const AdminDashboard = () => {
           )}
         </div>
 
-        <div className="bg-white dark:bg-admin-slate-800 rounded-xl p-6 shadow-sm">
+        <div className="bg-white dark:bg-admin-slate-900 rounded-xl p-6 border border-admin-slate-200 dark:border-admin-slate-800">
           <h2 className="text-lg font-medium text-admin-slate-900 dark:text-admin-slate-100 mb-6">Orders by status</h2>
           {statusData.length === 0 ? (
             <p className="text-sm text-admin-slate-500 dark:text-admin-slate-400">No orders yet.</p>
@@ -160,7 +159,7 @@ const AdminDashboard = () => {
 
       {/* Tables */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-admin-slate-800 rounded-xl p-6 shadow-sm">
+        <div className="bg-white dark:bg-admin-slate-900 rounded-xl p-6 border border-admin-slate-200 dark:border-admin-slate-800">
           <h2 className="text-lg font-medium text-admin-slate-900 dark:text-admin-slate-100 mb-4">Top products</h2>
           {topProducts.length === 0 ? (
             <p className="text-sm text-admin-slate-500 dark:text-admin-slate-400">No sales yet.</p>
@@ -186,7 +185,7 @@ const AdminDashboard = () => {
           )}
         </div>
 
-        <div className="bg-white dark:bg-admin-slate-800 rounded-xl p-6 shadow-sm">
+        <div className="bg-white dark:bg-admin-slate-900 rounded-xl p-6 border border-admin-slate-200 dark:border-admin-slate-800">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-medium text-admin-slate-900 dark:text-admin-slate-100">Recent orders</h2>
             <Link to="/admin/orders" className="text-sm text-admin-ucla-600 dark:text-admin-ucla-400 hover:underline">View all</Link>
@@ -217,10 +216,10 @@ const AdminDashboard = () => {
 };
 
 const MetricCard = ({ title, value, details }) => (
-  <div className="bg-white dark:bg-admin-slate-800 rounded-xl p-6 shadow-sm">
+  <div className="p-5">
     <p className="text-sm font-medium text-admin-slate-600 dark:text-admin-slate-400">{title}</p>
     <div className="mt-2 flex items-baseline">
-      <p className="text-2xl font-semibold text-admin-slate-900 dark:text-admin-slate-100">{value}</p>
+      <p className="font-heading text-2xl font-semibold text-admin-slate-900 dark:text-admin-slate-100">{value}</p>
     </div>
     <p className="mt-1 text-xs text-admin-slate-500 dark:text-admin-slate-400">{details}</p>
   </div>

@@ -238,10 +238,10 @@ const AdminFlashDealsPage = () => {
 
           {/* Create/Edit Dialog */}
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 bg-black/30 z-40 backdrop-blur-sm" />
+            <Dialog.Overlay className="fixed inset-0 bg-black/30 z-40" />
             <Dialog.Content className="fixed left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl z-50 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
               {/* Header */}
-              <div className="bg-gradient-to-r from-primary-600 to-primary-700 px-8 py-6 flex justify-between items-center border-b border-primary-100">
+              <div className="bg-primary-500 px-8 py-6 flex justify-between items-center border-b border-primary-600">
                 <div>
                   <Dialog.Title className="text-2xl font-bold text-white">
                     {editingDeal ? 'Edit Flash Deal' : 'Create New Flash Deal'}
@@ -268,7 +268,7 @@ const AdminFlashDealsPage = () => {
                       name="productName"
                       value={formData.productName}
                       onChange={handleInputChange}
-                      placeholder="e.g., Surgical Mask (Box of 50)"
+                      placeholder="e.g., Cotton T-shirt (Pack of 3)"
                       className="w-full px-4 py-3 border border-primary-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                       required
                     />
@@ -487,7 +487,7 @@ const AdminFlashDealsPage = () => {
                   <button
                     type="submit"
                     disabled={createMutation.isPending || updateMutation.isPending}
-                    className="flex-1 bg-gradient-to-r from-primary-600 to-primary-700 text-white font-semibold py-3 px-6 rounded-lg hover:from-primary-700 hover:to-primary-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+                    className="flex-1 bg-primary-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-primary-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
                   >
                     {editingDeal ? 'Update Deal' : 'Create Deal'}
                   </button>
@@ -543,7 +543,7 @@ const AdminFlashDealsPage = () => {
       ) : deals.length > 0 ? (
         <div className="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
           <table className="w-full">
-            <thead className="bg-gradient-to-r from-primary-600 to-primary-700">
+            <thead className="bg-primary-500">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-white uppercase tracking-wide">Product</th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-white uppercase tracking-wide">Discount</th>

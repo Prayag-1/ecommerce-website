@@ -19,7 +19,8 @@ import { useCart } from '../contexts/CartContext';
 import { useProductDetail, useRelatedProducts, useProductReviews } from '../hooks/useProductDetail';
 import { SEOHead } from '../components/seo';
 import { trackViewContent, formatProductData } from '../utils/metaPixel';
-import brand, { currencyCode, currencySymbol } from '../config/brand';
+import brand, { currencyCode, currencySymbol, formatMoney } from '../config/brand';
+import { AddToCartButton } from '../components/ui/ProductCard';
 import { getImageUrl } from '../lib/utils';
 
 // Component that uses React Query and Suspense
@@ -206,16 +207,15 @@ const ProductDetail = () => {
   };
 
   const addToCart = async () => {
-    if (!product || cartLoading) return;
-    
+    if (!product || cartLoading) return false;
     try {
       setCartLoading(true);
-      // Pass the product ID, quantity, and selectedAttributes to the addToCart function
       // The cart shows its own success or error message
-      await addProductToCart(product._id, quantity, selectedAttributes);
+      return await addProductToCart(product._id, quantity, selectedAttributes);
     } catch (error) {
       console.error('Error adding to cart:', error);
       toast.error('Failed to add product to cart. Please try again.');
+      return false;
     } finally {
       setCartLoading(false);
     }
@@ -418,11 +418,11 @@ const ProductDetail = () => {
       {product && (
         <SEOHead 
           title={`${product.name} | ${brand.seo.siteName}`}
-          description={product.description || `Buy ${product.name} online. Quality medical devices and healthcare equipment in Nepal.`}
+          description={product.description || `Buy ${product.name} online at ${brand.name}.`}
           image={product.images && product.images.length > 0 ? product.images[0] : ''}
           url={`${brand.url || window.location.origin}/product/${product.slug}`}
           type="product"
-          keywords={`${product.name}, medical devices, healthcare, Nepal, ${product.brand?.name || ''}`}
+          keywords={`${product.name}, ${brand.name}, ${product.brand?.name || ''}`}
           jsonLd={{
             '@context': 'https://schema.org',
             '@type': 'Product',
@@ -651,7 +651,7 @@ const ProductDetail = () => {
                         type="button"
                         onClick={() => handleQuantityChange(-1)}
                         disabled={quantity <= 1}
-                        className="w-8 h-8 sm:w-10 sm:h-10 rounded-l-md bg-gray-100 flex items-center justify-center border border-gray-300 disabled:opacity-50 hover:bg-gray-200 transition-colors"
+                        className="h-11 w-11 rounded-l-lg bg-white flex items-center justify-center border border-gray-300 disabled:opacity-40 hover:bg-gray-50 transition-colors"
                       >
                         <svg className="w-3 h-3 sm:w-4 sm:h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 12H4" />
@@ -663,12 +663,12 @@ const ProductDetail = () => {
                         max="99"
                         value={quantity}
                         onChange={(e) => setQuantity(Math.max(1, Math.min(99, parseInt(e.target.value) || 1)))}
-                        className="w-10 h-8 sm:w-12 sm:h-10 text-center border-t border-b border-gray-300 text-xs sm:text-base text-gray-900"
+                        className="h-11 w-14 text-center border-t border-b border-gray-300 text-base font-medium text-gray-900 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                       />
                       <button
                         type="button"
                         onClick={() => handleQuantityChange(1)}
-                        className="w-8 h-8 sm:w-10 sm:h-10 rounded-r-md bg-gray-100 flex items-center justify-center border border-gray-300 hover:bg-gray-200 transition-colors"
+                        className="h-11 w-11 rounded-r-lg bg-white flex items-center justify-center border border-gray-300 hover:bg-gray-50 transition-colors"
                       >
                         <svg className="w-3 h-3 sm:w-4 sm:h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
@@ -677,28 +677,13 @@ const ProductDetail = () => {
                     </div>
                   </div>
                   <div className="flex flex-row gap-3 sm:gap-4">
-                    <button
-                      type="button"
-                      onClick={addToCart}
-                      disabled={product.stock === 0 || cartLoading}
-                      className="flex-1 bg-primary-500 hover:bg-primary-600 disabled:bg-gray-300 text-white py-3 px-4 rounded-md text-sm font-medium transition-colors duration-300 flex justify-center items-center w-full"
-                    >
-                      {cartLoading ? (
-                        <>
-                          <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                          </svg>
-                          Adding...
-                        </>
-                      ) : product.stock === 0 ? (
-                        'Out of Stock'
-                      ) : isInCart(product._id) ? (
-                        'In Cart • Add More'
-                      ) : (
-                        'Add to Cart'
-                      )}
-                    </button>
+                    {product.stock === 0 ? (
+                      <button type="button" disabled className="flex-1 h-12 rounded-lg bg-gray-200 text-sm font-semibold text-gray-500">
+                        Out of stock
+                      </button>
+                    ) : (
+                      <AddToCartButton onAdd={addToCart} inCart={isInCart(product._id)} className="flex-1 h-12 text-base" />
+                    )}
                     <button
                       type="button"
                       onClick={async () => {
@@ -718,11 +703,11 @@ const ProductDetail = () => {
                         }
                       }}
                       disabled={wishlistLoading}
-                      className={`w-8 h-8 sm:w-10 sm:h-10 ${
+                      className={`h-12 w-12 shrink-0 ${
                         isInWishlist(product._id)
-                          ? 'bg-primary-500 hover:bg-primary-600 text-white'
-                          : 'bg-white hover:bg-gray-50 text-gray-700'
-                      } border border-gray-300 rounded-md flex items-center justify-center transition duration-300 disabled:opacity-70`}
+                          ? 'border-primary-200 bg-primary-50 text-primary-600'
+                          : 'border-gray-300 bg-white text-gray-700 hover:border-gray-900'
+                      } border rounded-lg flex items-center justify-center transition-colors disabled:opacity-70`}
                       aria-label={isInWishlist(product._id) ? "Remove from wishlist" : "Add to wishlist"}
                     >
                       {wishlistLoading ? (
@@ -737,6 +722,17 @@ const ProductDetail = () => {
                       )}
                     </button>
                   </div>
+                  {product.stock !== 0 && (
+                    <div className="md:hidden fixed inset-x-0 bottom-16 z-30 border-t border-gray-200 bg-white px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs text-gray-500">{product.name}</p>
+                          <p className="text-base font-semibold text-gray-900">{formatMoney(getDisplayPrice())}</p>
+                        </div>
+                        <AddToCartButton onAdd={addToCart} inCart={isInCart(product._id)} className="ml-auto w-auto flex-1 max-w-[12rem] h-11" />
+                      </div>
+                    </div>
+                  )}
                   {product.estimatedDeliveryTime && (
                     <div className="mt-2 sm:mt-4 text-xs sm:text-sm text-gray-600">
                       <span className="font-medium">Estimated Delivery:</span> {product.estimatedDeliveryTime}
@@ -751,7 +747,7 @@ const ProductDetail = () => {
                   onClick={() => setActiveTab('description')}
                   className={`py-2 px-2 sm:py-3 sm:px-4 text-xs sm:text-sm font-medium whitespace-nowrap
                     ${activeTab === 'description'
-                      ? 'text-primary-600 border-b-2 border-primary-500'
+                      ? 'text-gray-900 border-b-2 border-gray-900'
                       : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'}
                   `}
                 >
@@ -761,7 +757,7 @@ const ProductDetail = () => {
                   onClick={() => setActiveTab('specifications')}
                   className={`py-2 px-2 sm:py-3 sm:px-4 text-xs sm:text-sm font-medium whitespace-nowrap
                     ${activeTab === 'specifications'
-                      ? 'text-primary-600 border-b-2 border-primary-500'
+                      ? 'text-gray-900 border-b-2 border-gray-900'
                       : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'}
                   `}
                 >
@@ -771,7 +767,7 @@ const ProductDetail = () => {
                   onClick={() => setActiveTab('packaging')}
                   className={`py-2 px-2 sm:py-3 sm:px-4 text-xs sm:text-sm font-medium whitespace-nowrap
                     ${activeTab === 'packaging'
-                      ? 'text-primary-600 border-b-2 border-primary-500'
+                      ? 'text-gray-900 border-b-2 border-gray-900'
                       : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'}
                   `}
                 >
@@ -781,7 +777,7 @@ const ProductDetail = () => {
                   onClick={() => setActiveTab('reviews')}
                   className={`py-2 px-2 sm:py-3 sm:px-4 text-xs sm:text-sm font-medium whitespace-nowrap
                     ${activeTab === 'reviews'
-                      ? 'text-primary-600 border-b-2 border-primary-500'
+                      ? 'text-gray-900 border-b-2 border-gray-900'
                       : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'}
                   `}
                 >
@@ -1229,6 +1225,8 @@ const ProductDetail = () => {
           )}
         </div>
       </div>
+      {/* Room for the sticky buy bar on phones */}
+      <div className="h-20 md:hidden" aria-hidden="true" />
     </>
   );
 };
