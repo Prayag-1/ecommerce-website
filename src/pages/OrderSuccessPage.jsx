@@ -32,7 +32,7 @@ const OrderSuccessPage = () => {
     // Only clear the cart if we navigated from checkout and haven't cleared it yet
     if (location.state && location.state.fromCheckout && !hasClearedCart.current) {
       hasClearedCart.current = true;
-      clearCart();
+      clearCart({ silent: true });
     }
     
     // If someone visits this page directly without an order, redirect to home

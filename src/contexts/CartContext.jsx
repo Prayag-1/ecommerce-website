@@ -382,9 +382,10 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-  const clearCart = async () => {
+  // silent: used after an order is placed (the order screen says enough)
+  const clearCart = async ({ silent = false } = {}) => {
     if (!isAuthenticated) {
-      toast.error('Please log in to clear your cart');
+      if (!silent) toast.error('Please log in to clear your cart');
       return false;
     }
 
@@ -392,14 +393,19 @@ export const CartProvider = ({ children }) => {
       await api.delete('/cart');
 
       dispatch({ type: CLEAR_CART });
-      toast.success('Cart cleared');
+      if (!silent) toast.success('Cart cleared');
       return true;
     } catch (error) {
+      // After an order the server has already emptied the cart
+      if (silent) {
+        dispatch({ type: CLEAR_CART });
+        return true;
+      }
       const errorMsg = error.response?.data?.message || 'Failed to clear cart';
       console.error('Error clearing cart:', error);
-      dispatch({ 
-        type: CART_ERROR, 
-        payload: errorMsg 
+      dispatch({
+        type: CART_ERROR,
+        payload: errorMsg
       });
       toast.error(errorMsg);
       return false;

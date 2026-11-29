@@ -52,9 +52,14 @@ const payNow = (config.payments && config.payments.payNow) || {};
 brand.payNow = {
   enabled: payNow.enabled === true,
   referenceLabel: payNow.referenceLabel || 'Transaction ID',
-  // A rejected payment not resubmitted within this many days cancels the order
-  autoCancelAfterDays: Number(payNow.autoCancelAfterDays) > 0 ? Number(payNow.autoCancelAfterDays) : 3
+  // A rejected payment not resubmitted within this many days cancels the
+  // order (default 3; 0 turns this off)
+  autoCancelAfterDays: payNow.autoCancelAfterDays === undefined ? 3 : Math.max(0, Number(payNow.autoCancelAfterDays) || 0)
 };
+
+// Readable name for a stored region value ("bagmati" -> "Bagmati Pradesh")
+const regions = (config.address && config.address.regions) || [];
+brand.regionName = (value) => (regions.find(r => r.value === value) || {}).label || value || '';
 
 // Vendor tax ID (e.g. Nepal VAT number)
 const vendorIdPattern = config.tax && config.tax.vendorIdPattern;

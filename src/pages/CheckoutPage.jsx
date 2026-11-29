@@ -184,7 +184,7 @@ const CheckoutPage = () => {
         if (result && result.success) {
           orderPlacedRef.current = true;
           // Clear the cart after successful order
-          await clearCart();
+          await clearCart({ silent: true });
           
           // Navigate to success page with order data
           navigate('/order-success', { 

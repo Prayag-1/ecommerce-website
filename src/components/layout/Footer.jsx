@@ -4,6 +4,7 @@ import { Mail, Phone, MapPin, Clock } from 'lucide-react';
 import { useContactSettings } from '../../hooks/useContactSettings';
 import { useSocialSettings } from '../../hooks/useSocialSettings';
 import brand from '../../config/brand';
+import { useAuth } from '../../contexts/AuthContext';
 
 const SocialIcon = ({ platform }) => {
   const common = "h-6 w-6";
@@ -58,6 +59,7 @@ const SocialIcon = ({ platform }) => {
 
 const Footer = () => {
   const { contactSettings } = useContactSettings();
+  const { isAuthenticated } = useAuth();
   const { socialSettings } = useSocialSettings();
 
   const socialLinks = [
@@ -150,8 +152,12 @@ const Footer = () => {
           <div>
             <h3 className="text-lg font-bold mb-4 text-primary-400">My Account</h3>
             <ul className="space-y-2">
-              <li><Link to="/login" className="hover:text-primary-400 transition-colors">Login</Link></li>
-              <li><Link to="/signup" className="hover:text-primary-400 transition-colors">Sign Up</Link></li>
+              {!isAuthenticated && (
+                <>
+                  <li><Link to="/login" className="hover:text-primary-400 transition-colors">Login</Link></li>
+                  <li><Link to="/signup" className="hover:text-primary-400 transition-colors">Sign Up</Link></li>
+                </>
+              )}
               <li><Link to="/account" className="hover:text-primary-400 transition-colors">Dashboard</Link></li>
               <li><Link to="/account/orders" className="hover:text-primary-400 transition-colors">My Orders</Link></li>
               <li><Link to="/account/wishlist" className="hover:text-primary-400 transition-colors">My Wishlist</Link></li>

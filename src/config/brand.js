@@ -68,7 +68,9 @@ export const phone = {
 export const address = {
   regionLabel: config.address?.regionLabel || 'Region',
   regions: config.address?.regions || [],
-  cities: config.address?.cities || []
+  cities: config.address?.cities || [],
+  // Readable name for a stored region value ("bagmati" -> "Bagmati Pradesh")
+  regionName: (value) => (config.address?.regions || []).find(r => r.value === value)?.label || value || ''
 };
 
 // Tax identifiers
@@ -87,7 +89,7 @@ export const payNow = {
   qrImage: brandImage(payNowConfig.qrImage),
   referenceLabel: payNowConfig.referenceLabel || 'Transaction ID',
   referenceHint: payNowConfig.referenceHint || '',
-  autoCancelAfterDays: Number(payNowConfig.autoCancelAfterDays) || 0
+  autoCancelAfterDays: payNowConfig.autoCancelAfterDays === undefined ? 3 : Math.max(0, Number(payNowConfig.autoCancelAfterDays) || 0)
 };
 
 export const currencySymbol = config.locale.currencySymbol || config.locale.currency;

@@ -147,7 +147,8 @@ function App() {
                             <Route path="/flash-deals" element={<FlashDealsPage />} />
                             <Route path="/videos" element={<VideosPage />} />
                             <Route path="/search" element={<SearchPage />} />
-                            <Route path="/ui-showcase" element={<RadixUIShowcasePage />} />
+                            {/* Developer component gallery: local development only */}
+                            {import.meta.env.DEV && <Route path="/ui-showcase" element={<RadixUIShowcasePage />} />}
                             
                           {/* Protected Routes */}
                           <Route 

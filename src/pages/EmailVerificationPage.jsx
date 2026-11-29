@@ -22,8 +22,27 @@ const EmailVerificationPage = () => {
     return () => clearInterval(timer);
   }, [countdown]);
 
+  // Pasting (or a phone auto-filling) the whole code fills every box
+  const fillFrom = (index, text) => {
+    const digits = String(text || '').replace(/\D/g, '').slice(0, 6 - index).split('');
+    if (!digits.length) return false;
+    const newOtp = [...otp];
+    digits.forEach((d, i) => { newOtp[index + i] = d; });
+    setOtp(newOtp);
+    document.getElementById(`otp-${Math.min(index + digits.length, 5)}`)?.focus();
+    return true;
+  };
+
+  const handlePaste = (index, e) => {
+    if (fillFrom(index, e.clipboardData?.getData('text'))) e.preventDefault();
+  };
+
   const handleOtpChange = (index, value) => {
-    if (value.length > 1) value = value.slice(-1);
+    value = value.replace(/\D/g, '');
+    if (value.length > 1) {
+      fillFrom(index, value);
+      return;
+    }
     const newOtp = [...otp];
     newOtp[index] = value;
     setOtp(newOtp);
@@ -153,9 +172,13 @@ const EmailVerificationPage = () => {
                   key={index}
                   id={`otp-${index}`}
                   type="text"
-                  maxLength="1"
+                  inputMode="numeric"
+                  autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                  aria-label={`Digit ${index + 1}`}
+                  maxLength={index === 0 ? 6 : 1}
                   value={digit}
                   onChange={(e) => handleOtpChange(index, e.target.value)}
+                  onPaste={(e) => handlePaste(index, e)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
                   className="w-12 h-12 text-center text-xl font-semibold border-2 rounded-lg focus:border-primary-500 focus:ring-primary-500"
                 />

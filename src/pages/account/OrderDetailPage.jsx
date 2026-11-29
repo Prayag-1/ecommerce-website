@@ -11,7 +11,7 @@ import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import ResubmitPaymentProof from "../../components/orders/ResubmitPaymentProof";
 import { toast } from "react-hot-toast";
 import { getImageUrl } from "../../lib/utils";
-import { currencySymbol } from '../../config/brand';
+import { currencySymbol, address } from '../../config/brand';
 
 // Skeleton component for order detail loading
 const OrderDetailSkeleton = () => {
@@ -291,7 +291,7 @@ const OrderDetailContent = () => {
               </p>
               <p className="text-sm mb-1">
                 <span className="font-medium">Province:</span>{" "}
-                {currentOrder.shippingDetails.province}
+                {address.regionName(currentOrder.shippingDetails.province)}
               </p>
               {currentOrder.shippingDetails.clinicName && (
                 <p className="text-sm mb-1">

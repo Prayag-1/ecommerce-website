@@ -7,6 +7,7 @@ import * as ScrollArea from '@radix-ui/react-scroll-area';
 import * as Separator from '@radix-ui/react-separator';
 import { cn } from '../../lib/utils';
 import AccountNavigation from './AccountNavigation';
+import { brand } from '../../config/brand';
 
 const DashboardLayout = () => {
   const { currentUser } = useAuth();
@@ -103,7 +104,7 @@ const DashboardLayout = () => {
             {/* Desktop Footer */}
             <div className="p-4 border-t border-slate-200">
               <div className="text-2xs text-slate-500 text-center">
-                <p>Medical Bazaar Dashboard</p>
+                <p>{brand.name}</p>
               </div>
             </div>
           </div>

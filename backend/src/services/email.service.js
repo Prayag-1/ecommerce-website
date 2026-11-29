@@ -1,6 +1,34 @@
 const brand = require('../config/brand');
 const axios = require('axios');
 
+// Order emails show text typed by customers (name, address, notes) and by
+// vendors (product names). Escape it so nobody can put links or markup into
+// the emails sent to admins, vendors and customers.
+const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeItem = (item) => {
+  if (!item) return item;
+  const plain = typeof item.toObject === 'function' ? item.toObject() : { ...item };
+  if (plain.product && typeof plain.product === 'object') {
+    // keep the vendor reference as is (it is used for the recipient address)
+    plain.product = { ...plain.product, name: escapeHtml(plain.product.name), vendor: item.product.vendor };
+  }
+  if (plain.attributes && typeof plain.attributes === 'object') {
+    const entries = plain.attributes instanceof Map ? [...plain.attributes.entries()] : Object.entries(plain.attributes);
+    plain.attributes = Object.fromEntries(entries.map(([k, v]) => [escapeHtml(k), escapeHtml(v)]));
+  }
+  return plain;
+};
+const safeOrder = (order) => {
+  if (!order) return order;
+  const plain = typeof order.toObject === 'function' ? order.toObject() : { ...order };
+  const sd = { ...(plain.shippingDetails || {}) };
+  for (const k of Object.keys(sd)) if (typeof sd[k] === 'string') sd[k] = escapeHtml(sd[k]);
+  if (sd.province) sd.province = escapeHtml(brand.regionName(plain.shippingDetails.province));
+  plain.shippingDetails = sd;
+  plain.items = (plain.items || []).map((it, i) => safeItem(order.items?.[i] && typeof order.items[i].toObject === 'function' ? order.items[i] : it));
+  return plain;
+};
+
 // Helper function to get the correct client URL
 const getClientUrl = () => {
   // Priority order: Environment variable, dynamic detection based on NODE_ENV
@@ -208,6 +236,7 @@ const sendVendorPasswordResetEmail = async (email, resetToken) => {
 };
 
 const sendOrderNotificationToAdmins = async (order, adminEmails) => {
+  order = safeOrder(order);
   // Format order items for email display
   const formatOrderItems = (items) => {
     return items.map(item => `
@@ -325,6 +354,7 @@ const sendOrderNotificationToAdmins = async (order, adminEmails) => {
 };
 
 const sendOrderConfirmationToCustomer = async (order, userEmail) => {
+  order = safeOrder(order);
   // Helper function to safely get product data
   const getProductData = (item) => {
     if (!item || !item.product) return null;
@@ -796,6 +826,8 @@ const sendOrderConfirmationToCustomer = async (order, userEmail) => {
 
 // Send order notification to vendors
 const sendOrderNotificationToVendors = async (order, vendorProducts) => {
+  order = safeOrder(order);
+  vendorProducts = (vendorProducts || []).map(safeItem);
   // Group products by vendor
   const vendorGroups = {};
   

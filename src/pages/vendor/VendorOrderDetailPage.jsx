@@ -6,6 +6,7 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Badge from '../../components/ui/Badge';
 import ErrorDisplay from '../../components/error/ErrorDisplay';
 import { toast } from 'react-hot-toast';
+import { address } from '../../config/brand';
 
 const VendorOrderDetailPage = () => {
   const { id } = useParams();
@@ -214,7 +215,7 @@ const VendorOrderDetailPage = () => {
               </div>
               <div>
                 <p className="text-sm mb-1">
-                  <span className="font-medium">Province:</span> {currentOrder.shippingDetails.province}
+                  <span className="font-medium">Province:</span> {address.regionName(currentOrder.shippingDetails.province)}
                 </p>
                 <p className="text-sm mb-1">
                   <span className="font-medium">Notes:</span> {currentOrder.shippingDetails.orderNote || 'N/A'}

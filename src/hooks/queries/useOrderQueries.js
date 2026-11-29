@@ -91,14 +91,17 @@ export const useOrderDetail = (orderId, options = {}) => {
       if (!orderId) throw new Error('Order ID is required');
       const response = await getOrderById(orderId);
       if (!response.success) {
-        throw new Error(response.message || 'Failed to fetch order details');
+        const err = new Error(response.message || 'Failed to fetch order details');
+        err.status = response.status;
+        throw err;
       }
       return response.data.order;
     },
     enabled: !!orderId,
     staleTime: 2 * 60 * 1000, // 2 minutes
     cacheTime: 5 * 60 * 1000, // 5 minutes
-    retry: 2,
+    // "Not yours" / "not found" won't change on a retry
+    retry: (count, err) => !(err?.status >= 400 && err?.status < 500) && count < 2,
     suspense: true, // Enable Suspense mode
     ...options
   });

@@ -52,8 +52,14 @@ const VendorProductsPage = () => {
     setCurrentPage(1);
   };
 
-  const getStatusBadge = (status) => {
+  // New and edited vendor products wait for admin approval before they show
+  // in the shop, whatever their own status says
+  const getStatusBadge = (status, approvalStatus) => {
+    if (approvalStatus === 'pending') status = 'awaiting';
+    if (approvalStatus === 'rejected') status = 'rejected';
     const statusConfig = {
+      awaiting: { color: 'bg-blue-100 text-blue-800', label: 'Awaiting approval' },
+      rejected: { color: 'bg-red-100 text-red-800', label: 'Not approved' },
       active: { color: 'bg-green-100 text-green-800', label: 'Active' },
       inactive: { color: 'bg-red-100 text-red-800', label: 'Inactive' },
       draft: { color: 'bg-yellow-100 text-yellow-800', label: 'Draft' },
@@ -132,7 +138,7 @@ const VendorProductsPage = () => {
             <div className="ml-3">
               <p className="text-sm font-medium text-gray-500">Active</p>
               <p className="text-lg font-semibold text-gray-900">
-                {products.filter(p => p.status === 'active').length}
+                {products.filter(p => p.status === 'active' && !['pending', 'rejected'].includes(p.approvalStatus)).length}
               </p>
             </div>
           </div>
@@ -265,7 +271,7 @@ const VendorProductsPage = () => {
                     {product.stock || 0}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    {getStatusBadge(product.status)}
+                    {getStatusBadge(product.status, product.approvalStatus)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {new Date(product.createdAt).toLocaleDateString()}

@@ -42,7 +42,7 @@ const ForgotPasswordPage = () => {
               </div>
               <h2 className="text-lg font-medium text-gray-900 mb-4">Reset Email Sent</h2>
               <p className="text-sm text-gray-600 mb-6">
-                We've sent password reset instructions to {email}. Please check your email and follow the link to reset your password.
+                If there is an account for {email}, we have sent it a link to reset your password. Please check your email and follow the link.
                 The link will expire in 10 minutes.
               </p>
               <div className="space-y-4">

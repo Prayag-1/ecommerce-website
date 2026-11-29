@@ -530,11 +530,19 @@ exports.getCategoriesAdmin = async (req, res, next) => {
     // Get all categories first
     const categories = await Category.find(query)
       .sort({ 'name': 1 });
-    
+
+    // Number of products directly in each category (shown in the admin list)
+    const counts = await Product.aggregate([
+      { $unwind: '$categories' },
+      { $group: { _id: '$categories', n: { $sum: 1 } } }
+    ]);
+    const countOf = new Map(counts.map(c => [String(c._id), c.n]));
+    const withCount = (cat) => ({ ...cat.toObject(), productsCount: countOf.get(String(cat._id)) || 0 });
+
     if (format === 'flat') {
       // Return flat array for components that build their own tree
       res.status(200).json(
-        new ApiResponse(200, categories, 'Categories retrieved successfully')
+        new ApiResponse(200, categories.map(withCount), 'Categories retrieved successfully')
       );
     } else {
       // Return hierarchical tree structure (default behavior)
@@ -545,7 +553,7 @@ exports.getCategoriesAdmin = async (req, res, next) => {
             return cat.parentId && cat.parentId.toString() === parent._id.toString();
           })
           .map(cat => {
-            const node = cat.toObject();
+            const node = withCount(cat);
             const children = buildTree(categories, cat);
             if (children.length > 0) {
               node.children = children;

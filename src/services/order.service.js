@@ -98,6 +98,7 @@ export const getOrderById = async (orderId) => {
   } catch (error) {
     return {
       success: false,
+      status: error.response?.status,
       message: error.response?.data?.message || 'Failed to fetch order details'
     };
   }

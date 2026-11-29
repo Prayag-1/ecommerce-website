@@ -54,8 +54,11 @@ const HomepageSettingsPage = () => {
       try {
         const response = await api.get('/admin/settings/homepage');
         if (response.data) {
-          setSettings(response.data.settings);
-          setHeroSlides(response.data.heroSlides);
+          // Keep defaults for anything not saved yet (and keep inputs controlled)
+          setSettings(prev => ({ ...prev, ...(response.data.settings || {}) }));
+          if (Array.isArray(response.data.heroSlides) && response.data.heroSlides.length) {
+            setHeroSlides(response.data.heroSlides.map((slide, i) => ({ order: i, ...slide, image: slide.image || '', link: slide.link || '' })));
+          }
           
           // If there are selected product IDs in the response
           if (response.data.selectedProducts) {

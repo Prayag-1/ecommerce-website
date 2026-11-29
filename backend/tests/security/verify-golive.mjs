@@ -35,6 +35,17 @@ const rKnown = await rq('POST', '/api/auth/resend-verification', null, { email: 
 const rUnknown = await rq('POST', '/api/auth/resend-verification', null, { email: 'nobody-here@example.com' });
 check('resend code: same answer for verified, unknown email', rKnown.s === 200 && rUnknown.s === 200 && rKnown.j.message === rUnknown.j.message, `${rKnown.s}/${rUnknown.s}`);
 
+// Sign-up still works when the code email can't be sent (email is blocked in
+// tests), and an unverified account can sign up again for a new code
+const signup = { name: 'New Person', email: `new-${Date.now()}@example.com`, phone: '9811111111', password: 'abcdefgh1' };
+let s1 = await rq('POST', '/api/auth/register', null, signup);
+check('sign-up succeeds even if the code email fails', s1.s === 201 && s1.j.emailSent === false, `status ${s1.s} ${s1.j.error || ''}`);
+check('sign-up error never shows internal details', !JSON.stringify(s1.j).includes('ECONNREFUSED'));
+s1 = await rq('POST', '/api/auth/register', null, { ...signup, name: 'New Person Again' });
+check('unverified account can sign up again', s1.s === 201, `status ${s1.s} ${s1.j.error || ''}`);
+s1 = await rq('POST', '/api/auth/register', null, { ...signup, email: 'a@example.com' });
+check('verified email cannot be registered again', s1.s === 400, `status ${s1.s}`);
+
 // 2. Resending payment proof after a rejection
 const login = async (e) => (await rq('POST', '/api/auth/login', null, { email: e, password: PW })).j.token;
 const adm = await login('admin@example.com');
@@ -131,6 +142,16 @@ check('payment waiting to be checked never auto-cancelled', waitingNow?.orderSta
 r = await rq('POST', `/api/orders/${stale.j.data._id}/payment-proof`, A, proofForm(await image('#aaccee'), `GL-${stamp}-LATE`));
 check('cannot resend proof for a cancelled order', r.s === 400, `status ${r.s}`);
 
+// Profile: address fields can be cleared, the name can't be blanked
+await rq('PUT', '/api/auth/profile', A, { address: 'Somewhere 1', city: 'Pokhara' });
+r = await rq('PUT', '/api/auth/profile', A, { name: '', address: '', city: 'Pokhara' });
+check('profile address can be cleared; empty name ignored', r.s === 200 && r.j.data?.address === '' && r.j.data?.city === 'Pokhara' && !!r.j.data?.name, JSON.stringify({ a: r.j.data?.address, n: r.j.data?.name }));
+
+// Admin category list shows how many products each category has
+const cats = (await rq('GET', '/api/categories/admin/list?format=flat', adm)).j.data || [];
+const seeded = cats.find(c => c._id === ids.cat);
+check('admin category list includes product counts', seeded && seeded.productsCount >= 2, `count ${seeded?.productsCount}`);
+
 // 4. Payment emails (built in-process with email sending stubbed)
 const emailService = require(backendDir + '/src/services/email.service.js');
 const sent = [];
@@ -146,6 +167,30 @@ check('confirmed, rejected, cancelled and admin emails sent; none for "processin
 check('emails go to the customer', sent.slice(0, 3).every(m => m.to === 'cust@example.com') && sent[3].to === 'boss@example.com');
 check('rejection email includes the reason, escaped', sent[1]?.html.includes('wrong amount') && !sent[1].html.includes('<script>'));
 check('rejection email links to the order', sent[1]?.html.includes('/account/orders/64b000000000000000000001'));
+
+// 5. Order emails escape text typed by customers and show the province name
+// (the email service makes its own Brevo client when loaded, so load a fresh
+// copy with that client stubbed)
+const axios = require('axios');
+const posted = [];
+const realCreate = axios.create;
+axios.create = () => ({ post: async (url, data) => { posted.push(data); return { data: {} }; } });
+const emailPath = require.resolve(backendDir + '/src/services/email.service.js');
+delete require.cache[emailPath];
+const orderEmails = require(emailPath);
+axios.create = realCreate;
+const evil = {
+  _id: '64b000000000000000000002', orderNumber: 'MB-TEST-2', subtotal: 500, shipping: 100, total: 600, paymentMethod: 'pay-later', createdAt: new Date(),
+  shippingDetails: { fullName: '<a href="https://evil.example">Click</a>', email: 'c@example.com', phone: '9800000000', address: '<img src=x onerror=alert(1)>', city: 'K', province: 'bagmati', orderNote: '<b>note</b>' },
+  items: [{ product: { name: '<i>Gauze</i>', images: [], vendor: { _id: 'v1', email: 'v@example.com', name: 'V' } }, price: 500, quantity: 1, attributes: { '<k>': '<v>' } }]
+};
+await orderEmails.sendOrderNotificationToAdmins(evil, ['boss@example.com']);
+await orderEmails.sendOrderConfirmationToCustomer(evil, 'c@example.com');
+await orderEmails.sendOrderNotificationToVendors(evil, evil.items);
+const htmls = posted.map(p => p.htmlContent || '');
+check('three order emails built', htmls.length === 3, `${htmls.length}`);
+check('customer text escaped in order emails', htmls.every(h => !h.includes('<a href="https://evil') && !h.includes('<img src=x') && !h.includes('<b>note</b>') && !h.includes('<i>Gauze</i>')));
+check('order emails show the province name', htmls.every(h => h.includes('Bagmati Pradesh')));
 
 await mongoose.disconnect();
 console.log(`\n${pass} passed, ${fail} failed`);

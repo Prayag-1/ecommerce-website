@@ -176,8 +176,8 @@ const WishlistPage = () => {
     setCartLoading(prev => ({ ...prev, [itemId]: true }));
     
     try {
+      // The cart shows its own success or error message
       await addToCart(itemId, 1);
-      toast.success('Item added to cart');
     } catch (error) {
       console.error('Error adding to cart:', error);
       toast.error('Failed to add item to cart');

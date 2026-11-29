@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from '../services/api';
+import { toast } from 'react-hot-toast';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -66,6 +67,9 @@ const SignupPage = () => {
       if (response.data.success) {
         // Store email for verification
         localStorage.setItem('pendingVerificationEmail', formData.email);
+        if (response.data.emailSent === false) {
+          toast.error(response.data.message, { duration: 8000 });
+        }
         // Navigate to verification page
         navigate('/verify-email');
       }

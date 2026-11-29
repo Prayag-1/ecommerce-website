@@ -2,6 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The shop is designed for a light background. Set it explicitly so pages
+   without their own background don't turn black in browsers that default to
+   a dark page colour. (The admin's dark theme adds the "dark" class.) */
+@layer base {
+  html:not(.dark) {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-white text-gray-900;
+  }
+  html.dark body {
+    @apply bg-admin-slate-900 text-admin-slate-100;
+  }
+}
+
 .embla {
   overflow: hidden;
 }

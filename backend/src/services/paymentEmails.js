@@ -37,7 +37,7 @@ const sendPaymentStatusEmail = async (order, status, note) => {
     subject = `We could not confirm your payment for order ${order.orderNumber}`;
     body = `<p>We could not confirm your payment of <strong>${money(order.total)}</strong> for order <strong>${number}</strong>.</p>
       ${note ? `<p><strong>Reason:</strong> ${esc(note)}</p>` : ''}
-      <p>If you have paid, please open your order and upload a clear screenshot with the correct transaction ID. If we do not receive it within ${brand.payNow.autoCancelAfterDays} days, the order will be cancelled.</p>`;
+      <p>If you have paid, please open your order and upload a clear screenshot with the correct ${esc(brand.payNow.referenceLabel.toLowerCase())}.${brand.payNow.autoCancelAfterDays ? ` If we do not receive it within ${brand.payNow.autoCancelAfterDays} days, the order will be cancelled.` : ''}</p>`;
   } else if (status === 'refunded') {
     subject = `Refund for order ${order.orderNumber}`;
     body = `<p>Your payment for order <strong>${number}</strong> has been refunded.</p>${note ? `<p>${esc(note)}</p>` : ''}`;

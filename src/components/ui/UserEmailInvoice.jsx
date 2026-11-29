@@ -1,5 +1,5 @@
 import React from 'react';
-import brand, { currencySymbol } from '../../config/brand';
+import brand, { currencySymbol, address } from '../../config/brand';
 
 const UserEmailInvoice = ({ order }) => {
   if (!order) return null;
@@ -331,7 +331,7 @@ const UserEmailInvoice = ({ order }) => {
               </div>
               <div className="email-info-row">
                 <span className="email-info-label">Province:</span>
-                <span className="email-info-value">{order.shippingDetails?.province || 'N/A'}</span>
+                <span className="email-info-value">{address.regionName(order.shippingDetails?.province) || 'N/A'}</span>
               </div>
             </div>
           </div>

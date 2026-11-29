@@ -24,39 +24,64 @@ const sendTokenResponse = (user, statusCode, res) => {
 const register = async (req, res) => {
   try {
     const { name, email, password, phone } = req.body;
+    if (typeof email !== 'string' || !email.trim()) {
+      return res.status(400).json({ success: false, error: 'Please enter your email address' });
+    }
 
     // Check if user exists
-    let user = await User.findOne({ email });
-    if (user) {
+    let user = await User.findOne({ email: email.toLowerCase().trim() });
+    if (user && user.isEmailVerified) {
       return res.status(400).json({
         success: false,
         error: 'Email already registered'
       });
     }
 
-    // Create user
-    user = await User.create({
-      name,
-      email,
-      password,
-      phone
-    });
+    if (user) {
+      // Signed up before but never verified (e.g. the code email didn't
+      // arrive): update the details and send a new code instead of locking
+      // them out
+      user.name = name;
+      user.password = password;
+      user.phone = phone;
+    } else {
+      user = new User({ name, email, password, phone });
+    }
 
     // Generate OTP
     const verificationOTP = user.generateEmailVerificationOTP();
     await user.save();
 
-    // Send OTP email
-    await sendVerificationOTP(user.email, verificationOTP);
+    // Send OTP email. The account exists either way; if sending fails the
+    // customer can ask for a new code on the next page.
+    let emailSent = true;
+    try {
+      await sendVerificationOTP(user.email, verificationOTP);
+    } catch (sendError) {
+      emailSent = false;
+      console.error('Verification email could not be sent:', sendError.message);
+    }
 
     res.status(201).json({
       success: true,
-      message: 'OTP sent to your email'
+      emailSent,
+      message: emailSent
+        ? 'OTP sent to your email'
+        : 'Your account was created, but we could not send the verification code. Please press "Resend OTP" on the next page.'
     });
   } catch (error) {
-    res.status(400).json({
+    // Validation problems (missing name, bad phone, short password) are safe
+    // to show; anything else gets a general message
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        error: Object.values(error.errors).map(e => e.message).join('. ')
+      });
+    }
+    console.error('Registration error:', error.message);
+    res.status(500).json({
       success: false,
-      error: error.message
+      error: 'Something went wrong. Please try again.'
     });
   }
 };
@@ -328,18 +353,20 @@ const getMe = async (req, res) => {
 // @route   PUT /api/auth/profile
 const updateProfile = async (req, res) => {
   try {
-    const { name, phone, address, city, state, zipCode } = req.body;
-    
+    const { name, phone } = req.body;
+    // Address fields may be cleared (sent as ""); name and phone may not
+    const optional = {};
+    for (const key of ['address', 'city', 'state', 'zipCode']) {
+      if (typeof req.body[key] === 'string') optional[key] = req.body[key].trim();
+    }
+
     // Find user and update allowed fields only
     const user = await User.findByIdAndUpdate(
       req.user.id,
       {
-        ...(name && { name }),
-        ...(phone && { phone }),
-        ...(address && { address }),
-        ...(city && { city }),
-        ...(state && { state }),
-        ...(zipCode && { zipCode })
+        ...(typeof name === 'string' && name.trim() && { name: name.trim() }),
+        ...(typeof phone === 'string' && phone.trim() && { phone: phone.trim() }),
+        ...optional
       },
       { 
         new: true, 

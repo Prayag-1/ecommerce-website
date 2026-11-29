@@ -1,6 +1,6 @@
 import React from 'react';
 import { getImageUrl } from '../../lib/utils';
-import brand, { currencySymbol } from '../../config/brand';
+import brand, { currencySymbol, address } from '../../config/brand';
 
 const InvoicePrintPage = ({ order }) => {
   if (!order) return null;
@@ -43,7 +43,7 @@ const InvoicePrintPage = ({ order }) => {
 
   return (
     <div className="invoice-print-page">
-      <style jsx>{`
+      <style>{`
         .invoice-print-page {
           font-family: 'Arial', sans-serif;
           max-width: 800px;
@@ -301,7 +301,7 @@ const InvoicePrintPage = ({ order }) => {
               </div>
               <div className="invoice-info-row">
                 <span className="invoice-info-label">Province:</span>
-                <span className="invoice-info-value">{order.shippingDetails.province}</span>
+                <span className="invoice-info-value">{address.regionName(order.shippingDetails.province)}</span>
               </div>
             </div>
           </div>

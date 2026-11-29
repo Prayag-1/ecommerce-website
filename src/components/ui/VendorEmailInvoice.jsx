@@ -1,6 +1,6 @@
 import React from 'react';
 import { getImageUrl } from '../../lib/utils';
-import brand from '../../config/brand';
+import brand, { address } from '../../config/brand';
 
 const VendorEmailInvoice = ({ order, vendorId, vendorInfo }) => {
   if (!order) return null;
@@ -302,7 +302,7 @@ const VendorEmailInvoice = ({ order, vendorId, vendorInfo }) => {
             </div>
             <div className="vendor-email-info-row">
               <span className="vendor-email-info-label">Province:</span>
-              <span className="vendor-email-info-value">{order.shippingDetails?.province || 'N/A'}</span>
+              <span className="vendor-email-info-value">{address.regionName(order.shippingDetails?.province) || 'N/A'}</span>
             </div>
             <div className="vendor-email-info-row">
               <span className="vendor-email-info-label">Phone:</span>

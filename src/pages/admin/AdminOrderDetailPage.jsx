@@ -5,7 +5,7 @@ import { useOrder } from '../../hooks/useOrder';
 import AdminErrorDisplay from '../../components/error/AdminErrorDisplay';
 import { toast } from 'react-hot-toast';
 import { getImageUrl } from '../../lib/utils';
-import { currencySymbol, payNow } from '../../config/brand';
+import { currencySymbol, payNow, address } from '../../config/brand';
 
 // Skeleton loader component for order detail page
 const OrderDetailSkeleton = () => {
@@ -586,7 +586,7 @@ const AdminOrderDetailPage = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-admin-slate-600 dark:text-admin-slate-400">Province:</span>
-                  <span className="text-sm font-medium text-admin-slate-900 dark:text-admin-slate-200">{currentOrder.shippingDetails.province}</span>
+                  <span className="text-sm font-medium text-admin-slate-900 dark:text-admin-slate-200">{address.regionName(currentOrder.shippingDetails.province)}</span>
                 </div>
               </div>
             </div>

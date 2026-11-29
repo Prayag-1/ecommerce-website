@@ -377,8 +377,8 @@ const AdminLayout = () => {
                   </svg>
                 </button>
                 <div className="ml-4 lg:ml-0">
-                  <h2 className="text-lg font-medium text-admin-slate-900 dark:text-admin-slate-100 hidden md:block">
-                    Welcome, Admin {brand.shortName}
+                  <h2 className="text-lg font-medium text-admin-slate-900 dark:text-admin-slate-100 hidden md:block truncate">
+                    Welcome, {currentUser?.name?.split(" ")[0] || "Admin"}
                   </h2>
                 </div>
               </div>

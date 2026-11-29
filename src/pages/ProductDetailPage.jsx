@@ -211,8 +211,8 @@ const ProductDetail = () => {
     try {
       setCartLoading(true);
       // Pass the product ID, quantity, and selectedAttributes to the addToCart function
+      // The cart shows its own success or error message
       await addProductToCart(product._id, quantity, selectedAttributes);
-      toast.success('Product added to cart!');
     } catch (error) {
       console.error('Error adding to cart:', error);
       toast.error('Failed to add product to cart. Please try again.');
