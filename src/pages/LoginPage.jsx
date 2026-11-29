@@ -3,7 +3,6 @@ import { useAuth } from '../contexts/AuthContext';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import brand from '../config/brand';
 import { API_BASE_URL } from '../config/api';
-import api from '../services/api';
 
 const LoginPage = () => {
   // Scroll to top when component mounts
@@ -17,11 +16,6 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [needsVerification, setNeedsVerification] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  // New store with no admin yet: point the owner to /setup
-  const [needsSetup, setNeedsSetup] = useState(false);
-  useEffect(() => {
-    api.get('/setup/status').then(res => setNeedsSetup(!!res.data?.needsSetup)).catch(() => {});
-  }, []);
   
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -116,11 +110,6 @@ const LoginPage = () => {
         <div className="text-center mb-8">
           <h1 className="text-mobile-h1 md:text-3xl lg:text-4xl font-bold font-heading text-gray-900">Sign in</h1>
           <p className="mt-3 text-gray-600 text-sm md:text-base">Welcome to {brand.name}. Sign in to see your orders and check out.</p>
-          {needsSetup && (
-            <p className="mt-3 text-sm rounded-md bg-yellow-50 border border-yellow-200 text-yellow-900 px-3 py-2">
-              This store has no administrator yet. <Link to="/setup" className="font-medium underline">Set it up</Link>.
-            </p>
-          )}
         </div>
         
         <div className="bg-white py-8 px-4 shadow-mobile rounded-lg sm:px-10">
