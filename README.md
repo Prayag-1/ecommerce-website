@@ -19,6 +19,10 @@ npm install
 npm run dev                 # http://localhost:5173, proxies /api to port 5000
 ```
 
+Or start both at once from the project root with `npm run dev:all` (Ctrl+C stops both). On your own machine `backend/.env` is optional: without it the API uses MongoDB at `mongodb://127.0.0.1:27017/nooko` and a development-only login secret, and says so when it starts. In production (`NODE_ENV=production`) it refuses to start until `MONGODB_URI` and `JWT_SECRET` are set.
+
+If MongoDB isn't reachable, the API keeps running, answers `503 The store is temporarily unavailable`, and reconnects by itself; `GET /api/health` shows whether the database is connected. If the API itself isn't running, the Vite dev server prints one line saying so instead of a stack trace per request.
+
 On a new store, open `/setup` in the browser to create the first admin. It asks for the setup code that the backend prints in its log when it starts, or the `SETUP_TOKEN` value in `backend/.env`. The page closes once an admin exists. `node backend/scripts/createAdmin.js` still works from the command line.
 
 ## Rebranding

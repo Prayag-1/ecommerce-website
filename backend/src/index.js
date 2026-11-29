@@ -1,5 +1,12 @@
-// Load env vars before anything reads them
+// Load env vars before anything reads them, then check them
 require('dotenv').config();
+require('./config/env');
+
+// A forgotten .catch() somewhere (an email that failed to send, say) must not
+// take the whole API down: log it and keep serving
+process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled promise rejection:', reason instanceof Error ? reason.stack : reason);
+});
 
 const connectDB = require('./config/db');
 const app = require('./app');
