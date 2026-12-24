@@ -1,4 +1,4 @@
-// Main JavaScript for SM Nepal API Documentation
+// Main JavaScript for Nooko Store API Documentation
 
 document.addEventListener('DOMContentLoaded', function() {
     // Mobile menu toggle
@@ -306,7 +306,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Utility functions
-window.MBNepalAPI = {
+window.NookoAPI = {
     // Format API endpoint for display
     formatEndpoint: function(method, path) {
         return `<span class="method ${method.toLowerCase()}">${method}</span><code>${path}</code>`;

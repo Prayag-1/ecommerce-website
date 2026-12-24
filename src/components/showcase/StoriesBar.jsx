@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useShowcase } from '../../hooks/useShowcase';
 import { getImageUrl } from '../../lib/utils';
+import ExternalEmbed from './ExternalEmbed';
 
 const IMAGE_SECONDS = 5;
 
@@ -29,7 +30,11 @@ const StoriesBar = () => {
     <section className="bg-white border-b border-gray-100" aria-label="Stories">
       <div className="md:page-wrap py-4 flex gap-4 overflow-x-auto scrollbar-hide">
         {stories.map((story, index) => {
-          const cover = getImageUrl(story.thumbnailUrl || (story.mediaType === 'image' ? story.mediaUrl : ''));
+          const cover = getImageUrl(
+            story.thumbnailUrl
+            || (story.source === 'external' ? story.posterUrl : '')
+            || (story.mediaType === 'image' ? story.mediaUrl : '')
+          );
           const isSeen = seen.includes(story._id);
           return (
             <button
@@ -44,7 +49,9 @@ const StoriesBar = () => {
                   {cover ? (
                     <img src={cover} alt="" className="w-full h-full object-cover" loading="lazy" />
                   ) : (
-                    <video src={getImageUrl(story.mediaUrl)} className="w-full h-full object-cover" muted playsInline preload="metadata" />
+                    story.source === 'external'
+                      ? <span className="block w-full h-full bg-gradient-to-br from-primary-700 to-primary-500" />
+                      : <video src={getImageUrl(story.mediaUrl)} className="w-full h-full object-cover" muted playsInline preload="metadata" />
                   )}
                 </span>
               </span>
@@ -84,6 +91,9 @@ const StoryViewer = ({ stories, startIndex, onSeen, onClose }) => {
 
   // Images advance on a timer; videos report their own progress
   useEffect(() => {
+    // External stories never auto-advance: the provider's iframe reports no
+    // progress, so a timer would cut the video off mid-play.
+    if (story.source === 'external') return undefined;
     if (story.mediaType !== 'image' || paused) return undefined;
     const started = Date.now() - progress * IMAGE_SECONDS * 1000;
     const timer = setInterval(() => {
@@ -92,7 +102,7 @@ const StoryViewer = ({ stories, startIndex, onSeen, onClose }) => {
     }, 50);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- restart only when the story or pause state changes
-  }, [index, paused, story.mediaType, next]);
+  }, [index, paused, story.mediaType, story.source, next]);
 
   useEffect(() => {
     const v = videoRef.current;
@@ -128,7 +138,11 @@ const StoryViewer = ({ stories, startIndex, onSeen, onClose }) => {
           <button type="button" onClick={onClose} className="p-2 text-2xl leading-none" aria-label="Close stories">×</button>
         </div>
 
-        {story.mediaType === 'video' ? (
+        {story.source === 'external' ? (
+          <div className="w-full h-full flex items-center justify-center">
+            <ExternalEmbed key={story._id} item={story} rounded={false} autoFrame />
+          </div>
+        ) : story.mediaType === 'video' ? (
           <video
             key={story._id}
             ref={videoRef}

@@ -6,27 +6,23 @@ This document outlines the design language and theme for the Nooko Store medical
 **Mobile-First Approach**: Always design for mobile screens first, then scale up to larger screens. Mobile experience should feel like a native app rather than a responsive website.
 
 ## Color Palette
-The color scheme is defined in `tailwind.config.js` and consists of the following primary colors:
 
-### Primary Colors (Orange theme)
-- Primary-500: #f97316 (Main orange)
-- Use for primary buttons, links, and highlighted elements
-- Gradient variations: from-primary-700 to-primary-500 for hero sections and prominent areas
+**Colours are not defined in this file.** They live in `store.config.json`
+(`colors.primary`, `colors.secondary`, `colors.accent`) and `tailwind.config.js`
+generates the Tailwind palette from them at build time.
 
-### Secondary Colors (Red theme)
-- Secondary-500: #ef4444 (Main red)
-- Use for secondary CTAs, sale badges, urgency indicators, and flash deals
-- Often paired with Secondary-100 (#fee2e2) for backgrounds
+Always use the semantic classes, never a literal hex or a stock Tailwind colour:
 
-### Accent Colors (Yellow theme)
-- Accent-500: #eab308 (Main yellow)
-- Use for testimonial stars, special callouts, and featured elements
-- Accent-100 (#fef9c3) for subtle backgrounds
+- `primary-50` ... `primary-950` — main actions, links, active states
+- `secondary-50` ... `secondary-950` — secondary CTAs, sale badges, urgency
+- `accent-50` ... `accent-950` — stars, featured callouts
+- `neutral-*` / `gray-*` / `slate-*` — all map to one warm neutral ramp
 
-### Neutral Colors
-- White (#ffffff) for card backgrounds, clean spaces
-- Gray-50 (#f9fafb) for section backgrounds
-- Gray-100 to Gray-900 for text with varying emphasis
+To rebrand a deployment, edit `store.config.json` and rebuild. Do not edit this
+file and do not hardcode colour values in components.
+
+Earlier versions of this guide listed an orange/red/yellow palette. That was the
+pre-rebrand Nooko Store scheme and no longer matches the store.
 
 ## Typography
 

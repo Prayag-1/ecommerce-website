@@ -866,7 +866,7 @@ DELETE /test/cleanup
 ```env
 NODE_ENV=development
 PORT=5000
-MONGODB_URI=mongodb://localhost:27017/mbnepal
+MONGODB_URI=mongodb://localhost:27017/nooko-store
 JWT_SECRET=your_jwt_secret
 EMAIL_SERVICE=brevo
 BREVO_API_KEY=your_brevo_key

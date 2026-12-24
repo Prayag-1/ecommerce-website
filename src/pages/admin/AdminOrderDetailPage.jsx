@@ -1,4 +1,3 @@
-// filepath: /home/maaz/Web Work/mbnepal/src/pages/admin/AdminOrderDetailPage.jsx
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useOrder } from '../../hooks/useOrder';

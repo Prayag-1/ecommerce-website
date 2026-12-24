@@ -4,6 +4,7 @@ const Showcase = require('../models/showcase.model');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
 const catchAsync = require('../utils/catchAsync');
+const { parseExternalVideo } = require('../utils/externalVideo');
 
 const KINDS = ['story', 'video'];
 const PRODUCT_FIELDS = 'name slug images regularPrice specialOfferPrice status approvalStatus';
@@ -20,8 +21,13 @@ const isAllowedMediaUrl = (url) => {
 // Fields an admin may set
 const pickFields = (body) => {
   const out = {};
-  for (const key of ['kind', 'title', 'caption', 'mediaType', 'mediaUrl', 'thumbnailUrl', 'isActive', 'order', 'expiresAt']) {
+  for (const key of ['kind', 'title', 'caption', 'mediaType', 'mediaUrl', 'thumbnailUrl', 'isActive', 'order', 'expiresAt', 'source', 'externalUrl']) {
     if (body[key] !== undefined) out[key] = body[key];
+  }
+  // provider, externalId, embedUrl, posterUrl and orientation are derived from
+  // externalUrl on save and are never accepted from the client.
+  for (const derived of ['provider', 'externalId', 'embedUrl', 'posterUrl', 'orientation']) {
+    delete out[derived];
   }
   if (body.product !== undefined) {
     out.product = body.product && mongoose.Types.ObjectId.isValid(body.product) ? body.product : null;
@@ -29,6 +35,37 @@ const pickFields = (body) => {
   if (out.expiresAt === '') out.expiresAt = null;
   if (out.order !== undefined) out.order = Number(out.order) || 0;
   return out;
+};
+
+// For source:'external', parse the pasted link and fill the derived fields.
+// Throws ApiError(400) with the parser's own admin-facing message.
+const applyExternal = (data, existing = {}) => {
+  const url = data.externalUrl ?? existing.externalUrl;
+  try {
+    const v = parseExternalVideo(url);
+    data.provider = v.provider;
+    data.externalId = v.externalId;
+    data.embedUrl = v.embedUrl;
+    data.orientation = v.orientation;
+    data.externalUrl = v.watchUrl;
+    // Keep an admin-supplied thumbnail; otherwise use the provider's poster.
+    data.posterUrl = v.posterUrl;
+    // An external item has no uploaded file.
+    data.mediaUrl = '';
+    data.mediaType = undefined;
+  } catch (err) {
+    throw new ApiError(400, err.message);
+  }
+  const thumbnailUrl = data.thumbnailUrl ?? existing.thumbnailUrl;
+  if (thumbnailUrl && !isAllowedMediaUrl(thumbnailUrl)) {
+    throw new ApiError(400, 'Choose a cover image from the media library (or an https link)');
+  }
+  // Providers other than YouTube give us no poster, so without a cover image
+  // the card would be a blank box. Say so rather than shipping an empty tile.
+  if (!thumbnailUrl && !data.posterUrl) {
+    throw new ApiError(400, `${data.provider} does not provide a thumbnail. Add a cover image for this video.`);
+  }
+  return data;
 };
 
 const validateMedia = (data, existing = {}) => {
@@ -97,7 +134,8 @@ exports.getAdminShowcase = catchAsync(async (req, res) => {
 // @access  Private/Admin
 exports.createShowcase = catchAsync(async (req, res) => {
   const data = pickFields(req.body || {});
-  validateMedia(data);
+  if (data.source === 'external') applyExternal(data);
+  else validateMedia(data);
   const item = await Showcase.create({ ...data, createdBy: req.user._id });
   res.status(201).json(new ApiResponse(201, item, 'Saved'));
 });
@@ -109,7 +147,19 @@ exports.updateShowcase = catchAsync(async (req, res) => {
   const item = await Showcase.findById(req.params.id);
   if (!item) throw new ApiError(404, 'Not found');
   const data = pickFields(req.body || {});
-  validateMedia(data, item);
+  // The source may be switched on an existing item, so decide from the
+  // incoming value when given, otherwise from what is stored.
+  const source = data.source ?? item.source;
+  if (source === 'external') {
+    data.source = 'external';
+    applyExternal(data, item);
+  } else {
+    data.source = 'upload';
+    validateMedia(data, item);
+    // Leaving stale external fields behind would make the storefront try to
+    // embed a video this item no longer points at.
+    Object.assign(data, { provider: null, externalUrl: '', externalId: '', embedUrl: '', posterUrl: '' });
+  }
   Object.assign(item, data);
   await item.save();
   res.status(200).json(new ApiResponse(200, item, 'Saved'));

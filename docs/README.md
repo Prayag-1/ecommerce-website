@@ -1,6 +1,6 @@
 # Nooko Store API v2 Documentation Website
 
-A modern, responsive documentation website for the SM Nepal API v2, built with HTML, CSS, and JavaScript.
+A modern, responsive documentation website for the Nooko Store API v2, built with HTML, CSS, and JavaScript.
 
 ## 🚀 Features
 
@@ -67,7 +67,7 @@ Example page structure:
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page Title - SM Nepal API v2</title>
+    <title>Page Title - Nooko Store API v2</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/prism.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -155,13 +155,13 @@ Use the endpoint card structure:
 ### Utility Functions
 ```javascript
 // Format API endpoint
-MBNepalAPI.formatEndpoint('GET', '/api/products');
+NookoAPI.formatEndpoint('GET', '/api/products');
 
 // Generate sample data
-MBNepalAPI.generateSampleData('product');
+NookoAPI.generateSampleData('product');
 
 // Validate API response
-MBNepalAPI.validateResponse(response);
+NookoAPI.validateResponse(response);
 ```
 
 ## 🎯 Content Guidelines

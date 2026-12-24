@@ -1,8 +1,16 @@
 const mongoose = require('mongoose');
 
 // Stories (Instagram-style, shown as circles on the homepage) and short
-// videos (TikTok-style feed at /videos). Media files are uploaded through the
-// media library; this stores where they are and what they link to.
+// videos (TikTok-style feed at /videos).
+//
+// Two sources:
+//   source: 'upload'   - a file from this store's media library (mediaUrl)
+//   source: 'external'  - a link to YouTube, TikTok, Instagram or Facebook.
+//                         The link is parsed ONCE on save by
+//                         utils/externalVideo.js, and provider, externalId,
+//                         embedUrl, posterUrl and orientation are stored here.
+//                         The storefront renders those fields and does no
+//                         parsing of its own.
 const showcaseSchema = new mongoose.Schema({
   kind: {
     type: String,
@@ -22,15 +30,49 @@ const showcaseSchema = new mongoose.Schema({
     maxlength: 500,
     default: ''
   },
+  // Where the content comes from.
+  source: {
+    type: String,
+    enum: ['upload', 'external'],
+    default: 'upload',
+    required: true,
+    index: true
+  },
+
+  // --- source: 'upload' ---
   mediaType: {
     type: String,
     enum: ['image', 'video'],
-    required: true
+    required: function () { return this.source === 'upload'; }
   },
   mediaUrl: {
     type: String,
-    required: [true, 'An image or video is required'],
-    trim: true
+    required: [function () { return this.source === 'upload'; }, 'An image or video is required'],
+    trim: true,
+    default: ''
+  },
+
+  // --- source: 'external' --- all derived from externalUrl on save
+  provider: {
+    type: String,
+    enum: ['youtube', 'tiktok', 'instagram', 'facebook', null],
+    default: null
+  },
+  // The link the admin pasted, kept so it can be shown and re-parsed later
+  externalUrl: { type: String, trim: true, default: '' },
+  // The provider's own id for the video
+  externalId: { type: String, trim: true, default: '' },
+  // The src for the player iframe
+  embedUrl: { type: String, trim: true, default: '' },
+  // Poster shown before play. Auto-filled for YouTube; for the others the
+  // admin uploads one, because those providers expose no public thumbnail.
+  posterUrl: { type: String, trim: true, default: '' },
+  // Decides whether the player gets a 9:16 or 16:9 frame. Getting this wrong
+  // is what makes an embed look pasted on, so it is stored, not guessed.
+  orientation: {
+    type: String,
+    enum: ['portrait', 'landscape'],
+    default: 'portrait'
   },
   // Optional cover image (story circle / video poster)
   thumbnailUrl: {
@@ -64,5 +106,15 @@ const showcaseSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 showcaseSchema.index({ kind: 1, isActive: 1, order: 1 });
+
+// The image the storefront should show before play, whatever the source.
+showcaseSchema.virtual('coverUrl').get(function () {
+  if (this.thumbnailUrl) return this.thumbnailUrl;
+  if (this.source === 'external') return this.posterUrl || '';
+  return this.mediaType === 'image' ? this.mediaUrl : '';
+});
+
+showcaseSchema.set('toJSON', { virtuals: true });
+showcaseSchema.set('toObject', { virtuals: true });
 
 module.exports = mongoose.model('Showcase', showcaseSchema);

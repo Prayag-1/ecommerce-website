@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, createLogger } from 'vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync, readdirSync } from 'fs'
 import { fileURLToPath } from 'url'
+import apiDevServer from './scripts/api-dev-server.mjs'
 
 const store = JSON.parse(readFileSync(new URL('./store.config.json', import.meta.url), 'utf8'))
 const escapeHtml = (v) => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -73,15 +74,20 @@ const analyticsTags = (env) => ({
 // e.g. to run a second copy of the API on another port)
 const API_TARGET = process.env.API_PROXY_TARGET || 'http://localhost:5000';
 
-// When the API isn't running, say so once (instead of a stack trace per
+// In development the API is started with the site and requests wait while it
+// starts or restarts (scripts/api-dev-server.mjs). If it still can't be
+// reached, the API has crashed: say so once (instead of a stack trace per
 // request) and answer the browser with a 503 the app already handles
+const autostartOff = process.env.API_AUTOSTART === '0';
 let apiDownWarnedAt = 0;
 const explainApiDown = (proxy) => {
   proxy.on('error', (err, req, res) => {
     if (Date.now() - apiDownWarnedAt > 10000) {
       apiDownWarnedAt = Date.now();
       console.warn(`\n[api] Can't reach the API at ${API_TARGET} (${err.code || err.message}).` +
-        `\n      Start it with "npm run dev" in backend/, or run "npm run dev:all" here to start both.\n`);
+        (autostartOff
+          ? `\n      API_AUTOSTART=0 is set, so start it yourself: "npm run dev" in backend/.\n`
+          : `\n      It has probably crashed: see the [api] messages above. Saving a backend file restarts it.\n`));
     }
     if (res && !res.headersSent && typeof res.writeHead === 'function') {
       res.writeHead(503, { 'Content-Type': 'application/json' });
@@ -102,7 +108,7 @@ logger.error = (msg, options) => {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   customLogger: logger,
-  plugins: [react(), brandHtml(), analyticsTags(loadEnv(mode, process.cwd(), 'VITE_'))],
+  plugins: [apiDevServer(API_TARGET), react(), brandHtml(), analyticsTags(loadEnv(mode, process.cwd(), 'VITE_'))],
   build: {
     sourcemap: true,
     rollupOptions: {

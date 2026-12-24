@@ -1,5 +1,4 @@
 const { escapeRegex } = require('../utils/searchUtils');
-// filepath: /home/maaz/Web Work/mbnepal/backend/src/controllers/product.controller.js
 const Product = require('../models/product.model');
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
