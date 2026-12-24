@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PageHeader from '../components/ui/PageHeader';
 import { useFlashDeals } from '../hooks/useFlashDeals';
 import FlashDealCard from '../components/flashDeals/FlashDealCard';
 import { Button } from '../components/ui/button';
@@ -22,7 +23,7 @@ const FlashDealsPage = () => {
   if (error) {
     return (
       <div className="min-h-screen bg-white py-12">
-        <div className="container mx-auto px-4">
+        <div className="page-wrap">
           <div className="text-center py-12">
             <h1 className="text-2xl font-bold text-red-600 mb-4">Error Loading Flash Deals</h1>
             <p className="text-gray-600">{error.message}</p>
@@ -36,17 +37,17 @@ const FlashDealsPage = () => {
   const totalPages = dealsData?.total ? Math.ceil(dealsData.total / limit) : 1;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-primary-600 text-white py-12">
-        <div className="container mx-auto px-4">
-          <h1 className="text-4xl md:text-5xl font-bold mb-3">Flash Deals</h1>
-          <p className="text-lg text-primary-100">Limited-time prices. When they are gone, they are gone.</p>
-        </div>
-      </div>
+      <PageHeader
+        title="Deals"
+        subtitle="Limited-time prices while stock lasts."
+        crumbs={[[null, 'Deals']]}
+        tone="tint"
+      />
 
       {/* Main Content */}
-      <div className="container mx-auto px-4 py-12">
+      <div className="page-wrap py-12">
         {/* Filters */}
         <div className="mb-8 flex flex-col md:flex-row gap-4">
           {/* Category Filter */}

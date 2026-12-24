@@ -46,7 +46,7 @@ const OrdersSkeleton = () => {
         <div className="h-8 sm:h-10 bg-gray-200 rounded w-full sm:w-32 animate-pulse"></div>
       </div>
       
-      <Card className="border-slate-200 shadow-mobile">
+      <Card className="border-slate-200 border border-gray-200">
         <CardContent className="p-0">
           {/* Mobile skeleton */}
           <div className="block sm:hidden space-y-3">
@@ -143,7 +143,7 @@ const OrdersContent = () => {
           </h1>
           <p className="text-sm text-gray-500 mt-1">Error loading orders</p>
         </div>
-        <Card className="border-slate-200 shadow-mobile">
+        <Card className="border-slate-200 border border-gray-200">
           <CardContent className="py-12">
             <div className="text-center">
               <p className="text-red-600">Failed to load orders. Please try again.</p>
@@ -235,7 +235,7 @@ const OrdersContent = () => {
       </div>
 
       {orders.length === 0 ? (
-        <Card className="border-slate-200 shadow-mobile">
+        <Card className="border-slate-200 border border-gray-200">
           <CardContent className="py-12">
             <EmptyState
               title="No orders yet"
@@ -320,7 +320,7 @@ const OrdersContent = () => {
         </div>
 
         {/* Desktop View */}
-        <Card className="hidden sm:block border-slate-200 shadow-mobile hover:shadow-mobile-lg transition-all duration-200">
+        <Card className="hidden sm:block border-slate-200 border border-gray-200 hover:shadow-card-hover transition-all duration-200">
           <CardContent className="p-0">
 
             {/* Desktop View */}
@@ -413,7 +413,7 @@ const OrdersPage = () => {
             </h1>
             <p className="text-sm text-gray-500 mt-1">There was an error loading your orders</p>
           </div>
-          <Card className="border-slate-200 shadow-mobile">
+          <Card className="border-slate-200 border border-gray-200">
             <CardContent className="py-12">
               <ErrorFallback error={error} resetErrorBoundary={resetErrorBoundary} type="orders" />
             </CardContent>

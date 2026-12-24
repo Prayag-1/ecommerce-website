@@ -6,7 +6,7 @@ import MediaLibraryModal from '../../components/ui/MediaLibraryModal';
 import { getImageUrl } from '../../lib/utils';
 
 // Admin: stories (homepage circles) and short videos (/videos feed)
-const EMPTY = { kind: 'story', title: '', caption: '', mediaType: 'image', mediaUrl: '', thumbnailUrl: '', product: '', isActive: true, order: 0, expiresAt: '' };
+const EMPTY = { kind: 'story', source: 'upload', title: '', caption: '', mediaType: 'image', mediaUrl: '', externalUrl: '', thumbnailUrl: '', product: '', isActive: true, order: 0, expiresAt: '' };
 
 const ShowcasePage = () => {
   const queryClient = useQueryClient();
@@ -37,6 +37,8 @@ const ShowcasePage = () => {
     setEditingId(item._id);
     setForm({
       kind: item.kind,
+      source: item.source || 'upload',
+      externalUrl: item.externalUrl || '',
       title: item.title,
       caption: item.caption || '',
       mediaType: item.mediaType,
@@ -65,7 +67,7 @@ const ShowcasePage = () => {
 
   const save = async (e) => {
     e.preventDefault();
-    if (form.kind === 'video' && form.mediaType !== 'video') {
+    if (form.source === 'upload' && form.kind === 'video' && form.mediaType !== 'video') {
       toast.error('The video feed needs a video file');
       return;
     }
@@ -102,7 +104,7 @@ const ShowcasePage = () => {
       <div>
         <h1 className="text-2xl font-semibold text-admin-slate-900 dark:text-admin-slate-100">Stories &amp; Videos</h1>
         <p className="text-sm text-admin-slate-600 dark:text-admin-slate-400">
-          Stories appear as circles on the homepage. Videos appear in the swipeable feed at /videos. Upload files in the media library (videos up to 50 MB).
+          Stories appear as circles on the homepage. Videos appear in the swipeable feed at /videos. Upload a file from the media library (videos up to 50 MB), or paste a link to a YouTube, TikTok, Instagram or Facebook video and it plays inside the store.
         </p>
       </div>
 
@@ -124,6 +126,32 @@ const ShowcasePage = () => {
           <textarea id="caption" className={input} rows={2} value={form.caption} onChange={set('caption')} maxLength={500} />
         </div>
         <div>
+          <label className={label} htmlFor="source">Source</label>
+          <select id="source" className={input} value={form.source} onChange={set('source')}>
+            <option value="upload">Upload a file</option>
+            <option value="external">Link from YouTube, TikTok, Instagram or Facebook</option>
+          </select>
+        </div>
+
+        {form.source === 'external' ? (
+          <div className="md:col-span-2">
+            <label className={label} htmlFor="externalUrl">Video link</label>
+            <input
+              id="externalUrl"
+              className={input}
+              value={form.externalUrl}
+              onChange={set('externalUrl')}
+              placeholder="https://www.youtube.com/watch?v=..."
+              required
+            />
+            <p className="text-xs text-admin-slate-500 mt-1">
+              Paste the full link to one video. Short links (vm.tiktok.com, fb.watch) do not work &mdash;
+              open the video and copy the address from the bar. YouTube covers are filled in
+              automatically; TikTok, Instagram and Facebook need a cover image below.
+            </p>
+          </div>
+        ) : (
+        <div>
           <span className={label}>Image or video</span>
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setPicker('media')} className="px-3 py-2 rounded-md bg-admin-slate-800 text-white text-sm">Choose file</button>
@@ -132,8 +160,11 @@ const ShowcasePage = () => {
               : <img src={getImageUrl(form.mediaUrl)} alt="" className="h-16 w-16 object-cover rounded" />)}
           </div>
         </div>
+        )}
         <div>
-          <span className={label}>Cover image (optional)</span>
+          <span className={label}>
+            {form.source === 'external' ? 'Cover image' : 'Cover image (optional)'}
+          </span>
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => setPicker('thumbnail')} className="px-3 py-2 rounded-md bg-admin-slate-100 dark:bg-admin-slate-700 text-sm">Choose image</button>
             {form.thumbnailUrl && <img src={getImageUrl(form.thumbnailUrl)} alt="" className="h-16 w-16 object-cover rounded" />}

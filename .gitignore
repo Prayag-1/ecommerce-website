@@ -44,3 +44,6 @@ backend/private/
 *.zip
 *.tar
 *.tar.gz
+
+# Local-only notes (e.g. admin login created during setup)
+*.local.txt

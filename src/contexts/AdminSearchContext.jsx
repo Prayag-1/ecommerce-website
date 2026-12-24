@@ -1,4 +1,3 @@
-// filepath: /home/maaz/Web Work/mbnepal/src/contexts/AdminSearchContext.jsx
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Fuse from 'fuse.js';

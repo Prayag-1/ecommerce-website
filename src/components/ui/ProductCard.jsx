@@ -24,7 +24,7 @@ const priceOf = (p) => {
 
 // "Add to cart" button: on hover (mouse only) the label slides to "Let's go";
 // after a successful add it shows "Added!" with a check for a moment.
-export const AddToCartButton = ({ onAdd, inCart, className, size = 'md' }) => {
+export const AddToCartButton = ({ onAdd, inCart, className, size = 'md', variant = 'solid' }) => {
   const [state, setState] = useState('idle'); // idle | busy | done
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -52,9 +52,13 @@ export const AddToCartButton = ({ onAdd, inCart, className, size = 'md' }) => {
       onClick={click}
       aria-live="polite"
       className={cn(
-        'group/btn relative w-full overflow-hidden rounded-lg font-semibold text-white transition-colors duration-200',
+        'group/btn relative w-full overflow-hidden rounded-lg font-semibold transition-colors duration-200',
         height,
-        state === 'done' ? 'bg-secondary-600' : 'bg-gray-900 hover:bg-primary-500 active:bg-primary-600',
+        state === 'done'
+          ? 'bg-secondary-600 text-white border border-secondary-600'
+          : variant === 'outline'
+            ? 'border border-primary-500 bg-white text-primary-600 hover:bg-primary-500 hover:text-white active:bg-primary-600'
+            : 'border border-primary-500 bg-primary-500 text-white hover:bg-primary-600 hover:border-primary-600 active:bg-primary-700',
         className
       )}
     >
@@ -129,7 +133,7 @@ const ProductCardContent = ({ product, className }) => {
   };
 
   return (
-    <div className={cn('group relative flex h-full flex-col overflow-hidden rounded-card border border-gray-200 bg-white transition-colors hover:border-gray-300', className)}>
+    <div className={cn('group relative flex h-full flex-col overflow-hidden rounded-card border border-gray-200 bg-white transition-shadow hover:shadow-card-hover', className)}>
       <Link to={href} className="relative block aspect-square bg-gray-50" aria-label={product.name}>
         {!loaded && <div className="absolute inset-0 bg-gray-100" />}
         <img
@@ -141,9 +145,7 @@ const ProductCardContent = ({ product, className }) => {
           className={cn('h-full w-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.03]', loaded ? 'opacity-100' : 'opacity-0')}
         />
         {discount > 0 && (
-          <span className="absolute left-3 top-3 rounded-md bg-primary-500 px-2 py-0.5 text-xs font-semibold text-white">
-            -{discount}%
-          </span>
+          <span className="badge-deal absolute left-3 top-3">-{discount}%</span>
         )}
       </Link>
 
@@ -154,7 +156,7 @@ const ProductCardContent = ({ product, className }) => {
         aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
         className={cn(
           'absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full border bg-white transition-colors',
-          wished ? 'border-primary-200 text-primary-500' : 'border-gray-200 text-gray-500 hover:text-gray-900 hover:border-gray-900'
+          wished ? 'border-primary-200 text-primary-500' : 'border-gray-200 text-gray-500 hover:text-primary-600 hover:border-primary-500'
         )}
       >
         <Heart className={cn('h-4 w-4', wished && 'fill-current')} />
@@ -164,12 +166,12 @@ const ProductCardContent = ({ product, className }) => {
         {product.brand?.name && (
           <p className="mb-1 truncate text-xs font-medium text-gray-500">{product.brand.name}</p>
         )}
-        <Link to={href} className="line-clamp-2 text-sm font-medium leading-snug text-gray-900 hover:text-primary-600">
+        <Link to={href} className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-gray-900 hover:text-primary-600">
           {product.name}
         </Link>
         {reviews > 0 && (
           <div className="mt-1.5 flex items-center gap-1 text-xs text-gray-600">
-            <Star className="h-3.5 w-3.5 fill-accent-400 text-accent-400" />
+            <Star className="h-3.5 w-3.5 fill-accent-500 text-accent-500" />
             <span className="font-medium text-gray-900">{Number(product.rating || 0).toFixed(1)}</span>
             <span>({reviews})</span>
           </div>
@@ -179,7 +181,7 @@ const ProductCardContent = ({ product, className }) => {
             <span className="text-base font-semibold text-gray-900">{formatMoney(price)}</span>
             {discount > 0 && <span className="text-xs text-gray-500 line-through">{formatMoney(regular)}</span>}
           </div>
-          <AddToCartButton onAdd={add} inCart={isInCart(id)} size="sm" />
+          <AddToCartButton onAdd={add} inCart={isInCart(id)} size="sm" variant="outline" />
         </div>
       </div>
     </div>

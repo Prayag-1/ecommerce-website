@@ -19,9 +19,9 @@ npm install
 npm run dev                 # http://localhost:5173, proxies /api to port 5000
 ```
 
-Or start both at once from the project root with `npm run dev:all` (Ctrl+C stops both). On your own machine `backend/.env` is optional: without it the API uses MongoDB at `mongodb://127.0.0.1:27017/nooko` and a development-only login secret, and says so when it starts. In production (`NODE_ENV=production`) it refuses to start until `MONGODB_URI` and `JWT_SECRET` are set.
+You don't need the first terminal: `npm run dev` in the project root starts the API too if nothing is answering on port 5000, and Ctrl+C stops both. API requests wait while the API starts or restarts after a backend edit, so they don't fail in the meantime. Set `API_AUTOSTART=0` to run the API yourself. On your own machine `backend/.env` is optional: without it the API uses MongoDB at `mongodb://127.0.0.1:27017/nooko` and a development-only login secret, and says so when it starts. In production (`NODE_ENV=production`) it refuses to start until `MONGODB_URI` and `JWT_SECRET` are set.
 
-If MongoDB isn't reachable, the API keeps running, answers `503 The store is temporarily unavailable`, and reconnects by itself; `GET /api/health` shows whether the database is connected. If the API itself isn't running, the Vite dev server prints one line saying so instead of a stack trace per request.
+If MongoDB isn't reachable, the API keeps running, answers `503 The store is temporarily unavailable`, and reconnects by itself; `GET /api/health` shows whether the database is connected. If the API crashes, the Vite dev server prints one line saying so instead of a stack trace per request; saving the fix restarts it.
 
 On a new store, open `/setup` in the browser to create the first admin. It asks for the setup code that the backend prints in its log when it starts, or the `SETUP_TOKEN` value in `backend/.env`. The page closes once an admin exists. `node backend/scripts/createAdmin.js` still works from the command line.
 
@@ -49,9 +49,14 @@ Handing the app to a new store whose database was used before? Run `npm run rese
 
 The default brand is **Nooko Store**. Online QR payment is off until you add the store's own QR image (see Payments below).
 
-### Design rules
+### Design system
 
-The look follows a few fixed rules so it stays consistent: one type scale (page titles 32px, section titles 20px, body 15px), one card style (12px radius, 1px `#E5E5E0` border on `#F9F9F7`), one accent colour plus neutrals, no gradients or see-through panels, a top navigation bar in the shop and customer account (sidebars only in admin and seller areas), and the main action always visible (sticky on phones). Shared pieces live in `src/index.css` (`.card`, `.btn-primary`, `.section-title`, ...) and `src/components/ui/` (`SectionHeader`, `EmptyState`, `TileRow`, `ProductCard`).
+- **Colour tokens** (Tailwind names): `primary-500` #2457C5 (buttons, links, active states), `primary-600` #1D46A3 (hover), `primary-50` #EAF2FF (ice-blue surfaces), `gray-900` #152A45 (Deep Navy headings), `gray-600` #526176 (body text), `gray-500` #64748B (secondary text), `gray-200` #DCE4EF (borders), `gray-50` #F7F9FC (page background), `secondary-600` #0F766E (teal: success, trust, delivery), `accent-600` #B45309 (amber: discounts). Brand palettes live in `store.config.json`; neutrals in `tailwind.config.js`.
+- **Type:** Manrope for headings, Inter for text (15px body). Page titles 28/36px, section titles 20/24px, hero 34–56px.
+- **Shape:** buttons and inputs 8px radius, cards 12px, large panels 16px; 1px borders do the separating, shadows only on hover and overlays. No gradients, glass or decorative shapes.
+- **Layout:** top navigation in the shop (two rows on desktop with a categories mega menu; a drawer on phones), sidebars only in admin and seller areas, the main action always visible (sticky buy bar on phones).
+- **Shared pieces:** `src/index.css` (`.card`, `.btn-primary`, `.btn-outline`, `.input`, `.badge-deal`, `.section-title`, `.page-wrap`) and `src/components/ui/` (`SectionHeader`, `PageHeader`, `ProductCard`, `TileRow`, `EmptyState`, `NotFoundState`) plus `src/components/home/` for homepage sections.
+- **Content:** the homepage only shows what the catalogue has. With no products yet it shows how ordering works and a "being stocked" message instead of placeholder products. The admin is light by default (set `localStorage.adminTheme = 'dark'` for the dark theme).
 
 ## Payments
 

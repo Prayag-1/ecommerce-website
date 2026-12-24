@@ -42,16 +42,16 @@ A rebrand today means editing **about 130 files by hand**. Brand identity is spr
 - `src/assets/favicon.png`: `index.html:5`.
 
 ### 2.4 Business name (33 files, 83 occurrences)
-"Nooko Store", "SM Nepal", "Medical Devices Nepal", "nooko", "mbnepal":
+"Nooko Store", "Nooko Store", "Medical Devices Nepal", "nooko", "nooko-store":
 `index.html`, `src/components/AboutSection.jsx`, `src/components/error/PaymentErrorBoundary.jsx`, `src/components/layout/{AdminLayout,Footer,Header,VendorLayout}.jsx`, `src/components/seo/SEOHead.jsx`, `src/components/ui/{InvoicePrintPage,UserEmailInvoice,VendorEmailInvoice}.jsx`, `src/components/ui/admin-design-system.txt`, `src/contexts/{AdminSearchContext,CacheContext}.jsx`, `src/hooks/useContactSettings.js`, `src/pages/{AboutPage,AllCategoriesPage,BrandsPage,CategoryDetailPage,HomePage,LoginPage,ProductDetailPage,SignupPage}.jsx`, `src/pages/admin/AdminOrderDetailPage.jsx`, `src/pages/admin/settings/ContactSettingsPage.jsx`, `src/pages/vendor/LoginPage.jsx`, `backend/src/controllers/{product,settings,vendor}.controller.js`, `backend/src/models/product.model.js`, `backend/src/routes/{order,product}.routes.js`, `backend/src/services/email.service.js` (default `EMAIL_FROM_NAME`, every subject line, and the fallback site URL `https://example.com`).
-Also `package.json` `"name": "mbnepal"`, backend description "SM Nepal Backend API", and the order-number prefix `MB` (`backend/src/models/order.model.js`, `backend/src/controllers/order.controller.js:162`).
+Also `package.json` `"name": "nooko-store"`, backend description "Nooko Store Backend API", and the order-number prefix `MB` (`backend/src/models/order.model.js`, `backend/src/controllers/order.controller.js:162`).
 
 ### 2.5 Phone numbers and phone format (11 files, 53 occurrences)
 - **Real numbers in code:** WhatsApp `97798XXXXXXXX` in `src/components/flashDeals/FlashDealCard.jsx:26`; default `+977 98XXXXXXXX` in `src/hooks/useContactSettings.js:7` and `src/pages/admin/settings/ContactSettingsPage.jsx:115`.
 - **Nepal-only validation** `/^(\+977-?)?[0-9]{10}$/`: `backend/src/models/user.model.js`, `backend/src/models/vendor.model.js` (×2), `backend/src/controllers/vendor.controller.js` (×2), plus client-side copies in `src/components/checkout/ShippingDetailsStep.jsx`, `src/pages/SignupPage.jsx`, `src/pages/account/ProfilePage.jsx`, `src/pages/admin/CreateVendorPage.jsx`.
 
 ### 2.6 Email addresses (5 files)
-`support@example.com` (`src/pages/vendor/LoginPage.jsx` ×4), `info@example.com` (`src/hooks/useContactSettings.js:6`, `src/pages/admin/settings/ContactSettingsPage.jsx:101`), `support@mbnepal.com` (`src/components/error/PaymentErrorBoundary.jsx:72`), `admin@mbnepal.com` (`src/components/layout/AdminLayout.jsx:348`).
+`support@example.com` (`src/pages/vendor/LoginPage.jsx` ×4), `info@example.com` (`src/hooks/useContactSettings.js:6`, `src/pages/admin/settings/ContactSettingsPage.jsx:101`), `support@nooko-store.com` (`src/components/error/PaymentErrorBoundary.jsx:72`), `admin@nooko-store.com` (`src/components/layout/AdminLayout.jsx:348`).
 
 ### 2.7 Address (7 files, 76 matches including province lists)
 `src/hooks/useContactSettings.js` ("Kathmandu Medical College Road, Kathmandu"), `src/pages/admin/settings/ContactSettingsPage.jsx`, `src/pages/AboutPage.jsx`, `src/components/checkout/ShippingDetailsStep.jsx` (the seven Nepal provinces as the only options), `src/pages/account/ProfilePage.jsx`, `src/pages/admin/VendorEditPage.jsx:102` (Kathmandu/Lalitpur/Bhaktapur city list), `backend/src/controllers/test.controller.js`.
@@ -98,7 +98,7 @@ The aim is a single `store.config.json` at the repo root, with no new framework,
 // store.config.json
 {
   "name": "Nooko Store",
-  "shortName": "SM Nepal",
+  "shortName": "Nooko Store",
   "legalName": "…",
   "url": "https://example.com",
   "logo": { "header": "/brand/logo.svg", "footer": "/brand/logo-light.svg", "email": "/brand/logo-email.png", "favicon": "/brand/favicon.png" },

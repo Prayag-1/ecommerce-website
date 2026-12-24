@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import NotFoundState from '../components/ui/NotFoundState';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { SEOHead } from '../components/seo';
@@ -122,7 +123,7 @@ const BrandDetailPage = () => {
   if (loading && !brand) {
     return (
       <div className="bg-gray-50 min-h-screen">
-        <div className="container mx-auto px-4 py-6">
+        <div className="page-wrap py-6">
           <div className="bg-white rounded-lg shadow-sm p-6 animate-pulse">
             <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
             <div className="h-4 bg-gray-200 rounded w-2/3 mb-6"></div>
@@ -144,25 +145,12 @@ const BrandDetailPage = () => {
   // Error UI
   if (error) {
     return (
-      <div className="bg-gray-50 min-h-screen">
-        <div className="container mx-auto px-4 py-6">
-          <div className="bg-white rounded-lg shadow-sm p-6 text-center">
-            <div className="text-secondary-500 mb-4">
-              <svg className="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Brand Not Found</h2>
-            <p className="text-gray-600 mb-4">{error}</p>
-            <button 
-              onClick={() => navigate('/brands')}
-              className="bg-primary-500 hover:bg-primary-600 text-white py-2 px-4 rounded-md text-sm transition duration-300"
-            >
-              Back to Brands
-            </button>
-          </div>
-        </div>
-      </div>
+      <NotFoundState
+        title="We couldn't find that brand"
+        text="It may have been renamed or removed. See all the brands in the store."
+        primary={{ to: '/brands', label: 'All brands' }}
+        secondary={{ to: '/products', label: 'Shop all products' }}
+      />
     );
   }
 
@@ -177,7 +165,7 @@ const BrandDetailPage = () => {
       )}
       {/* Brand Header Section */}
       <div className="bg-white border-b border-gray-200">
-        <div className="container mx-auto px-4 py-6">
+        <div className="page-wrap py-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between">
             <div className="flex-1">
               {/* Breadcrumbs */}
@@ -230,7 +218,7 @@ const BrandDetailPage = () => {
       </div>
 
       {/* Products Section */}
-      <div className="container mx-auto px-4 py-6">
+      <div className="page-wrap py-6">
         {/* Header with product count and sorting */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
           <h2 className="text-lg font-medium text-gray-900">
@@ -376,7 +364,7 @@ const BrandDetailPage = () => {
       </div>
       
       {/* Brand Information Section */}
-      <div className="container mx-auto px-4 py-8 border-t border-gray-200">
+      <div className="page-wrap py-8 border-t border-gray-200">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-xl md:text-2xl font-bold mb-4">About {brand?.name}</h2>
           <div className="text-sm md:text-base text-gray-700 space-y-4">

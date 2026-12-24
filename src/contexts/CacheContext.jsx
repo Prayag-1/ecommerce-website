@@ -13,7 +13,11 @@ const CACHE_EXPIRATION = 60 * 60 * 1000;
 const MAX_CACHE_SIZE = 5 * 1024 * 1024;
 
 // Cache storage prefix
-const CACHE_PREFIX = 'mbnepal_cache_';
+const CACHE_PREFIX = 'nooko_cache_';
+
+// Prefixes used before the Nooko rebrand. Their keys are swept once on mount so
+// they do not sit in visitors' localStorage forever. Append, never remove.
+const LEGACY_CACHE_PREFIXES = ['mbnepal_cache_'];
 
 export const CacheProvider = ({ children }) => {
   const [cache, setCache] = useState({});
@@ -22,6 +26,14 @@ export const CacheProvider = ({ children }) => {
   // Load cache from localStorage on mount
   useEffect(() => {
     try {
+      // Drop keys written under a pre-rebrand prefix. They can never be read
+      // again, so this is cleanup, not migration.
+      Object.keys(localStorage)
+        .filter(key => LEGACY_CACHE_PREFIXES.some(p => key.startsWith(p)))
+        .forEach(key => {
+          try { localStorage.removeItem(key); } catch { /* storage full or blocked */ }
+        });
+
       // Get all cache keys from localStorage that match our prefix and version
       const cacheKeys = Object.keys(localStorage)
         .filter(key => key.startsWith(CACHE_PREFIX));

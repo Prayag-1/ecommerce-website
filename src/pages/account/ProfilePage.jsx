@@ -192,7 +192,7 @@ const ProfilePage = () => {
       </div>
 
       {/* Profile Card */}
-      <Card className="border-slate-200 shadow-mobile hover:shadow-mobile-lg transition-all duration-200">
+      <Card className="border-slate-200 border border-gray-200 hover:shadow-card-hover transition-all duration-200">
         <CardHeader className="pb-4">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
             <Avatar className="h-20 w-20 sm:h-24 sm:w-24">

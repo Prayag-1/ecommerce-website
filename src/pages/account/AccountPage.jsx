@@ -11,7 +11,7 @@ const AccountPage = () => {
       case 'overview':
         return (
           <div className="space-y-6">
-            <div className="bg-white p-6 rounded-lg shadow-mobile">
+            <div className="bg-white p-6 rounded-lg border border-gray-200">
               <h3 className="text-lg font-medium text-gray-900 mb-4">Account Overview</h3>
               <div className="space-y-4">
                 <div className="flex items-center">
@@ -41,7 +41,7 @@ const AccountPage = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-white p-6 rounded-lg shadow-mobile">
+              <div className="bg-white p-6 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-medium text-gray-900">Recent Orders</h3>
                   <Link to="/orders" className="text-sm font-medium text-primary-500 hover:text-primary-600">View All</Link>
@@ -52,7 +52,7 @@ const AccountPage = () => {
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-lg shadow-mobile">
+              <div className="bg-white p-6 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-medium text-gray-900">Wishlist</h3>
                   <Link to="/account/wishlist" className="text-sm font-medium text-primary-500 hover:text-primary-600">View All</Link>
@@ -63,7 +63,7 @@ const AccountPage = () => {
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-lg shadow-mobile">
+              <div className="bg-white p-6 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-medium text-gray-900">Notifications</h3>
                   <Link to="/notifications" className="text-sm font-medium text-primary-500 hover:text-primary-600">View All</Link>
@@ -78,7 +78,7 @@ const AccountPage = () => {
         );
       case 'orders':
         return (
-          <div className="bg-white p-6 rounded-lg shadow-mobile">
+          <div className="bg-white p-6 rounded-lg border border-gray-200">
             <h3 className="text-lg font-medium text-gray-900 mb-4">Order History</h3>
             <div className="space-y-4">
               {/* Placeholder for order history */}
@@ -88,7 +88,7 @@ const AccountPage = () => {
         );
       case 'settings':
         return (
-          <div className="bg-white p-6 rounded-lg shadow-mobile">
+          <div className="bg-white p-6 rounded-lg border border-gray-200">
             <h3 className="text-lg font-medium text-gray-900 mb-4">Account Settings</h3>
             <form className="space-y-6">
               <div>
@@ -128,11 +128,11 @@ const AccountPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4">
+      <div className="page-wrap">
         <div className="flex flex-col md:flex-row gap-8">
           {/* Sidebar Navigation */}
           <aside className="md:w-64">
-            <div className="bg-white rounded-lg shadow-mobile p-4">
+            <div className="bg-white rounded-lg border border-gray-200 p-4">
               <nav className="space-y-1">
                 <button
                   onClick={() => setActiveTab('overview')}

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quick Start Guide - SM Nepal API v2</title>
+    <title>Quick Start Guide - Nooko Store API v2</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/prism.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
             <div class="sidebar-header">
                 <div class="logo">
                     <i class="fas fa-heartbeat"></i>
-                    <span>SM Nepal API</span>
+                    <span>Nooko Store API</span>
                 </div>
                 <div class="version">v2.0</div>
             </div>
@@ -77,13 +77,13 @@
         <main class="main-content">
             <header class="content-header">
                 <h1>🚀 Quick Start Guide</h1>
-                <p class="subtitle">Get up and running with the SM Nepal API in minutes</p>
+                <p class="subtitle">Get up and running with the Nooko Store API in minutes</p>
             </header>
 
             <div class="content-body">
                 <section class="environment-setup">
                     <h2>Environment Setup</h2>
-                    <p>The SM Nepal API supports both development and production environments with different base URLs.</p>
+                    <p>The Nooko Store API supports both development and production environments with different base URLs.</p>
                     
                     <div class="info-box">
                         <h3>🌐 Environment URLs</h3>
@@ -214,7 +214,7 @@
                         <p>Create a new collection and add this structure:</p>
                         <pre><code class="language-json">{
   "info": {
-    "name": "SM Nepal API Quick Start",
+    "name": "Nooko Store API Quick Start",
     "description": "Quick start collection for testing"
   },
   "variable": [
@@ -293,12 +293,12 @@
                     <div class="example-card">
                         <h3>Setup API Client</h3>
                         <pre><code class="language-javascript">// api-client.js
-class MBNepalAPI {
+class NookoAPI {
   constructor(environment = 'development') {
     this.baseUrl = environment === 'production' 
       ? 'https://example.com/api'
       : 'http://localhost:5000/api';
-    this.token = localStorage.getItem('mbnepal_token');
+    this.token = localStorage.getItem('nooko-store_token');
   }
 
   async request(endpoint, options = {}) {
@@ -334,7 +334,7 @@ class MBNepalAPI {
 
     if (response.success && response.token) {
       this.token = response.token;
-      localStorage.setItem('mbnepal_token', this.token);
+      localStorage.setItem('nooko-store_token', this.token);
     }
 
     return response;
@@ -351,7 +351,7 @@ class MBNepalAPI {
 }
 
 // Usage
-const api = new MBNepalAPI('development'); // or 'production'</code></pre>
+const api = new NookoAPI('development'); // or 'production'</code></pre>
                     </div>
 
                     <div class="example-card">

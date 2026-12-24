@@ -59,11 +59,11 @@ const SocialIcon = ({ platform }) => {
 };
 const FooterLinks = ({ title, links }) => (
   <div>
-    <h3 className="text-sm font-semibold text-gray-900 font-sans">{title}</h3>
+    <h3 className="text-sm font-semibold text-white font-sans">{title}</h3>
     <ul className="mt-3 space-y-2.5">
       {links.map(([to, label]) => (
         <li key={to}>
-          <Link to={to} className="text-sm text-gray-600 hover:text-gray-900 transition-colors">{label}</Link>
+          <Link to={to} className="text-sm text-gray-300 hover:text-white transition-colors">{label}</Link>
         </li>
       ))}
     </ul>
@@ -90,13 +90,13 @@ const Footer = () => {
   const hasContact = c.email || c.phone || address || hours.length;
 
   return (
-    <footer className="mt-16 border-t border-gray-200 bg-gray-50">
-      <div className="page-wrap py-12">
+    <footer className="mt-16 bg-gray-900 text-gray-300">
+      <div className="page-wrap py-14">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-12">
           <div className="col-span-2 md:col-span-4">
-            <BrandLogo />
+            <BrandLogo tone="light" />
             {brand.hero.subtitle && (
-              <p className="mt-4 max-w-xs text-sm text-gray-600">{brand.hero.subtitle}</p>
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-gray-300">{brand.hero.subtitle}</p>
             )}
             {socialSettings.followButtonsEnabled && socialLinks.length > 0 && (
               <div className="mt-5 flex gap-2">
@@ -106,7 +106,7 @@ const Footer = () => {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:text-gray-900 hover:border-gray-900 transition-colors"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-700 text-gray-300 hover:border-white hover:text-white transition-colors"
                   >
                     <span className="sr-only">{link.name}</span>
                     <SocialIcon platform={link.key} />
@@ -138,12 +138,12 @@ const Footer = () => {
           <div className="col-span-2 md:col-span-4">
             <FooterLinks title="Company" links={[['/about', `About ${brand.shortName}`]]} />
             {hasContact ? (
-              <ul className="mt-5 space-y-2.5 text-sm text-gray-600">
+              <ul className="mt-5 space-y-2.5 text-sm text-gray-300">
                 {c.email && (
-                  <li><a href={`mailto:${c.email}`} className="inline-flex items-center gap-2 hover:text-gray-900"><Mail className="h-4 w-4" />{c.email}</a></li>
+                  <li><a href={`mailto:${c.email}`} className="inline-flex items-center gap-2 hover:text-white"><Mail className="h-4 w-4" />{c.email}</a></li>
                 )}
                 {c.phone && (
-                  <li><a href={`tel:${c.phone.replace(/[^\d+]/g, '')}`} className="inline-flex items-center gap-2 hover:text-gray-900"><Phone className="h-4 w-4" />{c.phone}</a></li>
+                  <li><a href={`tel:${c.phone.replace(/[^\d+]/g, '')}`} className="inline-flex items-center gap-2 hover:text-white"><Phone className="h-4 w-4" />{c.phone}</a></li>
                 )}
                 {address && (
                   <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{address}</li>
@@ -156,7 +156,7 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-gray-200 pt-6 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-gray-800 pt-6 text-xs text-gray-400 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
           <p>Prices in {brand.locale.currency}. Pay on delivery available.</p>
         </div>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useShowcase } from '../hooks/useShowcase';
 import { getImageUrl } from '../lib/utils';
 import { formatMoney } from '../config/brand';
+import ExternalEmbed from '../components/showcase/ExternalEmbed';
 
 // TikTok-style feed: one video per screen, scroll or swipe to the next.
 // The video in view plays (muted until tapped); the others pause.
@@ -40,9 +41,14 @@ const VideosPage = () => {
 
 const VideoSlide = ({ video, muted, onToggleMute }) => {
   const ref = useRef(null);
+  const isExternal = video.source === 'external';
 
-  // Play when at least 60% visible, pause otherwise
+  // Play when at least 60% visible, pause otherwise.
+  // Only for our own uploads: a provider's iframe owns its playback, so a
+  // linked video waits for a tap instead. Browsers block autoplay with sound
+  // anyway, so a tap was always going to be needed for a linked video.
   useEffect(() => {
+    if (isExternal) return undefined;
     const el = ref.current;
     if (!el) return undefined;
     const observer = new IntersectionObserver(([entry]) => {
@@ -51,7 +57,7 @@ const VideoSlide = ({ video, muted, onToggleMute }) => {
     }, { threshold: 0.6 });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [isExternal]);
 
   const price = video.product
     ? (video.product.specialOfferPrice && video.product.specialOfferPrice < video.product.regularPrice ? video.product.specialOfferPrice : video.product.regularPrice)
@@ -59,27 +65,35 @@ const VideoSlide = ({ video, muted, onToggleMute }) => {
 
   return (
     <section className="relative h-full snap-start flex items-center justify-center">
-      <video
-        ref={ref}
-        src={getImageUrl(video.mediaUrl)}
-        poster={video.thumbnailUrl ? getImageUrl(video.thumbnailUrl) : undefined}
-        className="h-full w-full max-w-md object-contain"
-        muted={muted}
-        loop
-        playsInline
-        preload="metadata"
-        onClick={onToggleMute}
-        aria-label={video.title}
-      />
-      <button
-        type="button"
-        onClick={onToggleMute}
-        className="absolute top-4 right-4 md:right-[calc(50%-13rem)] bg-black/50 text-white text-sm px-3 py-1 rounded-full"
-      >
-        {muted ? 'Tap for sound' : 'Mute'}
-      </button>
+      {isExternal ? (
+        <div className="w-full max-w-md">
+          <ExternalEmbed item={video} rounded={false} />
+        </div>
+      ) : (
+        <>
+          <video
+            ref={ref}
+            src={getImageUrl(video.mediaUrl)}
+            poster={video.thumbnailUrl ? getImageUrl(video.thumbnailUrl) : undefined}
+            className="h-full w-full max-w-md object-contain"
+            muted={muted}
+            loop
+            playsInline
+            preload="metadata"
+            onClick={onToggleMute}
+            aria-label={video.title}
+          />
+          <button
+            type="button"
+            onClick={onToggleMute}
+            className="absolute top-4 right-4 md:right-[calc(50%-13rem)] bg-black/50 text-white text-sm px-3 py-1 rounded-full"
+          >
+            {muted ? 'Tap for sound' : 'Mute'}
+          </button>
+        </>
+      )}
       <div className="absolute bottom-0 inset-x-0 max-w-md mx-auto p-4 bg-gray-950 text-white space-y-2">
-        <h2 className="font-semibold">{video.title}</h2>
+        {!isExternal && <h2 className="font-semibold">{video.title}</h2>}
         {video.caption && <p className="text-sm text-white/85">{video.caption}</p>}
         {video.product && (
           <Link

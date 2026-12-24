@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import NotFoundState from '../components/ui/NotFoundState';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import ProductCard from '../components/ui/ProductCard';
@@ -116,17 +117,12 @@ const CategoryDetailPage = () => {
 
   if (error) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="bg-secondary-50 border border-secondary-200 text-secondary-700 px-4 py-3 rounded-mobile mb-6">
-          <p>{error}</p>
-          <button 
-            onClick={() => navigate(-1)} 
-            className="mt-3 bg-primary-500 hover:bg-primary-600 text-white py-2 px-4 rounded-mobile text-sm font-medium"
-          >
-            Go Back
-          </button>
-        </div>
-      </div>
+      <NotFoundState
+        title="We couldn't find that category"
+        text="It may have been renamed or removed. Browse all categories or search for what you need."
+        primary={{ to: '/categories', label: 'Browse categories' }}
+        secondary={{ to: '/products', label: 'Shop all products' }}
+      />
     );
   }
 
@@ -142,7 +138,7 @@ const CategoryDetailPage = () => {
         />
       )}
       
-      <div className="container mx-auto px-4 xs:px-4 sm:px-6 md:px-8 py-6 sm:py-8 md:py-10">
+      <div className="page-wrap xs:px-4 sm:px-6 md:px-8 py-6 sm:py-8 md:py-10">
         {/* Breadcrumbs */}
         <nav className="mb-4 text-2xs xs:text-xs text-admin-slate-500">
           <ol className="list-none p-0 flex flex-wrap gap-1 items-center">
@@ -189,7 +185,7 @@ const CategoryDetailPage = () => {
                 <Link 
                   key={subcat._id} 
                   to={`/category/${subcat.slug}`} 
-                  className="bg-white rounded-mobile-lg shadow-mobile hover:shadow-mobile-lg p-3 xs:p-4 transition-shadow duration-300 flex flex-col items-center"
+                  className="bg-white rounded-mobile-lg border border-gray-200 hover:shadow-card-hover p-3 xs:p-4 transition-shadow duration-300 flex flex-col items-center"
                 >
                   {subcat.image ? (
                     <div className=" h-12 xs:h-16 mb-3 bg-primary-50 flex items-center justify-center overflow-hidden">
@@ -251,7 +247,7 @@ const CategoryDetailPage = () => {
           {loading && products.length === 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 xs:gap-4 md:gap-6">
               {[...Array(8)].map((_, index) => (
-                <div key={index} className="animate-pulse bg-white rounded-mobile-lg shadow-mobile p-3 xs:p-4">
+                <div key={index} className="animate-pulse bg-white rounded-mobile-lg border border-gray-200 p-3 xs:p-4">
                   <div className="bg-gray-200 h-40 xs:h-44 sm:h-48 md:h-52 lg:h-56 rounded-mobile mb-3"></div>
                   <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
                   <div className="h-3 bg-gray-200 rounded w-1/2"></div>

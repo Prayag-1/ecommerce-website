@@ -337,7 +337,7 @@ const WishlistPage = () => {
 
     // Grid view
     return (
-      <Card key={itemId} className="group relative overflow-hidden border-slate-200 shadow-mobile hover:shadow-mobile-lg transition-all duration-200">
+      <Card key={itemId} className="group relative overflow-hidden border-slate-200 border border-gray-200 hover:shadow-card-hover transition-all duration-200">
         <CardContent className="p-4">
           {/* Product Image */}
           <div className="relative mb-3">
@@ -578,7 +578,7 @@ const WishlistPage = () => {
 
       {/* Content */}
       {wishlistItems.length === 0 ? (
-        <Card className="border-slate-200 shadow-mobile">
+        <Card className="border-slate-200 border border-gray-200">
           <CardContent className="py-12">
             <EmptyState
               title="Your wishlist is empty"
@@ -594,7 +594,7 @@ const WishlistPage = () => {
           </CardContent>
         </Card>
       ) : (
-        <Card className="border-slate-200 shadow-mobile hover:shadow-mobile-lg transition-all duration-200">
+        <Card className="border-slate-200 border border-gray-200 hover:shadow-card-hover transition-all duration-200">
           <CardContent className={cn("p-0", viewMode === 'grid' && "p-4")}>
             {viewMode === 'grid' ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

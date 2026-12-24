@@ -18,9 +18,12 @@ const brandPalette = (name) => {
   return Object.fromEntries(Object.entries(SHADES).map(([k, [t, a]]) => [k, mix(value, t, a)]));
 };
 
+// Cool neutrals. 50 = page background (#F7F9FC), 200 = borders (#DCE4EF),
+// 500 = secondary text (#64748B), 600 = body text (#526176),
+// 900 = Deep Navy for headings (#152A45)
 const neutral = {
-  50: '#F9F9F7', 100: '#F3F3F0', 200: '#E5E5E0', 300: '#D4D3CC', 400: '#A3A29A',
-  500: '#6F6E67', 600: '#57564F', 700: '#3F3E39', 800: '#262626', 900: '#1A1A1A', 950: '#0F0F0F'
+  50: '#F7F9FC', 100: '#EEF2F8', 200: '#DCE4EF', 300: '#C3CEDD', 400: '#94A3B8',
+  500: '#64748B', 600: '#526176', 700: '#3A4A61', 800: '#24364F', 900: '#152A45', 950: '#0B1627'
 };
 
 /** @type {import('tailwindcss').Config} */
@@ -45,7 +48,7 @@ export default {
         accent: brandPalette('accent'),
         // New admin color scheme
         // Warm neutrals used everywhere (page #FFFFFF, cards #F9F9F7, borders
-        // #E5E5E0; dark: page #0F0F0F, cards #1A1A1A, borders #262626)
+        // #E5E5E0; dark: page #0B1627, cards #1A1A1A, borders #262626)
         gray: neutral,
         slate: neutral,
         neutral,
@@ -74,23 +77,22 @@ export default {
         heading: [store.fonts?.heading || store.fonts?.body || 'Poppins', 'sans-serif'],
       },
       // Enhanced typography scale for mobile-first design
-      // One type scale: page titles 32px, section titles 20px, body 15px.
-      // Larger utility sizes all map to the page-title size so stray
-      // headings stay on the scale.
+      // Type scale (Inter body 15px, Manrope headings). Headings step up on
+      // larger screens via responsive classes, not ad-hoc sizes.
       fontSize: {
-        '2xs': ['0.6875rem', { lineHeight: '1rem' }],     // 11px labels
-        'xs': ['0.75rem', { lineHeight: '1.125rem' }],    // 12px
-        'sm': ['0.875rem', { lineHeight: '1.375rem' }],   // 14px
-        'base': ['0.9375rem', { lineHeight: '1.6' }],     // 15px body
-        'lg': ['1.0625rem', { lineHeight: '1.55' }],      // 17px
-        'xl': ['1.25rem', { lineHeight: '1.4', letterSpacing: '-0.01em' }],   // 20px section title
-        '2xl': ['1.25rem', { lineHeight: '1.4', letterSpacing: '-0.01em' }],  // 20px
-        '3xl': ['2rem', { lineHeight: '1.2', letterSpacing: '-0.02em' }],     // 32px page title
-        '4xl': ['2rem', { lineHeight: '1.2', letterSpacing: '-0.02em' }],
-        '5xl': ['2.5rem', { lineHeight: '1.1', letterSpacing: '-0.025em' }],  // homepage headline only
-        '6xl': ['2.5rem', { lineHeight: '1.1', letterSpacing: '-0.025em' }],
+        '2xs': ['0.6875rem', { lineHeight: '1rem' }],                         // 11
+        'xs': ['0.75rem', { lineHeight: '1.125rem' }],                        // 12
+        'sm': ['0.875rem', { lineHeight: '1.375rem' }],                       // 14
+        'base': ['0.9375rem', { lineHeight: '1.6' }],                         // 15 body
+        'lg': ['1.0625rem', { lineHeight: '1.55' }],                          // 17
+        'xl': ['1.25rem', { lineHeight: '1.4', letterSpacing: '-0.01em' }],   // 20
+        '2xl': ['1.5rem', { lineHeight: '1.3', letterSpacing: '-0.015em' }],  // 24 section titles
+        '3xl': ['1.875rem', { lineHeight: '1.2', letterSpacing: '-0.02em' }], // 30
+        '4xl': ['2.25rem', { lineHeight: '1.15', letterSpacing: '-0.025em' }],// 36 page titles
+        '5xl': ['2.875rem', { lineHeight: '1.08', letterSpacing: '-0.03em' }],// 46 hero
+        '6xl': ['3.5rem', { lineHeight: '1.05', letterSpacing: '-0.035em' }], // 56 hero (wide)
         'mobile-h1': ['1.75rem', { lineHeight: '1.2', letterSpacing: '-0.02em' }],
-        'mobile-h2': ['1.25rem', { lineHeight: '1.4' }],
+        'mobile-h2': ['1.375rem', { lineHeight: '1.3' }],
         'mobile-h3': ['1.0625rem', { lineHeight: '1.45' }],
         'mobile-h4': ['0.9375rem', { lineHeight: '1.5' }],
         'mobile-body': ['0.9375rem', { lineHeight: '1.6' }],
@@ -134,32 +136,35 @@ export default {
         'safe-right': 'env(safe-area-inset-right)',
       },
       // Enhanced border radius for mobile UI
-      // One card radius (12px); controls and buttons 10px
+      // Radii: controls 8px, cards 12px, large panels 16px. Pills only for
+      // counters and chips.
       borderRadius: {
         'sm': '0.25rem',
         DEFAULT: '0.375rem',
-        'md': '0.5rem',
-        'lg': '0.625rem',
+        'md': '0.375rem',
+        'lg': '0.5rem',
         'xl': '0.75rem',
-        '2xl': '0.75rem',
-        '3xl': '0.75rem',
+        '2xl': '1rem',
+        '3xl': '1rem',
         'card': '0.75rem',
-        'mobile': '0.625rem',
+        'panel': '1rem',
+        'mobile': '0.5rem',
         'mobile-lg': '0.75rem',
         'mobile-full': '9999px',
       },
       // Mobile-optimized shadows
-      // Quiet, low shadows: cards are separated by a 1px border, not glow
+      // Soft, navy-tinted elevation; borders do most of the separating
       boxShadow: {
-        'sm': '0 1px 2px 0 rgba(26, 26, 26, 0.04)',
-        DEFAULT: '0 1px 2px 0 rgba(26, 26, 26, 0.05), 0 1px 3px 0 rgba(26, 26, 26, 0.04)',
-        'md': '0 2px 6px -1px rgba(26, 26, 26, 0.07)',
-        'lg': '0 8px 24px -8px rgba(26, 26, 26, 0.12)',
-        'xl': '0 12px 32px -12px rgba(26, 26, 26, 0.16)',
-        '2xl': '0 16px 40px -16px rgba(26, 26, 26, 0.2)',
-        'mobile': '0 1px 3px rgba(26, 26, 26, 0.06)',
-        'mobile-lg': '0 8px 24px -8px rgba(26, 26, 26, 0.12)',
-        'bottom-nav': '0 -1px 0 #E5E5E0',
+        'sm': '0 1px 2px 0 rgba(21, 42, 69, 0.05)',
+        DEFAULT: '0 1px 3px 0 rgba(21, 42, 69, 0.07), 0 1px 2px -1px rgba(21, 42, 69, 0.05)',
+        'md': '0 4px 12px -2px rgba(21, 42, 69, 0.08)',
+        'lg': '0 12px 28px -8px rgba(21, 42, 69, 0.16)',
+        'xl': '0 20px 40px -12px rgba(21, 42, 69, 0.2)',
+        '2xl': '0 28px 56px -16px rgba(21, 42, 69, 0.24)',
+        'card-hover': '0 10px 24px -10px rgba(21, 42, 69, 0.18)',
+        'mobile': '0 1px 3px rgba(21, 42, 69, 0.07)',
+        'mobile-lg': '0 12px 28px -8px rgba(21, 42, 69, 0.16)',
+        'bottom-nav': '0 -1px 0 #DCE4EF',
       },
       // Container configurations for mobile
       container: {
@@ -210,18 +215,18 @@ export default {
             height: '12px',
           },
           '&::-webkit-scrollbar-track': {
-            backgroundColor: '#0F0F0F',
+            backgroundColor: '#0B1627',
           },
           '&::-webkit-scrollbar-thumb': {
-            backgroundColor: '#3F3E39',
+            backgroundColor: '#3A4A61',
             borderRadius: '6px',
-            border: '3px solid #0F0F0F',
+            border: '3px solid #0B1627',
           },
           '&::-webkit-scrollbar-thumb:hover': {
-            backgroundColor: '#57564F',
+            backgroundColor: '#526176',
           },
           scrollbarWidth: 'auto',
-          scrollbarColor: '#3F3E39 #0F0F0F',
+          scrollbarColor: '#3A4A61 #0B1627',
         },
       };
       addUtilities(scrollbarUtilities, ['dark']);

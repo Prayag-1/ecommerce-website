@@ -132,10 +132,11 @@ export const useBrands = () => {
           }
         });
 
-        if (response.data.success) {
-          return response.data.data || [];
-        }
-        return [];
+        const featured = response.data.success ? (response.data.data || []).filter(b => b.featured) : [];
+        if (featured.length > 0) return featured;
+        // Nothing marked featured yet: show the store's active brands
+        const all = await api.get('/brands', { params: { status: 'active' } });
+        return all.data?.success ? (all.data.data || []) : [];
       } catch (error) {
         console.error('Error fetching brands:', error);
         return [];

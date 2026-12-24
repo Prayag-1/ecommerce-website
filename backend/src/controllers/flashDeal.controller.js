@@ -23,7 +23,6 @@ const saveDealImage = async (file) => {
 // @route   GET /api/flash-deals
 const getActiveFlashDeals = async (req, res) => {
   try {
-    console.log('GET /flash-deals called with query:', req.query);
     
     const { category, sort = 'displayOrder', limit = 20, page = 1 } = req.query;
 
@@ -44,7 +43,6 @@ const getActiveFlashDeals = async (req, res) => {
       query.category = category;
     }
 
-    console.log('Query:', query);
 
     // Get total count for pagination
     const total = await FlashDeal.countDocuments(query).catch(e => {
@@ -52,7 +50,6 @@ const getActiveFlashDeals = async (req, res) => {
       return 0;
     });
 
-    console.log('Total deals found:', total);
 
     // Execute query with pagination
     const deals = await FlashDeal.find(query)
@@ -66,7 +63,11 @@ const getActiveFlashDeals = async (req, res) => {
         return [];
       });
 
-    console.log('Deals returned:', deals.length);
+    // Product page links: the shop finds products by slug
+    const Product = require('../models/product.model');
+    const slugs = await Product.find({ _id: { $in: deals.map(d => d.productId).filter(Boolean) } }).select('slug').lean();
+    const slugById = new Map(slugs.map(p => [String(p._id), p.slug]));
+    for (const d of deals) d.productSlug = slugById.get(String(d.productId)) || null;
 
     // Ensure total is at least 0
     const totalCount = Math.max(0, total);

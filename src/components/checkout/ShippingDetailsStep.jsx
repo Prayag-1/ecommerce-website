@@ -64,7 +64,7 @@ const ShippingDetailsStep = ({ onNext, onBack, initialData, orderSummary }) => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-lg shadow-mobile p-6">
+      <div className="bg-white rounded-lg border border-gray-200 p-6">
         <h3 className="text-lg font-medium text-gray-900 mb-4">Shipping Details</h3>
         
         <form onSubmit={handleSubmit} className="space-y-4">

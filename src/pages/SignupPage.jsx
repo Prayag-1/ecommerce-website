@@ -96,7 +96,7 @@ const SignupPage = () => {
             </p>
           </div>
 
-          <Card className="shadow-mobile lg:shadow-lg border-0">
+          <Card className="border border-gray-200 lg:shadow-lg border-0">
             <CardContent className="p-6">
               {error && (
                 <div className="mb-4 p-3 bg-secondary-100 border border-secondary-200 text-secondary-800 rounded-md text-sm">
@@ -235,11 +235,11 @@ const SignupPage = () => {
       </div>
 
       {/* Right Side - Branding/Visual Content */}
-      <aside className="hidden lg:flex lg:w-[44%] lg:flex-col lg:justify-between bg-secondary-900 px-12 py-14 text-white">
+      <aside className="hidden lg:flex lg:w-[44%] lg:flex-col lg:justify-between bg-gray-900 px-12 py-14 text-white">
         <BrandLogo tone="light" to={null} />
         <div>
           <h2 className="font-heading text-3xl font-bold leading-tight text-white">{brand.hero.title}</h2>
-          <ul className="mt-8 space-y-4 text-secondary-100">
+          <ul className="mt-8 space-y-4 text-gray-200">
             {['Track every order from your account', 'Pay when your order arrives', 'Save things to your wishlist for later'].map(item => (
               <li key={item} className="flex items-center gap-3">
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary-500 text-white"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span>
@@ -248,7 +248,7 @@ const SignupPage = () => {
             ))}
           </ul>
         </div>
-        <p className="text-sm text-secondary-200">&copy; {new Date().getFullYear()} {brand.name}</p>
+        <p className="text-sm text-gray-400">&copy; {new Date().getFullYear()} {brand.name}</p>
       </aside>
     </div>
   );

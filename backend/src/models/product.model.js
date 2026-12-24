@@ -1,4 +1,3 @@
-// filepath: /home/maaz/Web Work/mbnepal/backend/src/models/product.model.js
 const mongoose = require('mongoose');
 const slugify = require('slugify');
 

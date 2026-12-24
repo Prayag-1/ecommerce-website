@@ -163,7 +163,7 @@ const EmailVerificationPage = () => {
           </p>
         </div>
 
-        <div className="bg-white py-8 px-4 shadow-mobile rounded-lg sm:px-10">
+        <div className="bg-white py-8 px-4 border border-gray-200 rounded-lg sm:px-10">
           <div className="space-y-6">
             {/* OTP Input */}
             <div className="flex justify-center space-x-3">

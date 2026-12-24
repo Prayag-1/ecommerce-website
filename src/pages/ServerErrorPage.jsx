@@ -1,33 +1,19 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { RefreshCw } from 'lucide-react';
 
 const ServerErrorPage = () => (
-  <div className="min-h-screen bg-gray-50 flex flex-col justify-center items-center px-4 py-12">
-    <div className="max-w-md w-full text-center">
-      <div className="mx-auto h-32 w-32 mb-8">
-        <svg className="h-full w-full text-secondary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-      </div>
-      <h1 className="text-mobile-h1 md:text-3xl lg:text-4xl font-bold font-heading text-gray-900 mb-4">
-        501 - Server Error
-      </h1>
-      <p className="text-gray-600 text-base md:text-lg mb-8">
-        Sorry, we're experiencing technical difficulties. Please try again later.
-      </p>
-      <div className="space-y-4">
-        <Link
-          to="/"
-          className="block w-full bg-primary-500 hover:bg-primary-600 text-white py-3 px-4 rounded-md text-sm font-medium transition duration-300"
-        >
-          Go Back Home
-        </Link>
-        <button
-          onClick={() => window.location.reload()}
-          className="block w-full bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 px-4 rounded-md text-sm font-medium transition duration-300"
-        >
-          Try Again
-        </button>
+  <div className="page-wrap flex min-h-[60vh] items-center justify-center py-16">
+    <div className="max-w-lg text-center">
+      <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-accent-50 text-accent-600">
+        <RefreshCw className="h-6 w-6" />
+      </span>
+      <p className="mt-6 text-sm font-semibold text-accent-700">Something went wrong</p>
+      <h1 className="mt-2 font-heading text-3xl font-bold text-gray-900 md:text-4xl">We couldn't load this page</h1>
+      <p className="mt-3 text-gray-600">This is usually temporary. Please try again in a moment.</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <button type="button" onClick={() => window.location.reload()} className="btn-primary">Try again</button>
+        <Link to="/" className="btn-outline">Go to homepage</Link>
       </div>
     </div>
   </div>

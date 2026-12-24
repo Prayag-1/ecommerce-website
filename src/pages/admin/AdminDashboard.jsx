@@ -14,13 +14,13 @@ import { formatMoney } from '../../config/brand';
 
 // Palette colours (see store.config.json / tailwind.config.js)
 const STATUS_COLORS = {
-  pending: '#C79A55',
-  processing: '#4F9383',
-  shipped: '#225E51',
-  delivered: '#2D7565',
-  cancelled: '#A3A29A'
+  pending: '#D27A12',
+  processing: '#4F7EDB',
+  shipped: '#2457C5',
+  delivered: '#0F766E',
+  cancelled: '#94A3B8'
 };
-const CHART_COLOR = '#C8471D';
+const CHART_COLOR = '#2457C5';
 const STATUS_LABELS = {
   pending: 'Pending',
   processing: 'Processing',
@@ -122,7 +122,7 @@ const AdminDashboard = () => {
                     <stop offset="100%" stopColor={CHART_COLOR} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#262626" vertical={false} />
+                <CartesianGrid stroke="#DCE4EF" vertical={false} />
                 <XAxis dataKey="label" />
                 <YAxis allowDecimals={metric === 'sales'} />
                 <Tooltip formatter={(value) => (metric === 'sales' ? formatMoney(value) : value)} />

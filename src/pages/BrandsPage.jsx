@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import PageHeader from '../components/ui/PageHeader';
 import { Link } from 'react-router-dom';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useBrands } from '../hooks/useBrandsQuery';
@@ -70,20 +71,17 @@ const BrandsContent = () => {
   }, [brands, selectedLetter, searchQuery]);
 
   return (
-    <div className="w-full bg-gray-50">
+    <div className="w-full">
       {/* Page Header */}
-      <div className="bg-primary-500 text-white">
-        <div className="container mx-auto px-4 py-6">
-          <h1 className="text-2xl md:text-3xl font-heading font-bold">Brands</h1>
-          <p className="text-sm md:text-base mt-2">
-            Every brand in the store, A to Z
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Brands"
+        subtitle="Every brand in the store, A to Z."
+        crumbs={[[null, 'Brands']]}
+      />
 
       {/* Search and A-Z Filter */}
       <div className="sticky top-[88px] bg-white shadow-md z-40">
-        <div className="container mx-auto px-4 py-3">
+        <div className="page-wrap py-3">
           {/* Search Bar */}
           <div className="relative mb-4">
             <input
@@ -181,7 +179,7 @@ const BrandsContent = () => {
       </div>
 
       {/* Brands Grid */}
-      <div className="container mx-auto px-4 py-8">
+      <div className="page-wrap py-8">
         {filteredBrands.length > 0 ? (
           <>
             {/* Mobile Title */}
@@ -200,7 +198,7 @@ const BrandsContent = () => {
                 <Link 
                   key={brand._id}
                   to={`/brands/${brand.slug}`}
-                  className="bg-white rounded-lg shadow-mobile p-4 flex flex-col items-center hover:shadow-mobile-lg transition-shadow duration-300"
+                  className="bg-white rounded-lg border border-gray-200 p-4 flex flex-col items-center hover:shadow-card-hover transition-shadow duration-300"
                 >
                   <div className="h-12 md:h-16 flex items-center justify-center mb-3">
                     {brand.picture ? (
@@ -261,16 +259,13 @@ const BrandsPage = () => {
   return (
     <ErrorBoundary
       FallbackComponent={({ error, resetErrorBoundary }) => (
-        <div className="w-full bg-gray-50">
-          <div className="bg-primary-500 text-white">
-            <div className="container mx-auto px-4 py-6">
-              <h1 className="text-2xl md:text-3xl font-heading font-bold">Brands</h1>
-              <p className="text-sm md:text-base mt-2">
-                Every brand in the store, A to Z
-              </p>
-            </div>
-          </div>
-          <div className="container mx-auto px-4 py-8">
+        <div className="w-full">
+          <PageHeader
+        title="Brands"
+        subtitle="Every brand in the store, A to Z."
+        crumbs={[[null, 'Brands']]}
+      />
+          <div className="page-wrap py-8">
             <ErrorFallback error={error} resetErrorBoundary={resetErrorBoundary} type="brands" />
           </div>
         </div>

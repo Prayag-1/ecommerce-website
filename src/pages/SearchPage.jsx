@@ -5,7 +5,7 @@ import HighlightedText from '../components/ui/HighlightedText';
 import SearchFilters from '../components/ui/SearchFilters';
 import SearchSorting from '../components/ui/SearchSorting';
 import RelatedSearches from '../components/ui/RelatedSearches';
-import { currencySymbol } from '../config/brand';
+import { currencySymbol, formatMoney } from '../config/brand';
 
 const SearchPage = () => {
   const { 
@@ -120,8 +120,9 @@ const SearchPage = () => {
   }, {});
 
   return (
-    <div className="container mx-auto py-8 px-4">
-      <h1 className="text-2xl font-bold mb-4">Search Results for "{searchQuery || queryParam}"</h1>
+    <div className="page-wrap py-8 md:py-10">
+      <p className="text-sm text-gray-500">Search results for</p>
+      <h1 className="page-title mb-6">“{searchQuery || queryParam}”</h1>
       
       {searchResults.length > 0 && (
         <>
@@ -210,57 +211,35 @@ const SearchPage = () => {
           <div className="space-y-8">
             {Object.entries(groupedResults).map(([category, results]) => (
               <div key={category}>
-                <h2 className="text-xl font-semibold mb-4 border-b pb-2">
-                  {searchCategories[category] || category} ({results.length})
+                <h2 className="section-title mb-4">
+                  {searchCategories[category] || category} <span className="text-base font-semibold text-gray-400">({results.length})</span>
                 </h2>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+                <div className={category === 'products'
+                  ? 'grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4'
+                  : 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6'}>
                   {results.map((result) => (
-                    <Link 
-                      to={result.path} 
+                    <Link
+                      to={result.path}
                       key={`${result.category}-${result.id}`}
-                      className="border rounded-lg overflow-hidden hover:shadow-md transition-shadow bg-white flex flex-col"
+                      className="group flex flex-col overflow-hidden rounded-card border border-gray-200 bg-white transition-shadow hover:shadow-card-hover"
                     >
-                      {result.image && (
-                        <div className="h-48 overflow-hidden bg-gray-100">
-                          <img 
-                            src={result.image} 
-                            alt={result.name}
-                            className="w-full h-full object-contain"
-                          />
-                        </div>
-                      )}
-                         <div className="p-4 flex-grow">
-                      <h3 className="font-medium text-lg mb-1 text-primary-700">
-                        <HighlightedText text={result.name} highlight={searchQuery || queryParam} />
-                      </h3>
-                      
-                      {result.description && (
-                        <p className="text-gray-600 text-sm mb-2 line-clamp-2">
-                          <HighlightedText text={result.description} highlight={searchQuery || queryParam} />
-                        </p>
-                      )}
-                        
-                        {result.price && (
-                          <div className="mt-2 font-semibold text-primary-600">
-                            {currencySymbol} {result.price.toFixed(2)}
-                          </div>
+                      <div className="aspect-square bg-gray-50">
+                        {result.image ? (
+                          <img src={result.image} alt="" loading="lazy" className="h-full w-full object-contain p-4 transition-transform duration-300 group-hover:scale-[1.03]" />
+                        ) : (
+                          <span className="flex h-full items-center justify-center font-heading text-4xl font-extrabold text-primary-200">
+                            {(result.name || '?').charAt(0).toUpperCase()}
+                          </span>
                         )}
-                        
-                        {result.tags && result.tags.length > 0 && (
-                          <div className="mt-2 flex flex-wrap gap-1">
-                            {result.tags.slice(0, 3).map((tag, i) => (
-                              <span key={i} className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
-                                {tag}
-                              </span>
-                            ))}
-                            {result.tags.length > 3 && (
-                              <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
-                                +{result.tags.length - 3} more
-                              </span>
-                            )}
-                          </div>
-                        )}
+                      </div>
+                      <div className="flex flex-1 flex-col p-3 sm:p-4">
+                        <h3 className="line-clamp-2 text-sm font-medium leading-snug text-gray-900 group-hover:text-primary-600">
+                          <HighlightedText text={result.name} highlight={searchQuery || queryParam} />
+                        </h3>
+                        {result.price ? (
+                          <p className="mt-auto pt-3 text-base font-semibold text-gray-900">{formatMoney(result.price)}</p>
+                        ) : null}
                       </div>
                     </Link>
                   ))}

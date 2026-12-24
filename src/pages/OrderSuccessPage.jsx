@@ -48,8 +48,8 @@ const OrderSuccessPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
-      <div className="container mx-auto px-4 max-w-2xl text-center">
-        <div className="bg-white rounded-lg shadow-mobile p-8">
+      <div className="page-wrap max-w-2xl text-center">
+        <div className="bg-white rounded-lg border border-gray-200 p-8">
           {/* Success Icon */}
           <div className="mx-auto w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-6">
             <svg className="w-8 h-8 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
